@@ -5,6 +5,8 @@
 #include "player.h"
 #include "entitylist.h"
 #include "util.h"
+#include "vphysics_interface.h"
+#include "igameevents.h"
 #include "tier1/utlbuffer.h"
 
 #if defined(_WIN64)
@@ -21,6 +23,7 @@ extern "C" {
 static lua_State *g_Lua = NULL;
 static ConVar gabe_lua_enable("gabe_lua_enable", "1", FCVAR_ARCHIVE);
 static ConVar gabe_lua_autorun("gabe_lua_autorun", "1", FCVAR_ARCHIVE);
+static ConVar gabe_lua_gamemode("gabe_lua_gamemode", "sandbox", FCVAR_ARCHIVE);
 static int g_BudgetDepth = 0;
 static bool g_LevelReady = false;
 
@@ -48,7 +51,7 @@ static bool LuaPath(const char *name, char *path, int size)
         if (!((*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') ||
               (*c >= '0' && *c <= '9') || *c == '_' || *c == '-' || *c == '/' || *c == '.')) return false;
     if (name[0] == '/') return false;
-    Q_snprintf(path, size, "lua/%s%s", name, Q_stristr(name, ".lua") && !Q_stricmp(name + Q_strlen(name) - 4, ".lua") ? "" : ".lua");
+    Q_snprintf(path, size, "lua/%s%s", name, Q_strlen(name) >= 4 && !Q_stricmp(name + Q_strlen(name) - 4, ".lua") ? "" : ".lua");
     return true;
 }
 static bool LuaRunFile(const char *name)
@@ -170,7 +173,41 @@ static int LClass(lua_State *L)
     if (e) lua_pushstring(L, e->GetClassname()); else lua_pushnil(L);
     return 1;
 }
+static int LValid(lua_State *L) { lua_pushboolean(L, LuaEntity(L,1)!=NULL); return 1; }
+static int LAlive(lua_State *L) { CBaseEntity *e=LuaEntity(L,1); lua_pushboolean(L,e && e->IsAlive()); return 1; }
+static int LName(lua_State *L) { CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); if(p) lua_pushstring(L,p->GetPlayerName()); else lua_pushnil(L); return 1; }
+static int LTeam(lua_State *L) { CBaseEntity *e=LuaEntity(L,1); if(e) lua_pushinteger(L,e->GetTeamNumber()); else lua_pushnil(L); return 1; }
+static int LArmor(lua_State *L) { CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); if(p) lua_pushinteger(L,p->ArmorValue()); else lua_pushnil(L); return 1; }
+static int LSetArmor(lua_State *L) { CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); int n=luaL_checkint(L,2); if(p) p->SetArmorValue(clamp(n,0,100)); return 0; }
+static int LTeleport(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); Vector v(luaL_checknumber(L,2),luaL_checknumber(L,3),luaL_checknumber(L,4));
+    if(e && v.IsValid() && (e->IsPlayer() || e->IsNPC() || FClassnameIs(e,"prop_physics"))) e->Teleport(&v,NULL,NULL);
+    return 0;
+}
+static int LVelocity(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); if(!e) { lua_pushnil(L); return 1; }
+    Vector v=e->GetAbsVelocity(); lua_pushnumber(L,v.x); lua_pushnumber(L,v.y); lua_pushnumber(L,v.z); return 3;
+}
+static int LForce(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); Vector v(luaL_checknumber(L,2),luaL_checknumber(L,3),luaL_checknumber(L,4));
+    IPhysicsObject *obj=e && !e->IsPlayer() ? e->VPhysicsGetObject() : NULL;
+    if(obj && v.IsValid() && obj->IsMoveable()) obj->ApplyForceCenter(v);
+    return 0;
+}
+static int LFind(lua_State *L) {
+    const char *name=luaL_checkstring(L,1); lua_newtable(L); int n=0;
+    CBaseEntity *e=NULL; while((e=gEntList.FindEntityByClassname(e,name))!=NULL) { lua_pushinteger(L,e->entindex()); lua_rawseti(L,-2,++n); }
+    return 1;
+}
+static int LCenter(lua_State *L) { UTIL_ClientPrintAll(HUD_PRINTCENTER,luaL_checkstring(L,1)); return 0; }
+static int LAmmo(lua_State *L) {
+    CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); int n=clamp(luaL_checkint(L,2),0,1000); const char *type=luaL_checkstring(L,3);
+    lua_pushinteger(L,p ? p->GiveAmmo(n,type) : 0); return 1;
+}
 static const luaL_Reg api[] = {
+    {"valid",LValid},{"alive",LAlive},{"name",LName},{"team",LTeam},{"armor",LArmor},
+    {"setarmor",LSetArmor},{"teleport",LTeleport},{"velocity",LVelocity},{"force",LForce},
+    {"find",LFind},{"center",LCenter},{"ammo",LAmmo},
     {"time", LTime}, {"map", LMap}, {"players", LPlayers}, {"health", LHealth},
     {"sethealth", LSetHealth}, {"position", LPosition}, {"give", LGive},
     {"chat", LChat}, {"spawn", LSpawn}, {"remove", LRemove}, {"classname", LClass}, {NULL,NULL}
@@ -197,6 +234,9 @@ static void LuaInit()
     lua_pop(g_Lua, 1);
     Msg("[Lua] GabeMod Lua 5.1 initialized\n");
     LuaRunFile("includes/modules/hook.lua");
+    LuaRunFile("includes/modules/timer.lua");
+    LuaRunFile("includes/modules/gamemode.lua");
+    LuaRunFile("includes/modules/entity.lua");
 }
 static void LuaHook(const char *name)
 {
@@ -209,6 +249,15 @@ static void LuaHook(const char *name)
         if (lua_isfunction(g_Lua, -1)) { lua_pushstring(g_Lua, name); LuaProtectedCall(g_Lua, 1, 0); }
     }
     lua_settop(g_Lua, top);
+}
+static void LuaLoadMode()
+{
+    if (!g_Lua) return;
+    const char *mode=gabe_lua_gamemode.GetString();
+    if (!mode[0] || Q_strlen(mode)>64) return;
+    for(const char *c=mode;*c;++c) if(!((*c>='a'&&*c<='z')||(*c>='0'&&*c<='9')||*c=='_')) return;
+    char path[128]; Q_snprintf(path,sizeof(path),"gamemodes/%s/init.lua",mode);
+    LuaRunFile(path);
 }
 static void LuaAutorun()
 {
@@ -227,14 +276,34 @@ static void LuaAutorun()
     }
     filesystem->FindClose(handle);
 }
-class CGabeLuaSystem : public CAutoGameSystemPerFrame
+class CGabeLuaSystem : public CAutoGameSystemPerFrame, public IGameEventListener2
 {
 public:
     CGabeLuaSystem() : CAutoGameSystemPerFrame("GabeLua") {}
-    void LevelInitPostEntity() { g_LevelReady = true; LuaInit(); LuaAutorun(); LuaHook("InitPostEntity"); }
+    void FireGameEvent(IGameEvent *event)
+    {
+        if(!g_Lua || !gabe_lua_enable.GetBool()) return;
+        int top=lua_gettop(g_Lua);
+        lua_getglobal(g_Lua,"hook");
+        if(lua_istable(g_Lua,-1)) {
+            lua_getfield(g_Lua,-1,"call");
+            if(lua_isfunction(g_Lua,-1)) {
+                lua_pushstring(g_Lua,event->GetName());
+                lua_newtable(g_Lua);
+                const char *keys[]={"userid","attacker","health","armor","dmg_health","team","oldteam"};
+                for(int i=0;i<ARRAYSIZE(keys);++i) { lua_pushinteger(g_Lua,event->GetInt(keys[i])); lua_setfield(g_Lua,-2,keys[i]); }
+                lua_pushstring(g_Lua,event->GetString("weapon")); lua_setfield(g_Lua,-2,"weapon");
+                CBasePlayer *p=UTIL_PlayerByUserId(event->GetInt("userid"));
+                lua_pushinteger(g_Lua,p?p->entindex():0); lua_setfield(g_Lua,-2,"player");
+                LuaProtectedCall(g_Lua,2,0);
+            }
+        }
+        lua_settop(g_Lua,top);
+    }
+    void LevelInitPostEntity() { gameeventmanager->AddListener(this,"player_spawn",true); gameeventmanager->AddListener(this,"player_death",true); gameeventmanager->AddListener(this,"player_hurt",true); gameeventmanager->AddListener(this,"player_team",true); g_LevelReady = true; LuaInit(); LuaAutorun(); LuaLoadMode(); LuaHook("InitPostEntity"); }
     void FrameUpdatePostEntityThink() { LuaHook("Think"); }
-    void LevelShutdownPreEntity() { LuaHook("ShutDown"); g_LevelReady = false; LuaClose(); }
-    void Shutdown() { g_LevelReady = false; LuaClose(); }
+    void LevelShutdownPreEntity() { gameeventmanager->RemoveListener(this); LuaHook("ShutDown"); g_LevelReady = false; LuaClose(); }
+    void Shutdown() { gameeventmanager->RemoveListener(this); g_LevelReady = false; LuaClose(); }
 };
 static CGabeLuaSystem g_GabeLuaSystem;
 CON_COMMAND(lua_run, "Execute Lua on the server (server admin only)")
@@ -254,6 +323,6 @@ CON_COMMAND(lua_openscript, "Run a file relative to lua/ (server admin only)")
 CON_COMMAND(lua_reload, "Reset Lua state and rerun server autorun scripts")
 {
     if (!UTIL_IsCommandIssuedByServerAdmin() || !g_LevelReady) return;
-    LuaClose(); LuaInit(); LuaAutorun(); LuaHook("InitPostEntity");
+    LuaClose(); LuaInit(); LuaAutorun(); LuaLoadMode(); LuaHook("InitPostEntity");
 }
 #endif // _WIN64
