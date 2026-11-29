@@ -254,7 +254,13 @@ static int LOwner(lua_State *L) {
 }
 static int LGiveWeapon(lua_State *L) {
     CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); const char *name=luaL_checkstring(L,2);
-    CBaseEntity *w=p && !Q_strnicmp(name,"weapon_",7)?p->GiveNamedItem(name):NULL;
+    CBaseEntity *w=NULL;
+    if(p && !Q_strnicmp(name,"weapon_",7))
+    {
+        w=p->Weapon_OwnsThisType(name);
+        if(!w) w=p->GiveNamedItem(name);
+    }
+    if(!w) Warning("[Lua] Could not obtain weapon %s\n",name);
     if(w) lua_pushinteger(L,w->entindex()); else lua_pushnil(L); return 1;
 }
 static const luaL_Reg api[] = {
