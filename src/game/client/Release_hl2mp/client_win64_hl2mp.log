@@ -1,0 +1,58 @@
+﻿  c_baseplayer.cpp
+  clientmode_shared.cpp
+C:\GabeMod\src\game\client\cl_camerablur.h(32,18): error C3668: 'C_WeaponCamera::OverrideViewAngles': method with override specifier 'override' did not override any base class methods
+  (compiling source file '/clientmode_shared.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2148,3): error C2065: 'CGlowObject': undeclared identifier
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2148,16): error C2065: 'pGlow': undeclared identifier
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2148,41): error C2039: 'GetGlowObject': is not a member of 'C_BaseAnimating'
+  (compiling source file '/c_baseplayer.cpp')
+      C:\GabeMod\src\game\client\c_baseanimating.h(94,7):
+      see declaration of 'C_BaseAnimating'
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2148,41): error C3861: 'GetGlowObject': identifier not found
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2150,7): error C2065: 'pGlow': undeclared identifier
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2152,4): error C2065: 'pGlow': undeclared identifier
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2155,20): error C2039: 'GetGlowEffectColor': is not a member of 'C_BaseAnimating'
+  (compiling source file '/c_baseplayer.cpp')
+      C:\GabeMod\src\game\client\c_baseanimating.h(94,7):
+      see declaration of 'C_BaseAnimating'
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2155,20): error C3861: 'GetGlowEffectColor': identifier not found
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2156,4): error C2065: 'pGlow': undeclared identifier
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2158,4): error C2065: 'pGlow': undeclared identifier
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\c_baseplayer.cpp(2160,4): error C3861: 'UpdateGlowEffect': identifier not found
+  (compiling source file '/c_baseplayer.cpp')
+  
+C:\GabeMod\src\game\client\clientmode_shared.cpp(80,1): warning C4003: not enough arguments for function-like macro invocation 'CLIENTEFFECT_REGISTER_BEGIN'
+  (compiling source file '/clientmode_shared.cpp')
+  
+C:\GabeMod\src\game\client\clientmode_shared.cpp(499,26): error C2039: 'OverrideViewAngles': is not a member of 'C_BaseCombatWeapon'
+  (compiling source file '/clientmode_shared.cpp')
+      C:\GabeMod\src\game\shared\basecombatweapon_shared.h(154,7):
+      see declaration of 'C_BaseCombatWeapon'
+  
+C:\GabeMod\src\game\client\clientmode_shared.cpp(501,30): error C2039: 'm_vecUseAngles': is not a member of 'C_BasePlayer'
+  (compiling source file '/clientmode_shared.cpp')
+      C:\GabeMod\src\game\client\c_baseplayer.h(71,7):
+      see declaration of 'C_BasePlayer'
+  
+C:\GabeMod\src\game\client\clientmode_shared.cpp(908,2): error C2065: 'g_GlowObjectManager': undeclared identifier
+  (compiling source file '/clientmode_shared.cpp')
+  

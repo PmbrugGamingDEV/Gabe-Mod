@@ -1,6 +1,9 @@
 // GabeMod spawn menu: Source SDK Base 2013 (client DLL)
 // Place in game/client/hl2mp/ or another compiled client folder.
 #include "cbase.h"
+#include "c_baseanimating.h"
+#include "c_baseplayer.h"
+#include "studio.h"
 #include "gabe_permissions.h"
 #include <math.h>
 #include "tier0/platform.h"
@@ -10,6 +13,7 @@
 #include <vgui/KeyCode.h>
 #include <vgui_controls/Frame.h>
 #include <vgui_controls/ScrollBar.h>
+#include <vgui_controls/Slider.h>
 #include <vgui_controls/Panel.h>
 #include <vgui_controls/Button.h>
 #include <vgui_controls/Label.h>
@@ -2628,6 +2632,195 @@ static SpawnTabIcon_t SpawnMenuTabIconForName(const char* name)
     return TABICON_NONE;
 }
 
+
+static const char* const g_FaceChannels[] = {
+    "right_puckerer",
+    "left_puckerer",
+    "right_corner_puller",
+    "left_corner_puller",
+    "left_upper_raiser",
+    "right_upper_raiser",
+    "right_cheek_raiser",
+    "left_cheek_raiser",
+    "right_funneler",
+    "left_funneler",
+    "left_corner_depressor",
+    "right_corner_depressor",
+    "right_mouth_drop",
+    "left_mouth_drop",
+    "jaw_drop",
+    "chin_raiser",
+    "jaw_clencher",
+    "tightener",
+    "smile",
+    "lower_lip",
+    "left_stretcher",
+    "right_stretcher",
+    "right_part",
+    "left_part",
+    "bite",
+    "presser",
+    "right_inner_raiser",
+    "left_inner_raiser",
+    "left_outer_raiser",
+    "right_outer_raiser",
+    "right_lowerer",
+    "left_lowerer",
+    "right_lid_raiser",
+    "right_lid_droop",
+    "right_lid_closer",
+    "left_lid_raiser",
+    "left_lid_droop",
+    "left_lid_closer",
+    "right_lid_tightener",
+    "left_lid_tightener",
+    "half_closed",
+    "blink",
+    "wrinkler",
+    "dilator",
+};
+static const int GABE_FACE_COUNT = ARRAYSIZE(g_FaceChannels);
+struct GabeExpression { const char* name; float values[GABE_FACE_COUNT]; };
+static const GabeExpression g_GabeExpressions[] = {
+    {"Mouth: Normal", {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Mouth: Sad", {0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Mouth: Grin", {0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 2.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Mouth: Kiss", {1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Mouth: Open", {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Mouth: Smirk", {0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Mouth: Suave", {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"EyeBrows: Angry", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"EyeBrows: Sorry", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"EyeBrows: One up", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"EyeBrows: Normal", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Eyes: Open", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Eyes: Close", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f, 0.7f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+    {"Eyes: Wink", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.5f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+};
+class CGabeFaceEditor : public Panel
+{
+    DECLARE_CLASS_SIMPLE(CGabeFaceEditor, Panel);
+    Slider* m_Sliders[GABE_FACE_COUNT];
+    Label* m_Labels[GABE_FACE_COUNT];
+    int m_Last[GABE_FACE_COUNT];
+    ScrollBar* m_Scroll;
+    Button* m_PresetButtons[ARRAYSIZE(g_GabeExpressions)];
+    Button* m_Back, * m_Reset, * m_Random;
+    Label* m_Help;
+    int m_Offset;
+    double m_NextSend;
+    void SendWeights() {
+        if (!engine->IsInGame() || Plat_FloatTime() < m_NextSend) return;
+        char cmd[256] = "gabe_mtool_setting facebatch ";
+        int offset = Q_strlen(cmd);
+        for (int i = 0; i < GABE_FACE_COUNT; ++i) {
+            int v = (clamp(m_Sliders[i]->GetValue(), -200, 200) + 200) / 2;
+            static const char hex[] = "0123456789ABCDEF";
+            cmd[offset++] = hex[v >> 4]; cmd[offset++] = hex[v & 15];
+        }
+        cmd[offset] = 0;
+        engine->ServerCmd(cmd, true);
+        for (int i = 0; i < GABE_FACE_COUNT; ++i) m_Last[i] = m_Sliders[i]->GetValue();
+        m_NextSend = Plat_FloatTime() + 0.15;
+        InvalidateLayout();
+    }
+public:
+    CGabeFaceEditor(Panel* parent) :BaseClass(parent, "FaceEditor") {
+        m_Offset = 0; m_NextSend = 0; SetPaintBackgroundEnabled(true);
+        m_Help = new Label(this, "Help", "FACE POSER\nRight click a face, then hold Q.\nLeft click applies the current expression.");
+        m_Help->SetWrap(true);
+        for (int i = 0; i < ARRAYSIZE(g_GabeExpressions); ++i) {
+            char command[32], name[32];
+            Q_snprintf(command, sizeof(command), "facepreset_%d", i);
+            Q_snprintf(name, sizeof(name), "FacePreset%d", i);
+            m_PresetButtons[i] = new Button(this, name, g_GabeExpressions[i].name, this, command);
+        }
+        m_Reset = new Button(this, "Reset", "Reset", this, "reset");
+        m_Random = new Button(this, "Random", "Randomize", this, "random");
+        m_Back = new Button(this, "Back", "Back to spawnmenu", this, "back");
+        m_Scroll = new ScrollBar(this, "FlexScroll", true);
+        for (int i = 0; i < GABE_FACE_COUNT; ++i) {
+            m_Labels[i] = new Label(this, "FlexLabel", g_FaceChannels[i]);
+            m_Sliders[i] = new Slider(this, "FlexSlider"); m_Sliders[i]->SetRange(-200, 200); m_Sliders[i]->SetValue(0); m_Last[i] = 0;
+        }
+        SetVisible(false);
+    }
+    void OnCommand(const char* cmd) override {
+        if (!Q_stricmp(cmd, "back")) { GetParent()->OnCommand("faceback"); return; }
+        if (!Q_strnicmp(cmd, "facepreset_", 11)) {
+            int i = atoi(cmd + 11); if (i < 0 || i >= ARRAYSIZE(g_GabeExpressions)) return;
+            for (int j = 0; j < GABE_FACE_COUNT; ++j) if (g_GabeExpressions[i].values[j] != -99.0f) { m_Sliders[j]->SetValue(clamp((int)(g_GabeExpressions[i].values[j] * 100), -200, 200)); }
+        }
+        else if (!Q_stricmp(cmd, "reset")) {
+            for (int i = 0; i < GABE_FACE_COUNT; ++i) m_Sliders[i]->SetValue(0);
+        }
+        else if (!Q_stricmp(cmd, "random")) {
+            for (int i = 0; i < GABE_FACE_COUNT; ++i) { m_Sliders[i]->SetValue((!Q_stricmp(g_FaceChannels[i], "blink") || !Q_stricmp(g_FaceChannels[i], "half_closed")) ? 0 : (rand() % 101) * 2); }
+        }
+        else { BaseClass::OnCommand(cmd); return; }
+        SendWeights(); InvalidateLayout();
+    }
+    void OnThink() override {
+        BaseClass::OnThink(); if (!IsVisible()) return;
+        if (m_Scroll->GetValue() != m_Offset) { m_Offset = m_Scroll->GetValue(); InvalidateLayout(true); }
+        for (int i = 0; i < GABE_FACE_COUNT; ++i) if (m_Last[i] != m_Sliders[i]->GetValue()) { SendWeights(); break; }
+    }
+    void OnMouseWheeled(int delta) override { m_Offset = MAX(0, m_Offset - delta); InvalidateLayout(true); }
+    void PerformLayout() override {
+        BaseClass::PerformLayout(); int w = GetWide(), h = GetTall();
+        m_Help->SetBounds(8, 5, w - 16, 60);
+        const int bw = (w - 24) / 2;
+        for (int i = 0; i < ARRAYSIZE(g_GabeExpressions); ++i)
+            m_PresetButtons[i]->SetBounds(8 + (i % 2) * (bw + 8), 70 + (i / 2) * 24, bw, 22);
+        m_Reset->SetBounds(8, 242, bw, 24); m_Random->SetBounds(16 + bw, 242, bw, 24);
+        m_Back->SetBounds(8, h - 32, w - 16, 24);
+        int rows = MAX(1, (h - 312) / 36); LayoutSpawnScrollBar(m_Scroll, GABE_FACE_COUNT, rows, m_Offset, w - 18, 272, MAX(1, h - 310));
+        for (int i = 0; i < GABE_FACE_COUNT; ++i) { int r = i - m_Offset; bool visible = r >= 0 && r < rows; m_Labels[i]->SetVisible(visible); m_Sliders[i]->SetVisible(visible); if (!visible) continue; int y = 272 + r * 36; char label[96]; Q_snprintf(label, sizeof(label), "%s  %.2f", g_FaceChannels[i], m_Sliders[i]->GetValue() / 100.0f); m_Labels[i]->SetText(label); m_Labels[i]->SetBounds(8, y, w - 32, 16); m_Sliders[i]->SetBounds(8, y + 16, w - 32, 20); }
+    }
+};
+
+
+class CGabeBoneEditor : public Panel
+{
+    DECLARE_CLASS_SIMPLE(CGabeBoneEditor, Panel);
+    CHandle<C_BaseAnimating> m_Target;
+    int m_Bone, m_Last[9];
+    double m_Next;
+    Slider* m_Slider[9]; Label* m_Label[9]; Label* m_Status;
+    Button* m_Select, * m_Prev, * m_NextBone, * m_Reset, * m_All, * m_Back;
+    void LoadBone() {
+        C_BaseAnimating* a = m_Target.Get();
+        CStudioHdr* hdr = a ? a->GetModelPtr() : NULL;
+        if (!hdr || hdr->numbones() <= 0) { m_Status->SetText("No model selected"); return; }
+        m_Bone = clamp(m_Bone, 0, hdr->numbones() - 1);
+        char name[256]; Q_snprintf(name, sizeof(name), "Bone %d / %d: %s", m_Bone + 1, hdr->numbones(), hdr->pBone(m_Bone)->pszName()); m_Status->SetText(name);
+        for (int i = 0; i < 9; ++i) { int v = i >= 6 ? 100 : 0; for (int j = 0; j < 160; j += 10) if (a->m_GabeBonePose[j] == m_Bone + 1) { v = int(a->m_GabeBonePose[j + i + 1] * (i >= 6 ? 100 : 1)); break; } m_Slider[i]->SetValue(v); m_Last[i] = v; }
+        InvalidateLayout();
+    }
+    void Send() {
+        if (!m_Target.Get() || Plat_FloatTime() < m_Next) return;
+        char cmd[256]; Q_snprintf(cmd, sizeof(cmd), "gabe_bone_edit %d %d %d %d %d %d %d %d %.2f %.2f %.2f", m_Target->entindex(), m_Bone, m_Slider[0]->GetValue(), m_Slider[1]->GetValue(), m_Slider[2]->GetValue(), m_Slider[3]->GetValue(), m_Slider[4]->GetValue(), m_Slider[5]->GetValue(), m_Slider[6]->GetValue() / 100.0f, m_Slider[7]->GetValue() / 100.0f, m_Slider[8]->GetValue() / 100.0f);
+        engine->ServerCmd(cmd, true); for (int i = 0; i < 9; ++i)m_Last[i] = m_Slider[i]->GetValue(); m_Next = Plat_FloatTime() + 0.15; InvalidateLayout();
+    }
+public:
+    CGabeBoneEditor(Panel* p) :BaseClass(p, "BoneEditor"), m_Bone(0), m_Next(0) {
+        m_Status = new Label(this, "BoneStatus", "Aim at a model, then select"); m_Status->SetWrap(true);
+        m_Select = new Button(this, "Select", "Select aimed model", this, "select"); m_Prev = new Button(this, "Prev", "Previous bone", this, "prev"); m_NextBone = new Button(this, "Next", "Next bone", this, "next");
+        m_Reset = new Button(this, "Reset", "Reset bone", this, "reset"); m_All = new Button(this, "All", "Reset all", this, "all"); m_Back = new Button(this, "Back", "Back to spawnmenu", this, "back");
+        for (int i = 0; i < 9; ++i) { m_Label[i] = new Label(this, "BoneValue", ""); m_Slider[i] = new Slider(this, "BoneSlider"); m_Slider[i]->SetRange(i < 3 ? -180 : i < 6 ? -50 : 5, i < 3 ? 180 : i < 6 ? 50 : 500); m_Last[i] = i >= 6 ? 100 : 0; m_Slider[i]->SetValue(m_Last[i]); } SetVisible(false);
+    }
+    void OnCommand(const char* cmd) override {
+        if (!Q_stricmp(cmd, "back")) { GetParent()->OnCommand("boneback"); return; }
+        if (!Q_stricmp(cmd, "select")) { C_BasePlayer* p = C_BasePlayer::GetLocalPlayer(); if (!p)return; Vector f; AngleVectors(p->EyeAngles(), &f); trace_t tr; UTIL_TraceLine(p->EyePosition(), p->EyePosition() + f * 1024, MASK_SOLID, p, COLLISION_GROUP_NONE, &tr); C_BaseEntity* e = tr.m_pEnt; m_Target = e && !e->IsPlayer() ? e->GetBaseAnimating() : NULL; m_Bone = 0; LoadBone(); return; }
+        if (!m_Target.Get())return;
+        if (!Q_stricmp(cmd, "prev") || !Q_stricmp(cmd, "next")) { for (int i = 0; i < 9; ++i)if (m_Last[i] != m_Slider[i]->GetValue())return; m_Bone += !Q_stricmp(cmd, "prev") ? -1 : 1; LoadBone(); }
+        else if (!Q_stricmp(cmd, "reset")) { for (int i = 0; i < 9; ++i)m_Slider[i]->SetValue(i >= 6 ? 100 : 0); Send(); }
+        else if (!Q_stricmp(cmd, "all")) { if (Plat_FloatTime() < m_Next)return; char c[64]; Q_snprintf(c, sizeof(c), "gabe_bone_edit %d -1", m_Target->entindex()); engine->ServerCmd(c, true); m_Next = Plat_FloatTime() + 0.15; for (int i = 0; i < 9; ++i) { m_Last[i] = i >= 6 ? 100 : 0; m_Slider[i]->SetValue(m_Last[i]); }InvalidateLayout(); }
+    }
+    void OnThink() override { BaseClass::OnThink(); if (!IsVisible())return; for (int i = 0; i < 9; ++i)if (m_Last[i] != m_Slider[i]->GetValue()) { Send(); break; } }
+    void PerformLayout() override { BaseClass::PerformLayout(); int w = GetWide(), h = GetTall(), bw = (w - 24) / 2; m_Select->SetBounds(8, 8, w - 16, 24); m_Status->SetBounds(8, 36, w - 16, 42); m_Prev->SetBounds(8, 80, bw, 24); m_NextBone->SetBounds(16 + bw, 80, bw, 24); int step = MAX(24, MIN(48, (h - 180) / 9)); static const char* names[] = { "Pitch","Yaw","Roll","Position X","Position Y","Position Z","Scale X","Scale Y","Scale Z" }; for (int i = 0; i < 9; ++i) { char b[80]; Q_snprintf(b, sizeof(b), "%s: %.2f", names[i], m_Slider[i]->GetValue() / (i >= 6 ? 100.0f : 1.0f)); m_Label[i]->SetText(b); m_Label[i]->SetBounds(8, 110 + i * step, w - 16, 15); m_Slider[i]->SetBounds(8, 125 + i * step, w - 16, step - 15); }m_Reset->SetBounds(8, h - 60, bw, 24); m_All->SetBounds(16 + bw, h - 60, bw, 24); m_Back->SetBounds(8, h - 32, w - 16, 24); }
+};
+
 class CGabeSpawnMenu : public Frame
 {
     DECLARE_CLASS_SIMPLE(CGabeSpawnMenu, Frame);
@@ -2661,6 +2854,9 @@ public:
         m_szSearchText[0] = 0;
         m_iButtonWide = 64; m_iButtonTall = 64; m_iColumnSpacing = 2;
         m_iActiveTool = -1;
+        m_bBoneFocus = false; m_pBoneEditor = new CGabeBoneEditor(this); m_pBoneOpen = new Button(this, "BoneOpen", "Bone Editor", this, "boneopen");
+        m_bFaceFocus = false;
+        m_pFaceEditor = new CGabeFaceEditor(this);
         m_pToolTitle = new Label(this, "ToolTitle", "Tools");
         m_pModelTooltip = new CSpawnModelTooltip(this);
         m_pToolSettings = new CToolSettingsPanel(this);
@@ -2867,6 +3063,14 @@ public:
     {
         BaseClass::PerformLayout();
         int w = GetWide(), h = GetTall(), left = 5, top = 2, tabH = 22;
+        if (m_bFaceFocus || m_bBoneFocus) {
+            m_pBoneOpen->SetVisible(false);
+            for (int i = 0; i < m_Tabs.Count(); ++i) { m_Tabs[i].button->SetVisible(false); m_Tabs[i].panel->SetVisible(false); }
+            m_pToolSettings->SetVisible(false); m_pToolTitle->SetVisible(false);
+            m_pFaceEditor->SetBounds(4, 4, w - 8, h - 8); m_pFaceEditor->SetVisible(m_bFaceFocus); m_pBoneEditor->SetBounds(4, 4, w - 8, h - 8); m_pBoneEditor->SetVisible(m_bBoneFocus); return;
+        }
+        m_pFaceEditor->SetVisible(false); m_pBoneEditor->SetVisible(false); m_pBoneOpen->SetVisible(true); m_pBoneOpen->SetBounds(w - 160, h - 32, 150, 24); m_pBoneOpen->MoveToFront();
+        for (int i = 0; i < m_Tabs.Count(); ++i) { m_Tabs[i].button->SetVisible(true); m_Tabs[i].panel->SetVisible(i == m_iActiveTab || i == m_iActiveTool); }
         int split = w * 57 / 100, bodyY = top + tabH + 3;
         int leftCount = 0, rightCount = 0;
         for (int i = 0; i < m_Tabs.Count(); ++i) if (m_Tabs[i].panel->IsTools())++rightCount; else ++leftCount;
@@ -2886,7 +3090,7 @@ public:
             m_Tabs[i].button->SetBounds(tool ? split + 4 + ri++ * rw : left + li++ * lw, top, tool ? rw : lw, tabH);
             m_Tabs[i].panel->SetBounds(tool ? toolAreaX : left, bodyY, tool ? (local ? toolAreaW : toolListW) : split - 12, h - bodyY - 8);
         }
-        m_pToolSettings->SetBounds(toolSettingsX, bodyY, toolSettingsW, h - bodyY - 8);
+        m_pToolSettings->SetBounds(toolSettingsX, bodyY, toolSettingsW, MAX(1, h - bodyY - 40));
         m_pToolSettings->SetVisible(m_iActiveTool >= 0 && m_iActiveTool < m_Tabs.Count() &&
             !m_Tabs[m_iActiveTool].panel->IsLocalMenu() && toolSettingsW > 80);
         m_pToolTitle->SetBounds(split + 4, bodyY, toolAreaW, 22);
@@ -2909,6 +3113,9 @@ public:
     }
     virtual void OnCommand(const char* command)
     {
+        if (!Q_stricmp(command, "boneopen")) { m_bFaceFocus = false; m_bBoneFocus = true; ResizeToScreen(); return; }
+        if (!Q_stricmp(command, "boneback")) { m_bBoneFocus = false; ResizeToScreen(); return; }
+        if (!Q_stricmp(command, "faceback")) { m_bFaceFocus = false; ResizeToScreen(); return; }
         if (!Q_strnicmp(command, "tab_", 4))
         {
             if (gabe_spawnmenu_debug.GetBool())
@@ -2941,8 +3148,8 @@ public:
     void ResizeToScreen()
     {
         int sw, sh; surface()->GetScreenSize(sw, sh);
-        SetSize(MAX(1, sw - 40), MAX(1, sh - 40));
-        CenterMenu(); InvalidateLayout(true);
+        SetSize((m_bFaceFocus || m_bBoneFocus) ? MIN(330, MAX(1, sw - 40)) : MAX(1, sw - 40), MAX(1, sh - 40));
+        if (m_bFaceFocus || m_bBoneFocus) SetPos(sw - GetWide() - 20, 20); else CenterMenu(); InvalidateLayout(true);
     }
     void PopulateExtraMenus()
     {
@@ -3217,7 +3424,7 @@ public:
             m_Tabs[i].panel->SetVisible(false); m_Tabs[i].panel->MarkForDeletion();
             m_Tabs[i].button->SetVisible(false); m_Tabs[i].button->MarkForDeletion();
         }
-        m_Tabs.RemoveAll(); m_iActiveTab = -1; m_iActiveTool = -1;
+        m_Tabs.RemoveAll(); m_iActiveTab = -1; m_iActiveTool = -1; m_bFaceFocus = false; ResizeToScreen();
         if (m_pToolSettings) m_pToolSettings->ShowTool("Tool Settings", "");
         LoadData(); InvalidateLayout(true);
     }
@@ -3260,7 +3467,7 @@ public:
         }
         const SpawnEntry_t* entry = NULL;
         bool metadata = false;
-        if (IsOpen() && gabe_spawnicon_tooltips.GetBool() &&
+        if (IsOpen() && !m_bFaceFocus && !m_bBoneFocus && gabe_spawnicon_tooltips.GetBool() &&
             m_iActiveTab >= 0 && m_iActiveTab < m_Tabs.Count())
         {
             const SpawnTab_t& tab = m_Tabs[m_iActiveTab];
@@ -3340,6 +3547,7 @@ public:
             return;
         }
         m_pToolSettings->ShowTool(name, value);
+        if (!Q_stricmp(value, "mtool_mode faceposer")) { m_bFaceFocus = true; ResizeToScreen(); }
     }
     void BringToFront() { MakePopup(); MoveToFront(); }
     int GetTabCount() { return m_Tabs.Count(); }
@@ -3428,6 +3636,9 @@ private:
     CUtlVector<SpawnFavorite_t> m_Favorites, m_History;
     int m_iActiveTab, m_iSpawnCount, m_iActiveTool;
     int m_iVideoWidth, m_iVideoHeight, m_iFontRefreshTicks;
+    bool m_bBoneFocus; CGabeBoneEditor* m_pBoneEditor; Button* m_pBoneOpen;
+    bool m_bFaceFocus;
+    CGabeFaceEditor* m_pFaceEditor;
     Label* m_pToolTitle;
     CSpawnModelTooltip* m_pModelTooltip;
     CToolSettingsPanel* m_pToolSettings;

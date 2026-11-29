@@ -1,5 +1,5 @@
 [vpc crc file version 3]
-_.HOST_WIN64.HOST_WINDOWS.SOURCESDK.VS2022.WINDOWS_/vpcgame:valve_
+_.HOST_WIN64.HOST_WINDOWS.VS2022.WINDOWS_/vpcgame:hl2mp_
 PROJECT.matsys_controls.GAME..PLATFORM.win64
 0979101a matsys_controls.vpc
 64885018 ..\..\vpc_scripts\source_lib_base.vpc

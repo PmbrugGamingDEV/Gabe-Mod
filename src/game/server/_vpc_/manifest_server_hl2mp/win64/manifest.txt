@@ -1028,6 +1028,12 @@ Release output file:    C:\GabeMod\src\game\server\func_smokevolume.cpp
 Containing unity file:  
 PCH file:               cbase.h
 
+Source file:            C:\GabeMod\src\game\server\gabe_lua.cpp
+Debug output file:      C:\GabeMod\src\game\server\gabe_lua.cpp
+Release output file:    C:\GabeMod\src\game\server\gabe_lua.cpp
+Containing unity file:  
+PCH file:               cbase.h
+
 Source file:            C:\GabeMod\src\game\server\game.cpp
 Debug output file:      C:\GabeMod\src\game\server\game.cpp
 Release output file:    C:\GabeMod\src\game\server\game.cpp
@@ -2933,12 +2939,6 @@ PCH file:               cbase.h
 Source file:            C:\GabeMod\src\game\server\hl2\weapon_flaregun.cpp
 Debug output file:      C:\GabeMod\src\game\server\hl2\weapon_flaregun.cpp
 Release output file:    C:\GabeMod\src\game\server\hl2\weapon_flaregun.cpp
-Containing unity file:  
-PCH file:               cbase.h
-
-Source file:            C:\GabeMod\src\game\server\hl2mp\hl2mp_client.cpp
-Debug output file:      C:\GabeMod\src\game\server\hl2mp\hl2mp_client.cpp
-Release output file:    C:\GabeMod\src\game\server\hl2mp\hl2mp_client.cpp
 Containing unity file:  
 PCH file:               cbase.h
 

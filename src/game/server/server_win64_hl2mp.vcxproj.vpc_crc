@@ -1,7 +1,7 @@
 [vpc crc file version 3]
-_.HOST_WIN64.HOST_WINDOWS.SOURCESDK.VS2022.WINDOWS_/vpcgame:valve_
+_.HOST_WIN64.HOST_WINDOWS.VS2022.WINDOWS_/vpcgame:hl2mp_
 PROJECT.server.GAME.hl2mp.PLATFORM.win64
-627bab2b server_hl2mp.vpc
+109cf55e server_hl2mp.vpc
 043c7e29 ..\..\game\server\server_base.vpc
 2093e423 ..\..\vpc_scripts\source_dll_base.vpc
 8ef6e028 ..\..\vpc_scripts\platform_dirs.vpc

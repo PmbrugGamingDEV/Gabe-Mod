@@ -1,0 +1,19 @@
+﻿  baseanimating.cpp
+  hl2mp_client.cpp
+\hl2mp\hl2mp_client.cpp(1,1): error C1083: Cannot open source file: 'hl2mp\hl2mp_client.cpp': No such file or directory
+  (compiling source file '/hl2mp/hl2mp_client.cpp')
+  
+C:\GabeMod\src\game\server\baseanimating.cpp(364,22): error C2039: 'SetGlowEffectColor': is not a member of 'CBaseAnimating'
+  (compiling source file '/baseanimating.cpp')
+      C:\GabeMod\src\game\server\baseanimating.h(29,7):
+      see declaration of 'CBaseAnimating'
+  
+C:\GabeMod\src\game\server\baseanimating.cpp(366,2): error C2065: 'm_flGlowR': undeclared identifier
+  (compiling source file '/baseanimating.cpp')
+  
+C:\GabeMod\src\game\server\baseanimating.cpp(367,2): error C2065: 'm_flGlowG': undeclared identifier
+  (compiling source file '/baseanimating.cpp')
+  
+C:\GabeMod\src\game\server\baseanimating.cpp(368,2): error C2065: 'm_flGlowB': undeclared identifier
+  (compiling source file '/baseanimating.cpp')
+  

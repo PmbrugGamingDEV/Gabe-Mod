@@ -1,5 +1,5 @@
 [vpc crc file version 3]
-_.HOST_WIN64.HOST_WINDOWS.SOURCESDK.VS2022.WINDOWS_/vpcgame:valve_
+_.HOST_WIN64.HOST_WINDOWS.VS2022.WINDOWS_/vpcgame:hl2mp_
 PROJECT.tier1.GAME..PLATFORM.win64
 adac9d28 tier1.vpc
 64885018 ..\vpc_scripts\source_lib_base.vpc

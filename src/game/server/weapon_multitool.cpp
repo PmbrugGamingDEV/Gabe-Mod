@@ -46,6 +46,71 @@ using GabeMod::CGabeServerFuncs;
 
 extern IEffects* g_pEffects;
 
+
+static const char* const g_FaceChannels[] = {
+	"right_puckerer",
+	"left_puckerer",
+	"right_corner_puller",
+	"left_corner_puller",
+	"left_upper_raiser",
+	"right_upper_raiser",
+	"right_cheek_raiser",
+	"left_cheek_raiser",
+	"right_funneler",
+	"left_funneler",
+	"left_corner_depressor",
+	"right_corner_depressor",
+	"right_mouth_drop",
+	"left_mouth_drop",
+	"jaw_drop",
+	"chin_raiser",
+	"jaw_clencher",
+	"tightener",
+	"smile",
+	"lower_lip",
+	"left_stretcher",
+	"right_stretcher",
+	"right_part",
+	"left_part",
+	"bite",
+	"presser",
+	"right_inner_raiser",
+	"left_inner_raiser",
+	"left_outer_raiser",
+	"right_outer_raiser",
+	"right_lowerer",
+	"left_lowerer",
+	"right_lid_raiser",
+	"right_lid_droop",
+	"right_lid_closer",
+	"left_lid_raiser",
+	"left_lid_droop",
+	"left_lid_closer",
+	"right_lid_tightener",
+	"left_lid_tightener",
+	"half_closed",
+	"blink",
+	"wrinkler",
+	"dilator",
+};
+static const int GABE_FACE_COUNT = ARRAYSIZE(g_FaceChannels);
+struct GabeExpression { const char* name; float values[GABE_FACE_COUNT]; };
+static const GabeExpression g_GabeExpressions[] = {
+	{"Mouth: Normal", {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Mouth: Sad", {0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Mouth: Grin", {0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 2.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Mouth: Kiss", {1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Mouth: Open", {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Mouth: Smirk", {0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Mouth: Suave", {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"EyeBrows: Angry", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"EyeBrows: Sorry", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"EyeBrows: One up", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"EyeBrows: Normal", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Eyes: Open", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Eyes: Close", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f, 0.7f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+	{"Eyes: Wink", {-99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 0.5f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f, -99.0f}},
+};
 class CWeaponMultitool;
 static void ResetFaceControllers(CBaseFlex* pFlex);
 
@@ -417,7 +482,7 @@ public:
 	void Precache()
 	{
 		PrecacheModel(GABE_THRUSTER_MODEL);
-		PrecacheSound("sound/ambient/gas/cannister_loop.wav");
+		PrecacheSound("ambient/gas/cannister_loop.wav");
 		BaseClass::Precache();
 	}
 
@@ -507,7 +572,7 @@ public:
 	// Effects follow the selected thrust vector, not the player's view.
 	void SetExhaustActive(bool active)
 	{
-		static const char* sound = "sound/ambient/gas/cannister_loop.wav";
+		static const char* sound = "ambient/gas/cannister_loop.wav";
 		if (!active)
 		{
 			if (m_hExhaust.Get())
@@ -763,6 +828,9 @@ private:
 	};
 
 	int m_nFaceIndex;
+	bool m_bCustomFace;
+	float m_flFaceWeights[GABE_FACE_COUNT];
+	void ApplyCustomFace(CBaseFlex* flex);
 	EHANDLE m_hFaceTarget;
 
 	DupedEntityData_t m_DupeData;
@@ -829,6 +897,8 @@ DEFINE_FIELD(m_nLightWatermelonColor, FIELD_INTEGER),
 DEFINE_FIELD(m_nColorIndex, FIELD_INTEGER),
 DEFINE_FIELD(m_nDecalIndex, FIELD_INTEGER),
 DEFINE_FIELD(m_nFaceIndex, FIELD_INTEGER),
+DEFINE_FIELD(m_bCustomFace, FIELD_BOOLEAN),
+DEFINE_ARRAY(m_flFaceWeights, FIELD_FLOAT, GABE_FACE_COUNT),
 DEFINE_FIELD(m_nThrusterKey, FIELD_INTEGER),
 DEFINE_FIELD(m_nThrusterDirection, FIELD_INTEGER),
 DEFINE_FIELD(m_nWheelDirection, FIELD_INTEGER),
@@ -883,6 +953,8 @@ CWeaponMultitool::CWeaponMultitool()
 	m_nLightWatermelonColor = 0;
 	m_nMaterialIndex = 0;
 	m_nFaceIndex = 0;
+	m_bCustomFace = false;
+	for (int i = 0; i < GABE_FACE_COUNT; ++i) m_flFaceWeights[i] = 0;
 	m_hFaceTarget = nullptr;
 	m_nBalloonLiftIndex = 2;
 	m_nThrusterKey = m_nDeviceKey = 0; m_nLogicKey = 1;
@@ -1386,10 +1458,11 @@ void CWeaponMultitool::SecondaryAttack()
 	if (m_nMultitoolMode == MODE_FACEPOSER)
 	{
 		CBaseFlex* flex = dynamic_cast<CBaseFlex*>(FindEntityInFront());
-		if (flex && !flex->IsPlayer())
+		if (flex && !flex->IsPlayer() && flex->GetNumFlexControllers() > 0)
 		{
-			ResetFaceControllers(flex);
-			if (m_hFaceTarget.Get() == flex) m_hFaceTarget = NULL;
+			m_hFaceTarget = flex;
+			if (m_bCustomFace) ApplyCustomFace(flex);
+			CGabeServerFuncs::HudText(pPlayer, "Face selected. Hold Q to edit.", 150, 255, 150);
 		}
 		m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
 		return;
@@ -1887,6 +1960,18 @@ static int ApplyFacePreset(CBaseFlex* pFlex, int presetIndex, bool reset)
 	return applied;
 }
 
+void CWeaponMultitool::ApplyCustomFace(CBaseFlex* flex)
+{
+	if (!flex || flex->IsPlayer()) return;
+	for (int i = 0; i < (int)flex->GetNumFlexControllers(); ++i)
+	{
+		const char* name = flex->GetFlexControllerName((LocalFlexController_t)i);
+		if (!name) continue;
+		for (int j = 0; j < GABE_FACE_COUNT; ++j)
+			if (!Q_stricmp(name, g_FaceChannels[j])) { flex->SetFlexWeight((LocalFlexController_t)i, m_flFaceWeights[j]); break; }
+	}
+}
+
 static void DebugFaceControllers(CBaseFlex* pFlex)
 {
 	if (!pFlex || !mtool_face_debug.GetBool()) return;
@@ -2253,7 +2338,7 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 	case MODE_FACEPOSER:
 	{
 		CBaseFlex* pFlex = dynamic_cast<CBaseFlex*>(pEnt);
-		if (!pFlex || pFlex->GetNumFlexControllers() <= 0)
+		if (!pFlex || pFlex->IsPlayer() || pFlex->GetNumFlexControllers() <= 0)
 		{
 			CGabeServerFuncs::HudText(pPlayer,
 				"Target has no usable facial controllers.", 255, 100, 100);
@@ -2261,6 +2346,7 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		}
 
 		DebugFaceControllers(pFlex);
+		if (m_bCustomFace) { m_hFaceTarget = pFlex; ApplyCustomFace(pFlex); break; }
 		int applied = ApplyFacePreset(pFlex, m_nFaceIndex, true);
 		if (applied == 0)
 		{
@@ -3369,22 +3455,7 @@ void CWeaponMultitool::ItemPostFrame()
 
 	SyncConstraintMode();
 
-	if (m_nMultitoolMode == MODE_FACEPOSER && m_hFaceTarget)
-	{
-		CBaseFlex* pFlex = dynamic_cast<CBaseFlex*>(m_hFaceTarget.Get());
-		if (pFlex)
-		{
-			// Reapply only the selected channels for scene/animation updates.
-			// Do NOT zero every flex controller every frame: that wipes
-			// speech/blinking and causes visible flicker.
-			if (m_nFaceIndex != FACE_COUNT - 1)
-				ApplyFacePreset(pFlex, m_nFaceIndex, false);
-		}
-		else
-		{
-			m_hFaceTarget = NULL;
-		}
-	}
+	// Apply facial edits only on explicit input, not every weapon frame.
 
 	if (m_nMultitoolMode == MODE_DUPLICATE && m_DupeData.valid)
 	{
@@ -3460,6 +3531,45 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 	CBasePlayer* player = ToBasePlayer(GetOwner());
 	if (!player || !property || !value || !GabePermissionAllowed(player, sbox_multitool, "Multitool")) return false;
 	int index = -1;
+	if (!Q_stricmp(property, "facebatch"))
+	{
+		if (StringToMode(mtool_mode.GetString()) != MODE_FACEPOSER || Q_strlen(value) != GABE_FACE_COUNT * 2) return false;
+		float weights[GABE_FACE_COUNT];
+		for (int i = 0; i < GABE_FACE_COUNT; ++i) {
+			int n = 0;
+			for (int j = 0; j < 2; ++j) {
+				char c = value[i * 2 + j];
+				int digit = (c >= '0' && c <= '9') ? c - '0' : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : -1;
+				if (digit < 0) return false;
+				n = n * 16 + digit;
+			}
+			if (n > 200) return false;
+			weights[i] = (n - 100) / 50.0f;
+		}
+		for (int i = 0; i < GABE_FACE_COUNT; ++i) m_flFaceWeights[i] = weights[i];
+		m_bCustomFace = true;
+		ApplyCustomFace(dynamic_cast<CBaseFlex*>(m_hFaceTarget.Get()));
+		return true;
+	}
+	if (!Q_strnicmp(property, "faceflex_", 9) || !Q_stricmp(property, "facepreset") || !Q_stricmp(property, "facereset"))
+	{
+		if (StringToMode(mtool_mode.GetString()) != MODE_FACEPOSER) return false;
+		char* end = NULL; double n = strtod(value, &end);
+		if (end == value || *end || !(n >= -2 && n <= 1000)) return false;
+		if (!Q_stricmp(property, "facereset")) { for (int i = 0; i < GABE_FACE_COUNT; ++i) m_flFaceWeights[i] = 0; }
+		else if (!Q_stricmp(property, "facepreset")) {
+			if (n != (int)n || n < 0 || n >= ARRAYSIZE(g_GabeExpressions)) return false;
+			for (int i = 0; i < GABE_FACE_COUNT; ++i) if (g_GabeExpressions[(int)n].values[i] != -99.0f) m_flFaceWeights[i] = clamp(g_GabeExpressions[(int)n].values[i], -2.0f, 2.0f);
+		}
+		else {
+			char* tail = NULL; long i = strtol(property + 9, &tail, 10);
+			if (tail == property + 9 || *tail || i < 0 || i >= GABE_FACE_COUNT || n>2) return false;
+			m_flFaceWeights[i] = (float)n;
+		}
+		m_bCustomFace = true;
+		ApplyCustomFace(dynamic_cast<CBaseFlex*>(m_hFaceTarget.Get()));
+		return true;
+	}
 	if (!Q_stricmp(property, "color") || !Q_stricmp(property, "lightcolor"))
 	{
 		for (int i = 0; i < g_ColorPresets_COUNT; ++i)
@@ -3553,6 +3663,7 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 			if (!Q_stricmp(value, g_FacePresets[i].name)) { index = i; break; }
 		if (index < 0) return false;
 		m_nFaceIndex = index;
+		m_bCustomFace = false;
 		m_hFaceTarget = NULL; // Apply the new preset on the next click only.
 	}
 	else if (!Q_stricmp(property, "balloon"))
