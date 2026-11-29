@@ -4307,6 +4307,9 @@
     <ClCompile Include="grenade_spit.cpp">
       <Filter>Source Files\Gabe Mod Files\NPCS</Filter>
     </ClCompile>
+    <ClCompile Include="gabe_lua.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
     <ClCompile Include="gabe_cmds.cpp">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClCompile>

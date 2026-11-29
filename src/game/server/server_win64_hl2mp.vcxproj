@@ -1217,6 +1217,7 @@ exit 1
     <ClCompile Include="func_sphere.cpp" />
     <ClCompile Include="gabemod_client.cpp" />
     <ClCompile Include="gabe_cmds.cpp" />
+    <ClCompile Include="gabe_lua.cpp" />
     <ClCompile Include="gabe_limits.cpp" />
     <ClCompile Include="gabe_objects.cpp" />
     <ClCompile Include="gabe_spmenuspawn.cpp" />

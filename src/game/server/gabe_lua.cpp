@@ -1,0 +1,259 @@
+// GabeMod independent Lua 5.1 runtime; inspired by HL2 Sandbox's Lua manager.
+#include "cbase.h"
+#include "igamesystem.h"
+#include "filesystem.h"
+#include "player.h"
+#include "entitylist.h"
+#include "util.h"
+#include "tier1/utlbuffer.h"
+
+#if defined(_WIN64)
+extern "C" {
+#include "gabe_lua/lua.h"
+#include "gabe_lua/lauxlib.h"
+#include "gabe_lua/lualib.h"
+}
+#endif
+#include "tier0/memdbgon.h"
+
+#if defined(_WIN64)
+#pragma comment(lib, "lua5.1.lib")
+static lua_State *g_Lua = NULL;
+static ConVar gabe_lua_enable("gabe_lua_enable", "1", FCVAR_ARCHIVE);
+static ConVar gabe_lua_autorun("gabe_lua_autorun", "1", FCVAR_ARCHIVE);
+static int g_BudgetDepth = 0;
+static bool g_LevelReady = false;
+
+static void LuaBudget(lua_State *L, lua_Debug *)
+{
+    luaL_error(L, "Lua instruction budget exceeded");
+}
+static bool LuaProtectedCall(lua_State *L, int nargs, int results)
+{
+    if (g_BudgetDepth++ == 0) lua_sethook(L, LuaBudget, LUA_MASKCOUNT, 200000);
+    int result = lua_pcall(L, nargs, results, 0);
+    if (--g_BudgetDepth == 0) lua_sethook(L, NULL, 0, 0);
+    if (result)
+    {
+        const char *error = lua_tostring(L, -1);
+        Warning("[Lua] %s\n", error ? error : "Unknown error");
+        lua_pop(L, 1);
+    }
+    return result == 0;
+}
+static bool LuaPath(const char *name, char *path, int size)
+{
+    if (!name || !name[0] || Q_strlen(name) > 180 || Q_strstr(name, "..")) return false;
+    for (const char *c = name; *c; ++c)
+        if (!((*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') ||
+              (*c >= '0' && *c <= '9') || *c == '_' || *c == '-' || *c == '/' || *c == '.')) return false;
+    if (name[0] == '/') return false;
+    Q_snprintf(path, size, "lua/%s%s", name, Q_stristr(name, ".lua") && !Q_stricmp(name + Q_strlen(name) - 4, ".lua") ? "" : ".lua");
+    return true;
+}
+static bool LuaRunFile(const char *name)
+{
+    if (!g_Lua) return false;
+    char path[256];
+    if (!LuaPath(name, path, sizeof(path))) return false;
+    FileHandle_t f = filesystem->Open(path, "rb", "MOD");
+    if (!f) { Warning("[Lua] Cannot open %s\n", path); return false; }
+    unsigned int len = filesystem->Size(f);
+    if (len > 1024 * 1024) { filesystem->Close(f); return false; }
+    CUtlBuffer buf(0, len + 1);
+    buf.EnsureCapacity(len + 1);
+    int read = filesystem->Read(buf.Base(), len, f);
+    filesystem->Close(f);
+    if (read != (int)len || (len && ((const unsigned char *)buf.Base())[0] == 27)) return false;
+    int top = lua_gettop(g_Lua);
+    if (luaL_loadbuffer(g_Lua, (const char *)buf.Base(), len, path))
+    {
+        Warning("[Lua] %s\n", lua_tostring(g_Lua, -1));
+        lua_settop(g_Lua, top);
+        return false;
+    }
+    bool ok = LuaProtectedCall(g_Lua, 0, 0);
+    lua_settop(g_Lua, top);
+    return ok;
+}
+static int LPrint(lua_State *L)
+{
+    int n = lua_gettop(L);
+    for (int i = 1; i <= n; ++i)
+    {
+        lua_getglobal(L, "tostring");
+        lua_pushvalue(L, i);
+        lua_call(L, 1, 1);
+        const char *s = lua_tostring(L, -1);
+        Msg("%s%s", i > 1 ? "\t" : "", s ? s : "?");
+        lua_pop(L, 1);
+    }
+    Msg("\n");
+    return 0;
+}
+static int LInclude(lua_State *L) { lua_pushboolean(L, LuaRunFile(luaL_checkstring(L, 1))); return 1; }
+static int LTime(lua_State *L) { lua_pushnumber(L, gpGlobals->curtime); return 1; }
+static int LMap(lua_State *L) { lua_pushstring(L, STRING(gpGlobals->mapname)); return 1; }
+static CBaseEntity *LuaEntity(lua_State *L, int arg)
+{
+    int index = luaL_checkint(L, arg);
+    if (index <= 0 || index >= gpGlobals->maxEntities) return NULL;
+    return UTIL_EntityByIndex(index);
+}
+static int LPlayers(lua_State *L)
+{
+    lua_newtable(L);
+    int count = 0;
+    for (int i = 1; i <= gpGlobals->maxClients; ++i)
+        if (UTIL_PlayerByIndex(i)) { lua_pushinteger(L, i); lua_rawseti(L, -2, ++count); }
+    return 1;
+}
+static int LHealth(lua_State *L)
+{
+    CBaseEntity *e = LuaEntity(L, 1);
+    if (!e) lua_pushnil(L); else lua_pushinteger(L, e->GetHealth());
+    return 1;
+}
+static int LSetHealth(lua_State *L)
+{
+    CBaseEntity *e = LuaEntity(L, 1);
+    int health = luaL_checkint(L, 2);
+    if (e && e->IsAlive()) e->SetHealth(clamp(health, 1, 10000));
+    return 0;
+}
+static int LPosition(lua_State *L)
+{
+    CBaseEntity *e = LuaEntity(L, 1);
+    if (!e) { lua_pushnil(L); return 1; }
+    const Vector &v = e->GetAbsOrigin();
+    lua_pushnumber(L, v.x); lua_pushnumber(L, v.y); lua_pushnumber(L, v.z);
+    return 3;
+}
+static int LGive(lua_State *L)
+{
+    CBasePlayer *p = ToBasePlayer(LuaEntity(L, 1));
+    const char *weapon = luaL_checkstring(L, 2);
+    if (p && !Q_strnicmp(weapon, "weapon_", 7)) p->GiveNamedItem(weapon);
+    return 0;
+}
+static int LChat(lua_State *L)
+{
+    const char *s = luaL_checkstring(L, 1);
+    UTIL_ClientPrintAll(HUD_PRINTTALK, s);
+    return 0;
+}
+static int LSpawn(lua_State *L)
+{
+    const char *classname = luaL_checkstring(L, 1);
+    Vector pos(luaL_checknumber(L, 2), luaL_checknumber(L, 3), luaL_checknumber(L, 4));
+    if (!g_LevelReady || !pos.IsValid() || (Q_strnicmp(classname, "npc_", 4) && Q_strcmp(classname, "prop_physics"))) { lua_pushnil(L); return 1; }
+    const char *model = luaL_optstring(L, 5, "");
+    if (!Q_strcmp(classname, "prop_physics") && (!model[0] || Q_strnicmp(model, "models/", 7))) { lua_pushnil(L); return 1; }
+    CBaseEntity *e = CreateEntityByName(classname);
+    if (!e) { lua_pushnil(L); return 1; }
+    if (model[0]) e->KeyValue("model", model);
+    e->SetAbsOrigin(pos);
+    if (DispatchSpawn(e) < 0) { lua_pushnil(L); return 1; }
+    e->Activate();
+    lua_pushinteger(L, e->entindex());
+    return 1;
+}
+static int LRemove(lua_State *L)
+{
+    CBaseEntity *e = LuaEntity(L, 1);
+    if (e && !e->IsPlayer() && (e->IsNPC() || FClassnameIs(e, "prop_physics"))) UTIL_Remove(e);
+    return 0;
+}
+static int LClass(lua_State *L)
+{
+    CBaseEntity *e = LuaEntity(L, 1);
+    if (e) lua_pushstring(L, e->GetClassname()); else lua_pushnil(L);
+    return 1;
+}
+static const luaL_Reg api[] = {
+    {"time", LTime}, {"map", LMap}, {"players", LPlayers}, {"health", LHealth},
+    {"sethealth", LSetHealth}, {"position", LPosition}, {"give", LGive},
+    {"chat", LChat}, {"spawn", LSpawn}, {"remove", LRemove}, {"classname", LClass}, {NULL,NULL}
+};
+static void LuaClose()
+{
+    if (g_Lua) lua_close(g_Lua);
+    g_Lua = NULL;
+}
+static void LuaInit()
+{
+    if (g_Lua || !gabe_lua_enable.GetBool()) return;
+    g_Lua = luaL_newstate();
+    if (!g_Lua) return;
+    luaL_openlibs(g_Lua);
+    // Local installed scripts only; omit native modules, OS and raw disk access.
+    const char *blocked[] = {"os","io","package","debug","require","module","dofile","loadfile","load","loadstring","coroutine"};
+    for (int i = 0; i < ARRAYSIZE(blocked); ++i) { lua_pushnil(g_Lua); lua_setglobal(g_Lua, blocked[i]); }
+    lua_register(g_Lua, "print", LPrint);
+    lua_register(g_Lua, "include", LInclude);
+    lua_pushboolean(g_Lua, 1); lua_setglobal(g_Lua, "SERVER");
+    lua_pushboolean(g_Lua, 0); lua_setglobal(g_Lua, "CLIENT");
+    luaL_register(g_Lua, "gabe", api);
+    lua_pop(g_Lua, 1);
+    Msg("[Lua] GabeMod Lua 5.1 initialized\n");
+    LuaRunFile("includes/modules/hook.lua");
+}
+static void LuaHook(const char *name)
+{
+    if (!g_Lua || !gabe_lua_enable.GetBool()) return;
+    int top = lua_gettop(g_Lua);
+    lua_getglobal(g_Lua, "hook");
+    if (lua_istable(g_Lua, -1))
+    {
+        lua_getfield(g_Lua, -1, "call");
+        if (lua_isfunction(g_Lua, -1)) { lua_pushstring(g_Lua, name); LuaProtectedCall(g_Lua, 1, 0); }
+    }
+    lua_settop(g_Lua, top);
+}
+static void LuaAutorun()
+{
+    if (!g_Lua || !gabe_lua_autorun.GetBool()) return;
+    FileFindHandle_t handle;
+    const char *name = filesystem->FindFirstEx("lua/autorun/server/*.lua", "MOD", &handle);
+    while (name)
+    {
+        if (!filesystem->FindIsDirectory(handle))
+        {
+            char path[256];
+            Q_snprintf(path, sizeof(path), "autorun/server/%s", name);
+            LuaRunFile(path);
+        }
+        name = filesystem->FindNext(handle);
+    }
+    filesystem->FindClose(handle);
+}
+class CGabeLuaSystem : public CAutoGameSystemPerFrame
+{
+public:
+    CGabeLuaSystem() : CAutoGameSystemPerFrame("GabeLua") {}
+    void LevelInitPostEntity() { g_LevelReady = true; LuaInit(); LuaAutorun(); LuaHook("InitPostEntity"); }
+    void FrameUpdatePostEntityThink() { LuaHook("Think"); }
+    void LevelShutdownPreEntity() { LuaHook("ShutDown"); g_LevelReady = false; LuaClose(); }
+    void Shutdown() { g_LevelReady = false; LuaClose(); }
+};
+static CGabeLuaSystem g_GabeLuaSystem;
+CON_COMMAND(lua_run, "Execute Lua on the server (server admin only)")
+{
+    if (!UTIL_IsCommandIssuedByServerAdmin() || !gabe_lua_enable.GetBool() || !g_LevelReady || args.ArgC() < 2) return;
+    LuaInit();
+    if (!g_Lua) return;
+    if (luaL_loadstring(g_Lua, args.ArgS())) { Warning("[Lua] %s\n", lua_tostring(g_Lua,-1)); lua_pop(g_Lua,1); return; }
+    LuaProtectedCall(g_Lua,0,0);
+}
+CON_COMMAND(lua_openscript, "Run a file relative to lua/ (server admin only)")
+{
+    if (!UTIL_IsCommandIssuedByServerAdmin() || !gabe_lua_enable.GetBool() || !g_LevelReady || args.ArgC() != 2) return;
+    LuaInit();
+    LuaRunFile(args[1]);
+}
+CON_COMMAND(lua_reload, "Reset Lua state and rerun server autorun scripts")
+{
+    if (!UTIL_IsCommandIssuedByServerAdmin() || !g_LevelReady) return;
+    LuaClose(); LuaInit(); LuaAutorun(); LuaHook("InitPostEntity");
+}
+#endif // _WIN64

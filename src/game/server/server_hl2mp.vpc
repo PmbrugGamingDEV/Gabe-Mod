@@ -24,6 +24,7 @@ $Project "Server (HL2MP)"
 {
 	$Folder	"Source Files"
 	{
+		$File	"gabe_lua.cpp" [$WIN64]
 		$File	"ai_relationship.cpp"
 		$File	"basegrenade_concussion.cpp"
 		$File	"basegrenade_contact.cpp"
