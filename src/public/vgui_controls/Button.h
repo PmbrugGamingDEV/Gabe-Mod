@@ -172,6 +172,7 @@ public:
 
 	virtual bool IsToggleButton() { return false; }
 
+	virtual void OnMousePressed(MouseCode code);
 protected:
 	virtual void DrawFocusBorder(int tx0, int ty0, int tx1, int ty1);
 
@@ -182,8 +183,7 @@ protected:
 
 	virtual void ApplySchemeSettings(IScheme *pScheme);
 	MESSAGE_FUNC_INT( OnSetState, "SetState", state );		
-	
-	virtual void OnMousePressed(MouseCode code);
+
 	virtual void OnMouseDoublePressed(MouseCode code);
 	virtual void OnMouseReleased(MouseCode code);
 	virtual void OnKeyCodePressed(KeyCode code);

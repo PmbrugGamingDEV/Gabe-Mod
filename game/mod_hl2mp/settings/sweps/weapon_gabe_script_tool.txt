@@ -1,0 +1,7 @@
+"ScriptedWeapon"
+{
+ "name" "Script Tool"
+ "author" "GabeMod"
+ "description" "Colors or removes targeted physics props."
+ "vscript" "gabe_sweps/script_tool.nut"
+}

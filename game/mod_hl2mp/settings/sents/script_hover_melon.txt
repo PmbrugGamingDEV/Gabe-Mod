@@ -1,0 +1,10 @@
+"ScriptedEntity"
+{
+    "name" "Script Hover Melon"
+    "author" "GabeMod"
+    "description" "Example of a fully scripted entity."
+    "model" "models/props_junk/watermelon01.mdl"
+    "physics" "1"
+    "script_only" "1"
+    "vscript" "gabe_sents/script_hover_melon.nut"
+}

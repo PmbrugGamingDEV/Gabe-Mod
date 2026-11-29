@@ -1,0 +1,12 @@
+"ScriptedEntity"
+{
+    "name"    "Spinning Crate"
+    "author"    "GabeMod"
+    "description"    "A stationary rotating display crate. Press E to start or stop rotation."
+    "model"    "models/props_junk/wood_crate001a.mdl"
+    "physics"    "0"
+    "spin"    "60"
+    "on_use"    "toggle"
+    "cooldown"    "0.5"
+    "think_interval"    "0.05"
+}

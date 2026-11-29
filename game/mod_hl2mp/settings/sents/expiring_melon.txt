@@ -1,0 +1,11 @@
+"ScriptedEntity"
+{
+    "name"    "Temporary Melon"
+    "author"    "GabeMod"
+    "description"    "A physics melon that automatically removes itself after 20 seconds."
+    "model"    "models/props_junk/watermelon01.mdl"
+    "physics"    "1"
+    "mass"    "5"
+    "lifetime"    "20"
+    "color"    "255 190 90 255"
+}

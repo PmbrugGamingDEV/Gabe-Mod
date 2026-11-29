@@ -510,6 +510,8 @@
             "c:\\gabemod\\src\\public\\vgui_controls\\imagepanel.h",
             "c:\\gabemod\\src\\public\\ienginevgui.h",
             "c:\\gabemod\\src\\public\\sourcevr\\isourcevirtualreality.h",
+            "c:\\gabemod\\src\\common\\gameui\\igameui.h",
+            "c:\\gabemod\\src\\game\\client\\mapload_background.h",
             "c:\\gabemod\\src\\game\\client\\clienteffectprecachesystem.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],

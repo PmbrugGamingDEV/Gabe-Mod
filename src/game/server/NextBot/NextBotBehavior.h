@@ -986,15 +986,18 @@ private:
 	{
 		Action<Actor>* under = GetActionBuriedUnderMe();
 
-		while (under)
+		if (under)
 		{
-			if (under->m_eventResult.m_type == CHANGE_TO ||
-				under->m_eventResult.m_type == DONE)
+			while (under)
 			{
-				return true;
-			}
+				if (under->m_eventResult.m_type == CHANGE_TO ||
+					under->m_eventResult.m_type == DONE)
+				{
+					return true;
+				}
 
-			under = under->GetActionBuriedUnderMe();
+				under = under->GetActionBuriedUnderMe();
+			}
 		}
 
 		return false;
@@ -1020,20 +1023,39 @@ private:
 
 		// check for pending event changes buried in the stack
 		Action< Actor > *under = GetActionBuriedUnderMe();
-		while( under )
+		while (under)
 		{
-			if ( under->m_eventResult.m_type == SUSPEND_FOR )
+			if (reinterpret_cast<uintptr_t>(under) ==
+				static_cast<uintptr_t>(-1))
 			{
-				// process this pending event in-place and push new Action on the top of the stack
-				ActionResult< Actor > result( under->m_eventResult.m_type, under->m_eventResult.m_action, under->m_eventResult.m_reason );
+				Warning("[NextBot] Invalid buried action pointer!\n");
+				Assert(0);
+				break;
+			}
 
-				// clear event result in case this change is a suspend and we later resume this action
-				under->m_eventResult = TryContinue( RESULT_NONE );
+			if (under->m_eventResult.m_type == SUSPEND_FOR)
+			{
+				ActionResult<Actor> result(
+					under->m_eventResult.m_type,
+					under->m_eventResult.m_action,
+					under->m_eventResult.m_reason
+				);
+
+				under->m_eventResult = TryContinue(RESULT_NONE);
 
 				return result;
 			}
 
-			under = under->GetActionBuriedUnderMe();
+			Action<Actor>* next = under->GetActionBuriedUnderMe();
+
+			if (next == under)
+			{
+				Warning("[NextBot] Circular action stack!\n");
+				Assert(0);
+				break;
+			}
+
+			under = next;
 		}
 		
 		return Continue();

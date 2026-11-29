@@ -370,7 +370,9 @@
             "c:\\gabemod\\src\\game\\server\\ndebugoverlay.h",
             "c:\\gabemod\\src\\game\\shared\\debugoverlay_shared.h",
             "c:\\gabemod\\src\\public\\engine\\ivdebugoverlay.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_permissions.h",
             "c:\\gabemod\\src\\game\\server\\gabe_undo.h",
+            "c:\\gabemod\\src\\game\\server\\gabe_limits.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

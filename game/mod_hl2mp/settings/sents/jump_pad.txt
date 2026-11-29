@@ -1,0 +1,14 @@
+"ScriptedEntity"
+{
+    "name"    "Jump Pad"
+    "author"    "GabeMod"
+    "description"    "Touch the pad or press E to launch upward."
+    "model"    "models/props_c17/oildrum001.mdl"
+    "physics"    "0"
+    "trigger"    "1"
+    "on_touch"    "bounce"
+    "on_use"    "bounce"
+    "amount"    "450"
+    "cooldown"    "1"
+    "color"    "80 170 255 255"
+}

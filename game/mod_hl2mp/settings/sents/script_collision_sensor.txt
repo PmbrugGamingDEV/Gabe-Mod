@@ -1,0 +1,10 @@
+"ScriptedEntity"
+{
+    "name" "Script Collision Sensor"
+    "author" "GabeMod"
+    "description" "Example of a fully scripted entity."
+    "model" "models/props_junk/PopCan01a.mdl"
+    "physics" "1"
+    "script_only" "1"
+    "vscript" "gabe_sents/script_collision_sensor.nut"
+}

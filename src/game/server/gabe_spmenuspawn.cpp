@@ -1,11 +1,16 @@
 #include "cbase.h"
+#include "gabe_permissions.h"
 #include "player.h"
 #include "util.h"
 #include "util_shared.h"
 #include "ieffects.h"
 #include "gabe_undo.h"
+#include "gabe_limits.h"
 #include "Sprite.h"
 #include "vphysics_interface.h"
+#include "engine/ivmodelinfo.h"
+#include "filesystem.h"
+#include "vcollide.h"
 #include "tier0/memdbgon.h"
 
 static const char* GetNPCUndoName(const char* classname)
@@ -194,11 +199,16 @@ static bool FixSpawnPosition(
 
         pEnt->CollisionProp()->UpdatePartition();
 
-        IPhysicsObject* pPhysics =
-            pEnt->VPhysicsGetObject();
-
-        if (pPhysics)
-            pPhysics->Wake();
+        IPhysicsObject* objects[VPHYSICS_MAX_OBJECT_LIST_COUNT];
+        const int count = MIN(pEnt->VPhysicsGetObjectList(objects, ARRAYSIZE(objects)), ARRAYSIZE(objects));
+        Vector linear = vec3_origin;
+        AngularImpulse angular = vec3_origin;
+        for (int j = 0; j < count; ++j)
+        {
+            if (!objects[j]) continue;
+            objects[j]->SetVelocity(&linear, &angular);
+            objects[j]->Wake();
+        }
 
         return true;
     }
@@ -225,6 +235,7 @@ static CBaseEntity* SpawnEntity(
     if (model && model[0])
     {
         p->PrecacheModel(model);
+        p->SetModelName(AllocPooledString(model));
         p->SetModel(model);
     }
 
@@ -240,6 +251,14 @@ static CBaseEntity* SpawnEntity(
 
     if (p->IsMarkedForDeletion())
         return NULL;
+
+    // Ragdoll Teleport requires a successfully initialized root physics body.
+    if (FClassnameIs(p, "prop_ragdoll") && !p->VPhysicsGetObject())
+    {
+        Warning("[SpawnMenu] Ragdoll initialization failed: %s\n", model);
+        UTIL_Remove(p);
+        return NULL;
+    }
 
     // Find an unobstructed position.
     if (!FixSpawnPosition(p, tr))
@@ -302,9 +321,28 @@ static CBaseEntity* CreateEffectHandle(const trace_t& tr)
     return pHandle;
 }
 
+// Classify on the server: a .phy file alone does not identify a rigid prop.
+// A normal compound collision mesh is one VPhysics solid; articulated
+// models normally contain multiple independently simulated solids.
+static int GetSpawnModelSolidCount(const char* model)
+{
+    if (!model || Q_strnicmp(model, "models/", 7)) return -1;
+    const int len = Q_strlen(model);
+    if (len < 11 || Q_stricmp(model + len - 4, ".mdl") ||
+        Q_stristr(model, "..") || Q_stristr(model, "\\") ||
+        !filesystem->FileExists(model, "GAME"))
+        return -1;
+
+    const int index = CBaseEntity::PrecacheModel(model);
+    if (index <= 0 || !modelinfo->GetModel(index)) return -1;
+    vcollide_t* collision = modelinfo->GetVCollide(index);
+    return collision ? collision->solidCount : 0;
+}
+
 static void SpawnFromCommand(CBasePlayer* pPlayer, const char* type, const char* value)
 {
     if (!pPlayer || !type || !value || !*value) return;
+    if (!GabePermissionAllowed(pPlayer, sbox_spawning, "Entity spawning", true, true)) return;
     // Commands such as mode changes need no trace hit.
     if (!Q_stricmp(type, "command"))
     {
@@ -347,6 +385,7 @@ static void SpawnFromCommand(CBasePlayer* pPlayer, const char* type, const char*
     const trace_t& hitPos = tr;
     if (!Q_stricmp(type, "effect"))
     {
+        if (!GabeLimit_Check(pPlayer, GL_EFFECT)) return;
         CBaseEntity* carrier = CreateEffectHandle(tr);
 
         if (!carrier)
@@ -413,6 +452,7 @@ static void SpawnFromCommand(CBasePlayer* pPlayer, const char* type, const char*
         // Undo removes the entire effect assembly.
         GabeUndo_Begin(pPlayer, "Effect");
 
+        GabeLimit_Track(pPlayer, carrier, GL_EFFECT);
         GabeUndo_Add(carrier);
         GabeUndo_Add(pGlow);
         GabeUndo_Add(effect);
@@ -424,15 +464,30 @@ static void SpawnFromCommand(CBasePlayer* pPlayer, const char* type, const char*
     const char* classname = value;
     const char* model = NULL;
     const char* name = "Entity";
-    if (!Q_stricmp(type, "prop")) { classname = "prop_physics"; model = value; name = "Prop"; }
-    else if (!Q_stricmp(type, "ragdoll")) { classname = "prop_ragdoll"; model = value; name = "Ragdoll"; }
+    if (!Q_stricmp(type, "prop") || !Q_stricmp(type, "ragdoll"))
+    {
+        const int solids = GetSpawnModelSolidCount(value);
+        if (solids <= 0)
+        {
+            Warning("[SpawnMenu] Missing model or physics data: %s\n", value);
+            return;
+        }
+        const bool ragdoll = solids > 1;
+        classname = ragdoll ? "prop_ragdoll" : "prop_physics";
+        name = ragdoll ? "Ragdoll" : "Prop";
+        model = value;
+        Msg("[SpawnMenu] %s: %d physics solids -> %s\n", model, solids, classname);
+    }
     else if (!Q_stricmp(type, "npc")) { if (Q_strnicmp(value, "npc_", 4) && Q_stricmp(value, "combine_mine")) return; name = GetNPCUndoName(value); }
     else if (!Q_stricmp(type, "weapon")) { if (!Q_strnicmp(value, "item_", 5)) name = "Item"; else if (!Q_strnicmp(value, "weapon_", 7)) name = "Weapon"; else return; }
     else if (Q_stricmp(type, "debug")) { return; }
     // This preserves the existing debug spawn path. Restrict access on public servers.
+    GabeLimitType limit = GabeLimit_Classify(classname);
+    if (!GabeLimit_Check(pPlayer, limit)) return;
     CBaseEntity* pEnt = SpawnEntity(classname, model, hitPos);
     if (!pEnt) { Warning("[SpawnMenu] Failed to spawn %s\n", value); return; }
     StartFadeIn(pEnt);
+    GabeLimit_Track(pPlayer, pEnt, limit);
     GabeUndo_AddEntity(pPlayer, pEnt, name);
     Msg("[SpawnMenu] Submitted %s (index %d) for undo.\n",
         pEnt->GetClassname(), pEnt->entindex());

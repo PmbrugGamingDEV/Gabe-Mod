@@ -1,0 +1,7 @@
+"ScriptedWeapon"
+{
+ "name" "Script Test"
+ "author" "GabeMod"
+ "description" "Script-driven diagnostics and entity inspection."
+ "vscript" "gabe_sweps/script_test.nut"
+}

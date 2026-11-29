@@ -173,6 +173,7 @@ public:
 
 	virtual void			Spawn(void);
 	virtual void			Precache(void);
+	virtual const char* GetWeaponScriptName() { return GetClassname(); }
 
 	void					MakeTracer(const Vector& vecTracerSrc, const trace_t& tr, int iTracerType);
 

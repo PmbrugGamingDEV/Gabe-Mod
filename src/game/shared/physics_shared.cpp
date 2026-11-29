@@ -602,6 +602,12 @@ IPhysicsObject *PhysCreateWorld_Shared( CBaseEntity *pWorld, vcollide_t *pWorldC
 	IPhysicsObject *pWorldPhysics = physenv->CreatePolyObjectStatic( 
 		pWorldCollide->solids[0], surfaceData, vec3_origin, vec3_angle, &params );
 
+	if (!pWorldPhysics)
+	{
+		Error("PhysCreateWorld_Shared: Failed to create world physics object!\n");
+		return NULL;
+	}
+
 	// hint - saves vphysics some work
 	pWorldPhysics->SetCallbackFlags( pWorldPhysics->GetCallbackFlags() | CALLBACK_NEVER_DELETED );
 

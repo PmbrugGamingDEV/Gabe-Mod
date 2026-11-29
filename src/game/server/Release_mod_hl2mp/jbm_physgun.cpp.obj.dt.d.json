@@ -404,6 +404,7 @@
             "c:\\gabemod\\src\\game\\server\\physics_prop_ragdoll.h",
             "c:\\gabemod\\src\\game\\shared\\ragdoll_shared.h",
             "c:\\gabemod\\src\\public\\bone_accessor.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_permissions.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

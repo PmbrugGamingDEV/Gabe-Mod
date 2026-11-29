@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Health Kit"
+    "author" "Valve"
+    "description" "Restores player health when picked up."
+}

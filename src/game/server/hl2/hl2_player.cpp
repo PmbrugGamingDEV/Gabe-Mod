@@ -516,7 +516,6 @@ void CHL2_Player::HandleSpeedChanges( CMoveData *mv )
 				{
 					CPASAttenuationFilter filter( this );
 					filter.UsePredictionRules();
-					EmitSound( filter, entindex(), "HL2Player.SprintNoPower" );
 				}
 			}
 			else
@@ -555,12 +554,6 @@ void CHL2_Player::HandleSpeedChanges( CMoveData *mv )
 
 	if ( bSprinting )
 	{
-		if ( bJustPressedSpeed )
-		{
-			CPASAttenuationFilter filter( this );
-			filter.UsePredictionRules();
-			EmitSound( filter, entindex(), "HL2Player.SprintStart" );
-		}
 		mv->m_flClientMaxSpeed = HL2_SPRINT_SPEED;
 	}
 	else if ( bWantWalking )

@@ -1,0 +1,7 @@
+"ScriptedWeapon"
+{
+ "name" "Script Physics Manipulator"
+ "author" "GabeMod"
+ "description" "Hold primary to pull a prop; secondary freezes it."
+ "vscript" "gabe_sweps/script_physgun.nut"
+}

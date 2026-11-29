@@ -140,12 +140,26 @@
 		"labelText" "Team Fortress 2"
 		"textAlignment" "west"
 	}
+	"GarrysMod"
+	{
+		"ControlName" "CheckButton"
+		"fieldName" "GarrysMod"
+		"xpos" "28"
+		"ypos" "263"
+		"wide" "390"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"tabPosition" "10"
+		"labelText" "Garry's Mod"
+		"textAlignment" "west"
+	}
 	"Label1"
 	{
 		"ControlName" "Label"
 		"fieldName" "Label1"
 		"xpos" "28"
-		"ypos" "275"
+		"ypos" "287"
 		"wide" "400"
 		"tall" "28"
 		"labelText" "Restart the game to apply mounting changes."

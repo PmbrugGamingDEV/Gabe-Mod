@@ -88,6 +88,15 @@
     <Filter Include="Source Files\Gabe Mod Files\Entities">
       <UniqueIdentifier>{187ca0ce-eaba-4b3c-9af2-a1b51327d875}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Gabe Mod Files\Scripted Stuff">
+      <UniqueIdentifier>{9f84647a-2eef-484a-be58-5a87962beed5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Gabe Mod Files\HTML">
+      <UniqueIdentifier>{7c84b031-965a-4ec6-b682-580e0940de33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Gabe Mod Files\Gamemodes">
+      <UniqueIdentifier>{c668e513-8c3f-4a8e-a30e-b67801d0f97c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <Library Include="..\..\lib\public\x64\bitmap.lib">
@@ -2060,6 +2069,12 @@
     <ClInclude Include="..\shared\prophunt_bounds.h">
       <Filter>Game Shared Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\shared\gabe_permissions.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="mapload_background.h">
+      <Filter>Source Files\Gabe Mod Files\HTML</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="mp3player.cpp">
@@ -3816,6 +3831,24 @@
     </ClCompile>
     <ClCompile Include="contextmenu.cpp">
       <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_sweps.cpp">
+      <Filter>Source Files\Gabe Mod Files\Scripted Stuff</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_sents.cpp">
+      <Filter>Source Files\Gabe Mod Files\Scripted Stuff</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_permissions.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="mapload_background.cpp">
+      <Filter>Source Files\Gabe Mod Files\HTML</Filter>
+    </ClCompile>
+    <ClCompile Include="work.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="cl_melonracer.cpp">
+      <Filter>Source Files\Gabe Mod Files\Gamemodes</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup />

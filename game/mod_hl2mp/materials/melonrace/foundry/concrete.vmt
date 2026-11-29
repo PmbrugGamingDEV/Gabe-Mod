@@ -1,0 +1,5 @@
+"LightmappedGeneric"
+{
+ "$basetexture" "melonrace/foundry/concrete"
+ "$surfaceprop" "concrete"
+}

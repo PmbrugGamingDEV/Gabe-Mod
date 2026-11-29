@@ -1,0 +1,13 @@
+"ScriptedEntity"
+{
+    "name" "Laser Emitter"
+    "author" "GabeMod"
+    "description" "A continuous red laser. Press E to toggle."
+    "model" "models/props_lab/tpplug.mdl"
+    "physics" "1"
+    "mass" "15"
+    "script_only" "1"
+    "script_touch" "0"
+    "think_interval" "0.05"
+    "vscript" "gabe_sents/laser_emitter.nut"
+}

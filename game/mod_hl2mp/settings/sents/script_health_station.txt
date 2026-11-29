@@ -1,0 +1,10 @@
+"ScriptedEntity"
+{
+    "name" "Script Health Station"
+    "author" "GabeMod"
+    "description" "Example of a fully scripted entity."
+    "model" "models/props_combine/health_charger001.mdl"
+    "physics" "0"
+    "script_only" "1"
+    "vscript" "gabe_sents/script_health_station.nut"
+}

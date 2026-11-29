@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Combine Soldier"
+    "author" "Valve"
+    "description" "A Combine infantry NPC that engages hostile targets."
+}

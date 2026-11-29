@@ -1,0 +1,8 @@
+"UnlitGeneric"
+{
+ "$basetexture" "sprites/gabe_sent_ball"
+ "$translucent" "1"
+ "$vertexcolor" "1"
+ "$vertexalpha" "1"
+ "$spriteorientation" "vp_parallel"
+}

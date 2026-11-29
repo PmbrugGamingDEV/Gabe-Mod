@@ -106,6 +106,12 @@
     <Filter Include="Source Files\Gabe Mod Files\Entities">
       <UniqueIdentifier>{7d28505e-2856-4431-aac7-878448a819b6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Gabe Mod Files\Scripted Stuff">
+      <UniqueIdentifier>{b2a32d61-1edf-4121-9cea-c911c06f1676}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Gabe Mod Files\Gamemodes">
+      <UniqueIdentifier>{71f1ff80-d099-432d-b03c-7e321eb339df}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <Library Include="..\..\lib\public\x64\choreoobjects.lib">
@@ -2200,6 +2206,15 @@
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
     <ClInclude Include="gabe_undo.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gabe_limits.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_permissions.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_tree_shared.h">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -4421,6 +4436,24 @@
     </ClCompile>
     <ClCompile Include="sv_cmenu.cpp">
       <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_sweps.cpp">
+      <Filter>Source Files\Gabe Mod Files\Scripted Stuff</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_sents.cpp">
+      <Filter>Source Files\Gabe Mod Files\Scripted Stuff</Filter>
+    </ClCompile>
+    <ClCompile Include="gabe_limits.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_permissions.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_tree.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="melonracer.cpp">
+      <Filter>Source Files\Gabe Mod Files\Gamemodes</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup />

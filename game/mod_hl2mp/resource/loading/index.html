@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Gabe Mod Loading</title><style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111;background:radial-gradient(ellipse at center,#393939 0%,#222 45%,#050505 100%);color:#fff;font-family:Arial,sans-serif}#mapinfo{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.22);padding-right:24px;height:90px}#thumbnail{float:left;width:90px;height:90px;background:repeating-linear-gradient(135deg,#414141 0,#414141 12px,#505050 12px,#505050 24px);background-size:cover;background-position:center}#details{float:left;padding:8px 12px}#servername{font-size:18px;color:#ccc}#mapname,#gamemode{font-size:22px;margin-top:3px}#center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center}#logo{display:block;width:140px;height:140px;margin:auto}#spinner{width:16px;height:16px;margin:5px auto;background:#e9d77d;border:2px solid #f4e9ad;border-radius:2px;box-shadow:0 2px 5px #222;animation:spin 1.8s linear infinite}@keyframes spin{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}
+</style></head><body><div id="mapinfo"><div id="thumbnail"></div><div id="details"><div id="servername">Gabe Mod</div><div id="mapname">Loading...</div><div id="gamemode">Sandbox</div></div></div><div id="center"><img id="logo" src="logo.png" alt="Gabe Mod"><div id="spinner"></div></div><script>
+function SetMap(name){document.getElementById('mapname').textContent=name;}
+function SetGamemode(name){document.getElementById('gamemode').textContent=name;}
+function SetServerName(name){document.getElementById('servername').textContent=name;}
+function SetMapImage(url){document.getElementById('thumbnail').style.backgroundImage='url('+JSON.stringify(String(url))+')';}
+</script></body></html>

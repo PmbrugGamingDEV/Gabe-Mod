@@ -93,6 +93,21 @@ void CColorCorrectionMgr::ResetColorCorrectionWeights()
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 	pRenderContext->ResetLookupWeights();
 	m_nActiveWeightCount = 0;
+	// GabeMod local grayscale, independent of map color_correction entities.
+	static ClientCCHandle_t hGabeGray = INVALID_CLIENT_CCHANDLE;
+	static ConVarRef gabeGray("gabe_pp_grayscale", true);
+	if ( engine->IsInGame() && gabeGray.IsValid() && gabeGray.GetFloat() > 0.0f )
+	{
+		if ( hGabeGray == INVALID_CLIENT_CCHANDLE )
+			hGabeGray = AddColorCorrection("gabe_gray", "materials/correction/gabe_gray.raw");
+		SetColorCorrectionWeight(hGabeGray, clamp(gabeGray.GetFloat(), 0.0f, 1.0f));
+	}
+	else if ( hGabeGray != INVALID_CLIENT_CCHANDLE )
+	{
+		RemoveColorCorrection(hGabeGray);
+		hGabeGray = INVALID_CLIENT_CCHANDLE;
+	}
+
 }
 
 void CColorCorrectionMgr::SetResetable( ClientCCHandle_t h, bool bResetable )

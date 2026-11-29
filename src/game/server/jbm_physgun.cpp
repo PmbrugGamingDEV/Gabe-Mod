@@ -22,6 +22,7 @@
 #include "SoundEmitterSystem/isoundemittersystembase.h"
 #include "ai_basenpc.h"
 #include "physics_prop_ragdoll.h"
+#include "gabe_permissions.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -1818,6 +1819,13 @@ void CJBMWeaponGravityGun::ItemPostFrame(void)
 	CBasePlayer* pOwner = ToBasePlayer(GetOwner());
 	if (!pOwner)
 		return;
+
+	// Drop immediately if permission was revoked.
+	if (!GabePermissionAllowed(ToBasePlayer(GetOwner()), sbox_physgun, "Physics gun", false))
+	{
+		if (m_active || m_hObject.Get()) EffectDestroy();
+		return;
+	}
 
 	CBaseEntity* pObject = m_hObject;
 

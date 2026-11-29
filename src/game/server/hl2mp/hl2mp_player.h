@@ -58,6 +58,10 @@ public:
 	void GiveBEModItems(void);
 	virtual void Spawn(void);
 	virtual void PostThink(void);
+	virtual Class_T Classify(void)
+	{
+		return CLASS_PLAYER;
+	}
 	virtual void PreThink(void);
 	virtual void PlayerDeathThink(void);
 	virtual void SetAnimation(PLAYER_ANIM playerAnim);

@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Crowbar"
+    "author" "Valve"
+    "description" "A close-range melee weapon used to break crates and attack enemies."
+}

@@ -1,0 +1,7 @@
+"ScriptedWeapon"
+{
+ "name" "Burst Pistol"
+ "author" "GabeMod"
+ "description" "Script-controlled three-shot bursts."
+ "vscript" "gabe_sweps/burst_pistol.nut"
+}

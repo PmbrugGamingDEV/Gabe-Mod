@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": ".\\Release_mod_hl2mp\\gamestringpool.obj",
+            "outputs": [
+                ".\\Release_mod_hl2mp\\gamestringpool.h.obj.dt.module.json",
+                ".\\Release_mod_hl2mp\\gamestringpool.h.obj.dt.d.json",
+                ".\\Release_mod_hl2mp\\/client.pch"
+            ],
+            "requires": []
+        }
+    ]
+}

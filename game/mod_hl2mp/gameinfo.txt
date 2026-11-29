@@ -56,6 +56,9 @@
 			"game+gabe_mount_Episodic+EP1"		"D:/Steam/steamapps/common/Half-Life 2/episodic"
 			"game+gabe_mount_EpisodeTwo+EP2"		"D:/Steam/steamapps/common/Half-Life 2/ep2/ep2_pak_dir.vpk"
 			"game+gabe_mount_EpisodeTwo+EP2"		"D:/Steam/steamapps/common/Half-Life 2/ep2"
+			"game+gabe_mount_GarrysMod+GARRYSMOD"		"D:/Steam/steamapps/common/GarrysMod/garrysmod/fallbacks_dir.vpk"
+			"game+gabe_mount_GarrysMod+GARRYSMOD"		"D:/Steam/steamapps/common/GarrysMod/garrysmod/garrysmod_dir.vpk"
+			"game+gabe_mount_GarrysMod+GARRYSMOD"		"D:/Steam/steamapps/common/GarrysMod/garrysmod"
 		}
 	}
 }

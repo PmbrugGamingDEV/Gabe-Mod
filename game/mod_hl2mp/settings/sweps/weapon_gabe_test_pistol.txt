@@ -1,0 +1,7 @@
+"ScriptedWeapon"
+{
+ "name" "Test Pistol"
+ "author" "GabeMod"
+ "description" "Scripted semi-automatic pistol with alternate fire."
+ "vscript" "gabe_sweps/test_pistol.nut"
+}

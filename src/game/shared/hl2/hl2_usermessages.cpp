@@ -30,6 +30,7 @@ void RegisterUserMessages( void )
 	usermessages->Register( "ShowMenu", -1 );
 	usermessages->Register("MultitoolHUD", 9);
 	usermessages->Register("GabeRPGMode", 2);
+	usermessages->Register("MelonRaceHUD", -1);
 	usermessages->Register("CamBlur", 1);
 	usermessages->Register("KillFeed", -1);
 	usermessages->Register("DamageFeed", -1);

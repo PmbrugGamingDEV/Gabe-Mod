@@ -1,0 +1,10 @@
+"UnlitGeneric"
+{
+ "$basetexture" "_rt_FullFrameFB"
+ "$ignorez" "1"
+ "$nofog" "1"
+ "$translucent" "1"
+ "$vertexcolor" "0"
+ "$vertexalpha" "0"
+ "$additive" "1"
+}

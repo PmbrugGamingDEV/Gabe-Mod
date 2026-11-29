@@ -1,0 +1,12 @@
+"ScriptedEntity"
+{
+    "name"    "Armor Station"
+    "author"    "GabeMod"
+    "description"    "Press E to recharge 15 suit armor every two seconds."
+    "model"    "models/props_combine/suit_charger001.mdl"
+    "physics"    "0"
+    "on_use"    "armor"
+    "amount"    "15"
+    "cooldown"    "2"
+    "health"    "100"
+}

@@ -49,6 +49,8 @@ public:
 
 	virtual void	ItemHolsterFrame( void );
 
+
+
 protected:
 
 	bool			m_bLowered;			// Whether the viewmodel is raised or lowered

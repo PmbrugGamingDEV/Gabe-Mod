@@ -1,0 +1,15 @@
+"ScriptedEntity"
+{
+    "name"    "Scripted Counter"
+    "author"    "GabeMod"
+    "description"    "Press E to run an entity-local Squirrel function and print a use count to the server console."
+    "model"    "models/props_junk/wood_crate001a.mdl"
+    "physics"    "1"
+    "mass"    "20"
+    "on_use"    "message"
+    "message"    "Counter used! Check the server console."
+    "cooldown"    "0.5"
+    "vscript"    "gabe_sents/counter.nut"
+    "script_spawn"    "1"
+    "script_use"    "1"
+}

@@ -1,9 +1,9 @@
 // Made with XBLAH's Modding tool.
-// Download it at https://xblah.dev/modding-tool
+// Download it at https://xblah.dev/modding-tool/
 
 UnlitGeneric
 {
-	$basetexture	"console/background01_widescreen"
+	$basetexture	"console/default_widescreen"
 	$vertexcolor	"1"
 	$vertexalpha	"1"
 	$ignorez	"1"

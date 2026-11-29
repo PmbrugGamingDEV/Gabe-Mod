@@ -1,0 +1,71 @@
+"WeaponData"
+{
+    "printname"       "Template Pistol"
+    "viewmodel"       "models/weapons/v_pistol.mdl"
+    "playermodel"     "models/weapons/w_pistol.mdl"
+    "anim_prefix"     "pistol"
+
+    "bucket"          "1"
+    "bucket_position" "3"
+
+    "clip_size"       "18"
+    "clip2_size"      "-1"
+
+    "default_clip"    "18"
+    "default_clip2"   "-1"
+
+    "primary_ammo"    "Pistol"
+    "secondary_ammo"  "None"
+
+    "weight"          "5"
+    "item_flags"      "0"
+
+    "autoswitchto"    "1"
+    "autoswitchfrom"  "1"
+    "BuiltRightHanded" "1"
+    "AllowFlipping"   "1"
+    "MeleeWeapon"     "0"
+
+    "SoundData"
+    {
+        "single_shot" "Weapon_Pistol.Single"
+        "empty"       "Weapon_Pistol.Empty"
+        "reload"      "Weapon_Pistol.Reload"
+    }
+
+    "TextureData"
+    {
+        "weapon"
+        {
+            "font"       "WeaponIcons"
+            "character"  "d"
+        }
+
+        "weapon_s"
+        {
+            "font"       "WeaponIconsSelected"
+            "character"  "d"
+        }
+
+        "ammo"
+        {
+            "font"       "WeaponIcons"
+            "character"  "r"
+        }
+
+        "crosshair"
+        {
+            "font"       "Crosshairs"
+            "character"  "Q"
+        }
+
+        "autoaim"
+        {
+            "file"       "sprites/crosshairs"
+            "x"          "0"
+            "y"          "48"
+            "width"      "24"
+            "height"     "24"
+        }
+    }
+}

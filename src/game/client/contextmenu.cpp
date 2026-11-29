@@ -1,5 +1,6 @@
 // GabeMod context menu - client DLL, Source SDK 2013 MP
 #include "cbase.h"
+#include "gabe_permissions.h"
 #include "c_baseplayer.h"
 #include "c_baseentity.h"
 #include "view.h"
@@ -12,8 +13,7 @@
 #include "vgui_controls/Frame.h"
 #include "vgui_controls/Label.h"
 #include "vgui_controls/Button.h"
-#include "vgui_controls/Menu.h"
-#include "vgui_controls/TextEntry.h"
+#include "vgui/IScheme.h"
 #include "tier0/memdbgon.h"
 using namespace vgui;
 
@@ -32,74 +32,15 @@ public:
         m_pInfo = new Label(this, "Info", "Right-click an entity to edit it.");
         m_pInfo->SetMouseInputEnabled(false);
         m_pInfo->SetFgColor(Color(255, 255, 255, 255));
-        m_pMenu = new Panel(this, "EntityProperties");
-        m_pMenu->SetPaintBackgroundEnabled(true);
-        m_pMenu->SetBgColor(Color(48, 48, 48, 245));
-        m_pMenu->SetVisible(false);
-        m_pMenu->SetKeyBoardInputEnabled(false);
-        m_pTitle = new Label(m_pMenu, "Title", "Entity properties");
-        m_pTitle->SetFgColor(Color(255, 255, 255, 255));
-        Add("Physics", "physics"); Add("Appearance", "appearance");
-        Add("Actions", "actions"); Add("Inspect", "inspect");
-        m_iCategory = 0;
-        BuildCategory();
+        m_bEditor = false; m_iTab = 0; m_x = 0; m_y = 0; m_font = INVALID_FONT;
+        m_bLeft = false; m_bRight = false;
         m_hTarget = NULL;
         m_bOpen = false;
     }
-    void Add(const char* title, const char* cmd)
-    {
-        Button* button = new Button(m_pMenu, cmd, title, this, cmd);
-        button->SetKeyBoardInputEnabled(false);
-        button->SetVisible(true);
-        m_Buttons.AddToTail(button);
-    }
-    void BuildCategory()
-    {
-        for (int i = m_Buttons.Count() - 1; i >= 4; --i)
-        {
-            m_Buttons[i]->SetVisible(false);
-            m_Buttons[i]->MarkForDeletion();
-            m_Buttons.Remove(i);
-        }
-        if (m_iCategory == 0)
-        {
-            Add("Freeze", "freeze"); Add("Unfreeze", "unfreeze");
-            Add("Gravity off", "gravityoff"); Add("Gravity on", "gravityon");
-            Add("Stop movement", "stop"); Add("Wake physics", "wake");
-            Add("Mass: 1 kg", "mass1"); Add("Mass: 10 kg", "mass10");
-            Add("Mass: 50 kg", "mass50"); Add("Mass: 200 kg", "mass200");
-            Add("Mass: 1000 kg", "mass1000"); Add("Reset damping", "damping0");
-            Add("High damping", "damping5"); Add("Debris collision", "collisionoff");
-            Add("Normal collision", "collisionon");
-        }
-        else if (m_iCategory == 1)
-        {
-            Add("White", "white"); Add("Red", "red"); Add("Green", "green"); Add("Blue", "blue");
-            Add("Yellow", "yellow"); Add("Purple", "purple"); Add("Black", "black"); Add("Orange", "orange");
-            Add("Opaque", "opaque"); Add("50% opacity", "transparent");
-            Add("Reset skin", "skinreset");
-            Add("Cycle bodygroup 1", "bodygroup"); Add("Reset bodygroups", "bodyreset");
-        }
-        else
-        {
-            Add("Duplicate prop", "duplicate"); Add("Extinguish", "extinguish");
-            Add("Ignite (5 seconds)", "ignite"); Add("Rotate 45 degrees", "rotate");
-            Add("Undo last spawn", "undo"); Add("Remove entity", "remove");
-        }
-        LayoutEditor();
-    }
-    void LayoutEditor()
-    {
-        m_pMenu->SetSize(340, 270);
-        m_pTitle->SetBounds(8, 4, 324, 22);
-        for (int i = 0; i < m_Buttons.Count(); ++i)
-        {
-            if (i < 4) m_Buttons[i]->SetBounds(5 + i * 83, 30, 81, 24);
-            else { int n = i - 4; m_Buttons[i]->SetBounds(6 + (n % 2) * 165, 60 + (n / 2) * 25, 162, 23); }
-        }
-    }
     void Open()
     {
+        if (!GabeMenuAllowed(sbox_contextmenu, "Context menu")) return;
+
         if (m_bOpen || !engine->IsInGame()) return;
         int w, h; surface()->GetScreenSize(w, h);
         SetBounds(0, 0, w, h);
@@ -112,36 +53,91 @@ public:
         SetMouseInputEnabled(true);
         MoveToFront();
         input()->SetCursorPos(w / 2, h / 2);
+        m_bLeft = input()->IsMouseDown(MOUSE_LEFT); m_bRight = input()->IsMouseDown(MOUSE_RIGHT);
         m_bOpen = true;
     }
     void Close()
     {
         if (!m_bOpen) return;
-        m_pMenu->SetVisible(false);
+        m_bEditor = false;
         SetMouseInputEnabled(false);
         SetKeyBoardInputEnabled(false);
         SetVisible(false);
         m_hTarget = NULL;
         m_bOpen = false;
     }
+    struct Entry { const char* label; const char* cmd; };
+    const Entry* Entries(int& n)
+    {
+        static const Entry physics[] = {
+            {"Freeze","freeze"},{"Unfreeze","unfreeze"},{"Gravity off","gravityoff"},{"Gravity on","gravityon"},
+            {"Stop movement","stop"},{"Wake physics","wake"},{"Mass: 1 kg","mass1"},{"Mass: 10 kg","mass10"},
+            {"Mass: 50 kg","mass50"},{"Mass: 200 kg","mass200"},{"Mass: 1000 kg","mass1000"},
+            {"Reset damping","damping0"},{"High damping","damping5"},{"Debris collision","collisionoff"},{"Normal collision","collisionon"} };
+        static const Entry appearance[] = {
+            {"White","white"},{"Red","red"},{"Green","green"},{"Blue","blue"},{"Yellow","yellow"},{"Purple","purple"},
+            {"Black","black"},{"Orange","orange"},{"Opaque","opaque"},{"50% opacity","transparent"},
+            {"Reset skin","skinreset"},{"Cycle bodygroup 1","bodygroup"},{"Reset bodygroups","bodyreset"} };
+        static const Entry actions[] = { {"Duplicate prop","duplicate"},{"Extinguish","extinguish"},{"Ignite (5 seconds)","ignite"},{"Rotate 45 degrees","rotate"},{"Undo last spawn","undo"},{"Remove entity","remove"} };
+        static const Entry inspect[] = { {"Print entity details","inspect"} };
+        if (m_iTab == 0) { n = ARRAYSIZE(physics); return physics; } if (m_iTab == 1) { n = ARRAYSIZE(appearance); return appearance; }
+        if (m_iTab == 2) { n = ARRAYSIZE(actions); return actions; } n = ARRAYSIZE(inspect); return inspect;
+    }
+    bool Hit(int x, int y, int a, int b, int w, int h) { return x >= a && y >= b && x < a + w && y < b + h; }
+    void DrawTextAt(int x, int y, const char* text)
+    {
+        wchar_t wide[256]; int i = 0; for (; text[i] && i < 255; ++i) wide[i] = (unsigned char)text[i]; wide[i] = 0;
+        surface()->DrawSetTextFont(m_font); surface()->DrawSetTextColor(255, 255, 255, 255);
+        surface()->DrawSetTextPos(x, y); surface()->DrawPrintText(wide, i);
+    }
+    void DrawButton(int x, int y, int w, int h, const char* label, bool selected, int mx, int my)
+    {
+        int shade = selected ? 125 : (Hit(mx, my, x, y, w, h) ? 100 : 65);
+        surface()->DrawSetColor(shade, shade, shade, 255); surface()->DrawFilledRect(x, y, x + w, y + h);
+        surface()->DrawSetColor(145, 145, 145, 255); surface()->DrawOutlinedRect(x, y, x + w, y + h); DrawTextAt(x + 5, y + 5, label);
+    }
     virtual void OnThink()
     {
         BaseClass::OnThink();
-        if (m_bOpen && (!engine->IsInGame() || !C_BasePlayer::GetLocalPlayer())) Close();
+        if (!m_bOpen) return;
+        if (!GabeMenuAllowed(sbox_contextmenu, "Context menu", false)) { Close(); return; }
+        if (!engine->IsInGame() || !C_BasePlayer::GetLocalPlayer()) { Close(); return; }
+        if (m_bEditor && !m_hTarget.Get()) m_bEditor = false;
+        // One input path: poll press edges, independent of child VGUI action signals.
+        bool l = input()->IsMouseDown(MOUSE_LEFT), r = input()->IsMouseDown(MOUSE_RIGHT);
+        if (r && !m_bRight) SelectTarget();
+        if (l && !m_bLeft) ClickEditor();
+        m_bLeft = l; m_bRight = r;
+        Repaint();
     }
-    virtual void PaintBackground() {} // leave game visible
+    virtual void PaintBackground() {}
     virtual void Paint()
     {
-        surface()->DrawSetColor(40, 40, 40, 220);
-        surface()->DrawFilledRect(10, 8, MIN(GetWide() - 10, 650), 40);
-        surface()->DrawSetColor(140, 140, 140, 255);
-        surface()->DrawOutlinedRect(10, 8, MIN(GetWide() - 10, 650), 40);
+        surface()->DrawSetColor(40, 40, 40, 220); surface()->DrawFilledRect(10, 8, MIN(GetWide() - 10, 650), 40);
+        if (!m_bEditor) return;
+        if (m_font == INVALID_FONT) { m_font = surface()->CreateFont(); surface()->SetFontGlyphSet(m_font, "Tahoma", 12, 500, 0, 0, ISurface::FONTFLAG_ANTIALIAS); }
+        int mx, my; input()->GetCursorPos(mx, my); ScreenToLocal(mx, my);
+        int x = m_x, y = m_y;
+        surface()->DrawSetColor(45, 45, 45, 250); surface()->DrawFilledRect(x, y, x + 380, y + 300);
+        surface()->DrawSetColor(150, 150, 150, 255); surface()->DrawOutlinedRect(x, y, x + 380, y + 300);
+        char title[80]; Q_snprintf(title, sizeof(title), "Entity properties - #%d", m_hTarget.Get() ? m_hTarget->entindex() : 0); DrawTextAt(x + 8, y + 8, title);
+        const char* tabs[] = { "Physics","Appearance","Actions","Inspect" };
+        for (int i = 0; i < 4; ++i) DrawButton(x + 5 + i * 93, y + 30, 91, 24, tabs[i], i == m_iTab, mx, my);
+        int n; const Entry* entries = Entries(n);
+        for (int i = 0; i < n; ++i) DrawButton(x + 6 + (i % 2) * 185, y + 60 + (i / 2) * 28, 182, 25, entries[i].label, false, mx, my);
+        if (m_iTab == 3) DrawTextAt(x + 8, y + 100, "Detailed properties are printed to console.");
     }
-    virtual void OnMousePressed(MouseCode code)
+    void ClickEditor()
     {
-        if (!m_bOpen) return;
-        if (code == MOUSE_LEFT) { m_pMenu->SetVisible(false); return; }
-        if (code != MOUSE_RIGHT) return;
+        if (!m_bEditor)return;
+        int x, y; input()->GetCursorPos(x, y); ScreenToLocal(x, y);
+        for (int i = 0; i < 4; ++i) if (Hit(x, y, m_x + 5 + i * 93, m_y + 30, 91, 24)) { m_iTab = i; return; }
+        int n; const Entry* entries = Entries(n);
+        for (int i = 0; i < n; ++i) if (Hit(x, y, m_x + 6 + (i % 2) * 185, m_y + 60 + (i / 2) * 28, 182, 25)) { OnCommand(entries[i].cmd); return; }
+        if (!Hit(x, y, m_x, m_y, 380, 300))m_bEditor = false;
+    }
+    void SelectTarget()
+    {
         C_BasePlayer* player = C_BasePlayer::GetLocalPlayer();
         if (!player) return;
         int x, y, w, h; input()->GetCursorPos(x, y); surface()->GetScreenSize(w, h);
@@ -163,7 +159,7 @@ public:
         if (!e || e->entindex() <= 0 || e->IsPlayer())
         {
             m_hTarget = NULL;
-            m_pMenu->SetVisible(false);
+            m_bEditor = false;
             m_pInfo->SetText("No editable entity under cursor.");
             return;
         }
@@ -171,33 +167,27 @@ public:
         char text[256];
         Q_snprintf(text, sizeof(text), "Selected entity #%d | model index %d", e->entindex(), e->GetModelIndex());
         m_pInfo->SetText(text);
-        m_pTitle->SetText(text);
-        m_pMenu->SetPos(clamp(x, 0, MAX(0, w - 340)), clamp(y, 0, MAX(0, h - 270)));
-        m_pMenu->SetVisible(true);
-        m_pMenu->MoveToFront();
+        ScreenToLocal(x, y);
+        m_x = clamp(x, 0, MAX(0, GetWide() - 380)); m_y = clamp(y, 0, MAX(0, GetTall() - 300));
+        m_bEditor = true; m_iTab = 0;
     }
     virtual void OnCommand(const char* command)
     {
-        if (!Q_stricmp(command, "physics") || !Q_stricmp(command, "appearance") || !Q_stricmp(command, "actions"))
-        {
-            m_iCategory = !Q_stricmp(command, "physics") ? 0 : (!Q_stricmp(command, "appearance") ? 1 : 2);
-            BuildCategory(); return;
-        }
         C_BaseEntity* e = m_hTarget.Get();
         if (m_bOpen && e)
         {
             // Commands are fixed Menu entries; the server validates independently.
             char cmd[128]; Q_snprintf(cmd, sizeof(cmd), "gabe_context_action %d %s\n", e->entindex(), command);
-            engine->ClientCmd_Unrestricted(cmd);
-            if (!Q_stricmp(command, "remove")) { m_pMenu->SetVisible(false); m_hTarget = NULL; }
+            engine->ServerCmd(cmd, true);
+            Msg("[Context] Sent: %s", cmd);
+            if (!Q_stricmp(command, "remove")) m_bEditor = false;
         }
     }
 private:
     Label* m_pInfo;
-    Panel* m_pMenu;
-    Label* m_pTitle;
-    CUtlVector<Button*> m_Buttons;
-    int m_iCategory;
+    bool m_bEditor, m_bLeft, m_bRight;
+    int m_x, m_y, m_iTab;
+    HFont m_font;
     CHandle<C_BaseEntity> m_hTarget;
     bool m_bOpen;
 };
@@ -209,5 +199,5 @@ static void OpenContext()
     g_pContext->Open();
 }
 static void CloseContext() { if (g_pContext) g_pContext->Close(); }
-static ConCommand context_open("+gabe_contextmenu", OpenContext, "Open sandbox context menu", FCVAR_CLIENTDLL);
-static ConCommand context_close("-gabe_contextmenu", CloseContext, "Close sandbox context menu", FCVAR_CLIENTDLL);
+static ConCommand context_open("context_open", OpenContext, "Open sandbox context menu", FCVAR_CLIENTDLL);
+static ConCommand context_close("context_close", CloseContext, "Close sandbox context menu", FCVAR_CLIENTDLL);

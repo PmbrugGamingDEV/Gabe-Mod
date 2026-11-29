@@ -6,6 +6,7 @@
 //=============================================================================//
 
 #include "cbase.h"
+#include "gabe_permissions.h"
 #include "beam_shared.h"
 #ifndef CLIENT_DLL
 #include "player.h"
@@ -38,6 +39,7 @@
 #include "view.h"
 #include "iviewrender.h"
 #include "ragdoll.h"
+#include "c_baseviewmodel.h"
 #else
 #include "te_effect_dispatch.h"
 #include "physics_prop_ragdoll.h"
@@ -58,8 +60,8 @@
 static int g_physgunBeam1;
 static int g_physgunBeam;
 static int g_physgunGlow;
-#define PHYSGUN_BEAM_SPRITE1	"sprites/strider_bluebeam.vmt"
-#define PHYSGUN_BEAM_SPRITE		"sprites/bluebeam.vmt"
+#define PHYSGUN_BEAM_SPRITE1	"sprites/physbeama.vmt"
+#define PHYSGUN_BEAM_SPRITE		"sprites/physgbeamb.vmt"
 #define PHYSGUN_BEAM_GLOW		"sprites/physglow.vmt"
 
 #define	PHYSGUN_SKIN	1
@@ -72,9 +74,11 @@ ConVar phys_guntogglesound("gabe_physgun_togglesound", "0", FCVAR_REPLICATED); /
 #ifdef CLIENT_DLL
 
 CLIENTEFFECT_REGISTER_BEGIN(PrecacheEffectGravityGun)
-CLIENTEFFECT_MATERIAL("sprites/strider_bluebeam")
-CLIENTEFFECT_MATERIAL("sprites/bluebeam")
+CLIENTEFFECT_MATERIAL("sprites/physbeama")
+CLIENTEFFECT_MATERIAL("sprites/physgbeamb")
 CLIENTEFFECT_MATERIAL("sprites/physglow")
+CLIENTEFFECT_MATERIAL("sprites/physg_glow1")
+CLIENTEFFECT_MATERIAL("sprites/physg_glow2")
 CLIENTEFFECT_REGISTER_END()
 
 #endif
@@ -907,7 +911,7 @@ void CWeaponGravityGun::Precache(void)
 	g_physgunBeam1 = PrecacheModel(PHYSGUN_BEAM_SPRITE1);
 	g_physgunBeam = PrecacheModel(PHYSGUN_BEAM_SPRITE);
 	g_physgunGlow = PrecacheModel(PHYSGUN_BEAM_GLOW);
-	PrecacheModel("sprites/bluebeam.vmt");
+	PrecacheModel("sprites/physgbeamb.vmt");
 
 	PrecacheScriptSound("Weapon_Physgun.Scanning");
 	PrecacheScriptSound("Weapon_Physgun.LockedOn");
@@ -1644,8 +1648,132 @@ static void VectorToColor32(const Vector& in, color32& out)
 	out.a = 255;
 }
 
-ConVar gabeplus_physgun_beamwidth("gabe_physgun_beamwidth", "1.5", FCVAR_ARCHIVE);
-ConVar gabeplus_physgun_spritesize("gabe_physgun_spritesize", "2", FCVAR_ARCHIVE);
+ConVar gabeplus_physgun_beamwidth("gabe_physgun_beamwidth", "0.5", FCVAR_ARCHIVE);
+ConVar gabeplus_physgun_spritesize("gabe_physgun_spritesize", "1", FCVAR_ARCHIVE);
+ConVar gabe_physgun_muzzleglow("gabe_physgun_muzzleglow", "1", FCVAR_ARCHIVE);
+ConVar gabe_physgun_glowsize("gabe_physgun_glowsize", "12", FCVAR_ARCHIVE, "Muzzle glow size.", true, 1.0f, true, 64.0f);
+ConVar gabe_physgun_glowidle("gabe_physgun_glowidle", "1", FCVAR_ARCHIVE);
+
+static void DrawPhysgunMuzzleGlow(const Vector& origin, bool active)
+{
+	if (!gabe_physgun_muzzleglow.GetBool())
+		return;
+
+	if (!active && !gabe_physgun_glowidle.GetBool())
+		return;
+
+	IMaterial* outerGlow = materials->FindMaterial(
+		"sprites/physg_glow1",
+		TEXTURE_GROUP_CLIENT_EFFECTS
+	);
+
+	IMaterial* innerGlow = materials->FindMaterial(
+		"sprites/physg_glow2",
+		TEXTURE_GROUP_CLIENT_EFFECTS
+	);
+
+	if (!outerGlow || outerGlow->IsErrorMaterial() ||
+		!innerGlow || innerGlow->IsErrorMaterial())
+		return;
+
+	Vector color;
+	GetPhysgunColorVector(color);
+
+	color32 tint;
+	VectorToColor32(color, tint);
+
+	float scale = gabe_physgun_glowsize.GetFloat();
+	scale *= active ? 2.0f : 0.75f;
+
+	// Gentle pulsation.
+	scale *= 1.0f + 0.06f *
+		sinf(gpGlobals->curtime * 12.0f);
+
+	CMatRenderContextPtr ctx(materials);
+
+	// Large, soft outer halo.
+	ctx->Bind(outerGlow);
+
+	tint.a = active ? 100 : 35;
+	DrawSprite(origin, scale * 1.8f, scale * 1.8f, tint);
+
+	// Concentrated colored bloom.
+	tint.a = active ? 200 : 65;
+	DrawSprite(origin, scale, scale, tint);
+
+	// Bright inner glow.
+	ctx->Bind(innerGlow);
+
+	tint.a = active ? 255 : 100;
+	DrawSprite(origin, scale * 0.65f, scale * 0.65f, tint);
+
+	// White-hot center.
+	color32 core;
+	core.r = 255;
+	core.g = 255;
+	core.b = 255;
+	core.a = active ? 255 : 80;
+
+	DrawSprite(origin, scale * 0.35f, scale * 0.35f, core);
+}
+
+
+// First-person bloom: use the same world-projected attachment as the beam.
+ConVar gabe_physgun_vmglowsize("gabe_physgun_vmglowsize", "36", FCVAR_ARCHIVE,
+	"First-person muzzle bloom diameter.", true, 1.0f, true, 192.0f);
+ConVar gabe_physgun_vmglowbrightness("gabe_physgun_vmglowbrightness", "1", FCVAR_ARCHIVE,
+	"First-person muzzle bloom brightness.", true, 0.0f, true, 2.0f);
+
+extern void FormatViewModelAttachment(Vector& vOrigin, bool bInverse);
+static void DrawPhysgunViewMuzzleBloom(const Vector& origin, bool active)
+{
+	if (!gabe_physgun_muzzleglow.GetBool())
+		return;
+
+	IMaterial* outer = materials->FindMaterial(
+		"sprites/physg_glow1",
+		TEXTURE_GROUP_CLIENT_EFFECTS
+	);
+
+	if (!outer || outer->IsErrorMaterial())
+		outer = materials->FindMaterial(
+			"sprites/physglow",
+			TEXTURE_GROUP_CLIENT_EFFECTS
+		);
+
+	if (!outer || outer->IsErrorMaterial())
+		return;
+
+	Vector tint;
+	GetPhysgunColorVector(tint);
+
+	if (tint.x > 0.95f && tint.y > 0.95f && tint.z > 0.95f)
+		tint.Init(0.35f, 0.65f, 1.0f);
+
+	// Constant base size and brightness.
+	float scale = gabe_physgun_vmglowsize.GetFloat() * 1.35f;
+	float brightness = gabe_physgun_vmglowbrightness.GetFloat();
+
+	if (active)
+	{
+		scale *= RandomFloat(0.75f, 1.25f);
+	}
+
+	if (brightness <= 0.0f)
+		return;
+
+	CMatRenderContextPtr ctx(materials);
+	ctx->Bind(outer);
+
+	color32 c;
+	VectorToColor32(tint, c);
+
+	c.a = (unsigned char)clamp(
+		110.0f * brightness, 0.0f, 255.0f
+	);
+
+	DrawSprite(origin, scale, scale, c);
+}
 
 //-----------------------------------------------------------------------------
 // Purpose: Third-person function call to render world model
@@ -1654,11 +1782,18 @@ int CWeaponGravityGun::DrawModel(int flags)
 {
 	if (flags & STUDIO_TRANSPARENCY)
 	{
-		if (!m_active)
-			return 0;
-
 		C_BasePlayer* pOwner = ToBasePlayer(GetOwner());
 		if (!pOwner)
+			return 0;
+
+		Vector muzzlePos;
+		QAngle muzzleAng;
+		int attachment = LookupAttachment("muzzle");
+		if (attachment <= 0) attachment = 1;
+		if (GetAttachment(attachment, muzzlePos, muzzleAng))
+			DrawPhysgunMuzzleGlow(muzzlePos, m_active != 0);
+
+		if (!m_active)
 			return 0;
 
 		Vector points[3];
@@ -1695,7 +1830,7 @@ int CWeaponGravityGun::DrawModel(int flags)
 
 		// Beam material
 		IMaterial* pMat = materials->FindMaterial(
-			"sprites/strider_bluebeam",
+			pObject ? "sprites/physgbeamb" : "sprites/physbeama",
 			TEXTURE_GROUP_CLIENT_EFFECTS
 		);
 
@@ -1738,13 +1873,31 @@ int CWeaponGravityGun::DrawModel(int flags)
 	return BaseClass::DrawModel(flags);
 }
 
+#ifdef CLIENT_DLL
+extern void FormatViewModelAttachment(Vector& vOrigin, bool bInverse);
+#endif
 //-----------------------------------------------------------------------------
 // Purpose: First-person function call after viewmodel has been drawn
 //-----------------------------------------------------------------------------
 void CWeaponGravityGun::ViewModelDrawn(C_BaseViewModel* pBaseViewModel)
 {
-	if (!m_active)
+	if (!pBaseViewModel)
 		return;
+
+	// Draw in the current viewmodel projection and depth range. The attachment
+	// returned by GetAttachment is formatted for world FOV, so undo that.
+	Vector glowOrigin;
+	QAngle glowAngles;
+	if (GetMuzzlePosition(pBaseViewModel, glowOrigin, glowAngles))
+	{
+		::FormatViewModelAttachment(glowOrigin, true);
+		DrawPhysgunViewMuzzleBloom(glowOrigin, m_active != 0);
+	}
+	if (!m_active)
+	{
+		BaseClass::ViewModelDrawn(pBaseViewModel);
+		return;
+	}
 
 	C_BasePlayer* pOwner = ToBasePlayer(GetOwner());
 	if (!pOwner)
@@ -1755,7 +1908,11 @@ void CWeaponGravityGun::ViewModelDrawn(C_BaseViewModel* pBaseViewModel)
 
 	C_BaseEntity* pObject = m_hObject;
 
-	pBaseViewModel->GetAttachment(1, points[0], tmpAngle);
+	if (!GetMuzzlePosition(pBaseViewModel, points[0], tmpAngle))
+	{
+		BaseClass::ViewModelDrawn(pBaseViewModel);
+		return;
+	}
 
 	if (!pObject)
 	{
@@ -1780,7 +1937,7 @@ void CWeaponGravityGun::ViewModelDrawn(C_BaseViewModel* pBaseViewModel)
 	GetPhysgunColorVector(colorVec);
 
 	IMaterial* pMat = materials->FindMaterial(
-		"sprites/strider_bluebeam",
+		pObject ? "sprites/physgbeamb" : "sprites/physbeama",
 		TEXTURE_GROUP_CLIENT_EFFECTS
 	);
 
@@ -1824,24 +1981,8 @@ void CWeaponGravityGun::ViewModelDrawn(C_BaseViewModel* pBaseViewModel)
 		DrawSprite(points[2], scale, scale, spriteClr);
 	}
 
-	// Restore normal depth before muzzle glow
+	// Restore depth range for the remainder of the world-view beam pass.
 	ctx->DepthRange(0.0f, 1.0f);
-
-	// ----- Muzzle Glow -----
-
-	Vector muzzlePos;
-	QAngle muzzleAng;
-
-	if (GetMuzzlePosition(pBaseViewModel, muzzlePos, muzzleAng))
-	{
-		float muzzleMul = clamp(gabeplus_physgun_spritesize.GetFloat(), 0.1f, 10.0f);
-		float muzzleScale = 14.0f * muzzleMul;
-
-		muzzleScale *= random->RandomFloat(0.95f, 1.05f);
-
-		DrawSprite(muzzlePos, muzzleScale, muzzleScale, spriteClr);
-		DrawSprite(muzzlePos, muzzleScale * 0.6f, muzzleScale * 0.6f, spriteClr);
-	}
 
 	render->PopView(dummyFrustum);
 
@@ -1865,6 +2006,12 @@ void CWeaponGravityGun::ItemPreFrame()
 	BaseClass::ItemPreFrame();
 
 #ifndef CLIENT_DLL
+	// Drop immediately if permission was revoked.
+	if (!GabePermissionAllowed(ToBasePlayer(GetOwner()), sbox_physgun, "Physics gun", false))
+	{
+		if (m_active || m_hObject.Get()) EffectDestroy();
+		return;
+	}
 	// Update the object if the weapon is switched on.
 	if (m_active)
 	{
@@ -1877,14 +2024,38 @@ void CWeaponGravityGun::ItemPreFrame()
 void CWeaponGravityGun::ItemPostFrame(void)
 {
 	CBasePlayer* pOwner = ToBasePlayer(GetOwner());
-	if (!pOwner)
+	if (!pOwner) return;
+#ifndef CLIENT_DLL
+	if (!GabePermissionAllowed(pOwner, sbox_physgun, "Physics gun", (pOwner->m_nButtons & (IN_ATTACK | IN_ATTACK2 | IN_RELOAD)) != 0))
+	{
+		if (m_active || m_hObject.Get()) EffectDestroy();
+#ifdef ARGG
+		m_bIsCurrentlyRotating = false;
+		m_gravCallback.m_bHasRotatedCarryAngles = false;
+#endif
 		return;
+	}
+#endif
 
 	if (pOwner->m_afButtonPressed & IN_RELOAD)
 	{
 		Reload();
 		return;
 	}
+
+#ifdef CLIENT_DLL
+
+	if (pOwner)
+	{
+		CBaseViewModel* pVM = pOwner->GetViewModel();
+
+		if (pVM)
+		{
+			pVM->SetCycle(0.0f);
+			pVM->SetPlaybackRate(0.0f);
+		}
+	}
+#endif
 
 #ifdef ARGG
 	// adnan
@@ -1982,6 +2153,7 @@ bool CWeaponGravityGun::HasAnyAmmo(void)
 bool CWeaponGravityGun::Reload(void)
 {
 #ifndef CLIENT_DLL
+	if (!GabePermissionAllowed(ToBasePlayer(GetOwner()), sbox_physgun, "Physics gun")) return false;
 
 	for (int i = m_vecFrozenPhys.Count() - 1; i >= 0; --i)
 	{

@@ -69,6 +69,9 @@ extern ConVar replay_rendersetting_renderglow;
 #include "c_tf_team.h"
 #endif
 
+#include "GameUI/IGameUI.h"
+#include "mapload_background.h"
+
 #include "clienteffectprecachesystem.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -98,6 +101,11 @@ extern ConVar cl_enable_text_chat;
 
 extern bool IsInCommentaryMode( void );
 extern const char* GetWearLocalizationString( float flWear );
+
+static CDllDemandLoader g_GabeGameUI("GameUI");
+
+static CMapLoadBG* g_pMapLoadBG = NULL;
+static IGameUI* g_pGabeGameUI = NULL;
 
 CON_COMMAND( cl_reload_localization_files, "Reloads all localization files" )
 {
@@ -399,6 +407,44 @@ void ClientModeShared::Init()
 	HOOK_MESSAGE( VGUIMenu );
 	HOOK_MESSAGE( Rumble );
 
+	CreateInterfaceFn gameUIFactory =
+		g_GabeGameUI.GetFactory();
+
+	if (gameUIFactory)
+	{
+		g_pGabeGameUI = (IGameUI*)gameUIFactory(
+			GAMEUI_INTERFACE_VERSION, NULL);
+
+		if (g_pGabeGameUI)
+		{
+			if (!g_pMapLoadBG)
+			{
+				g_pMapLoadBG = new CMapLoadBG("Background");
+			}
+
+			g_pMapLoadBG->SetParent(
+				enginevgui->GetPanel(PANEL_GAMEUIDLL));
+
+			g_pMapLoadBG->SetMouseInputEnabled(false);
+			g_pMapLoadBG->SetKeyBoardInputEnabled(false);
+			g_pMapLoadBG->SetVisible(false);
+			g_pMapLoadBG->InvalidateLayout(true, true);
+
+			g_pGabeGameUI->SetLoadingBackgroundDialog(
+				g_pMapLoadBG->GetVPanel());
+
+			Msg("[Gabe Loading] Registered panel.\n");
+		}
+		else
+		{
+			Warning("[Gabe Loading] Interface failed.\n");
+		}
+	}
+	else
+	{
+		Warning("[Gabe Loading] Factory failed.\n");
+	}
+
 	CamBlur_Init();
 }
 
@@ -410,6 +456,19 @@ void ClientModeShared::InitViewport()
 
 void ClientModeShared::VGui_Shutdown()
 {
+	if (g_pGabeGameUI && g_pMapLoadBG)
+	{
+		g_pGabeGameUI->SetLoadingBackgroundDialog(0);
+	}
+
+	if (g_pMapLoadBG)
+	{
+		delete g_pMapLoadBG;
+		g_pMapLoadBG = NULL;
+	}
+
+	g_pGabeGameUI = NULL;
+
 	delete m_pViewport;
 	m_pViewport = NULL;
 }
@@ -910,6 +969,12 @@ void ClientModeShared::LevelInit( const char *newmap )
 	if ( m_pChatElement )
 	{
 		m_pChatElement->LevelInit( newmap );
+	}
+
+	if (g_pMapLoadBG)
+	{
+		g_pMapLoadBG->SetMapName(newmap);
+		g_pMapLoadBG->SetGamemode("Sandbox");
 	}
 
 	// we have to fake this event clientside, because clients connect after that
@@ -1635,3 +1700,39 @@ void ClientModeShared::DeactivateInGameVGuiContext()
 
 
 
+
+CON_COMMAND(gabe_loading_test, "Test HTML loading screen")
+{
+	if (!g_pMapLoadBG)
+	{
+		Warning("[Loading] Panel was not created!\n");
+		return;
+	}
+
+	g_pMapLoadBG->SetVisible(true);
+	g_pMapLoadBG->InvalidateLayout(true, true);
+	g_pMapLoadBG->MoveToFront();
+
+	Msg("[Loading] Panel is now visible.\n");
+}
+
+CON_COMMAND(gabe_loading_hide, "Hide HTML loading screen")
+{
+	if (g_pMapLoadBG)
+		g_pMapLoadBG->SetVisible(false);
+}
+
+CON_COMMAND(gabe_loading_register,
+	"Register the custom loading background")
+{
+	if (!g_pGabeGameUI || !g_pMapLoadBG)
+	{
+		Warning("[Gabe Loading] Not initialized.\n");
+		return;
+	}
+
+	g_pGabeGameUI->SetLoadingBackgroundDialog(
+		g_pMapLoadBG->GetVPanel());
+
+	Msg("[Gabe Loading] Re-registered.\n");
+}

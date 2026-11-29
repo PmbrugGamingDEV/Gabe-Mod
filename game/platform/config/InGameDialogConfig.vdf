@@ -11,7 +11,7 @@
 					"gamelist"
 					{
 						"configVersion"		"2"
-						"lastBarWidth"		"605"
+						"lastBarWidth"		"925"
 						"0_hidden"		"0"
 						"0_width"		"16"
 						"1_hidden"		"0"
@@ -19,7 +19,7 @@
 						"2_hidden"		"0"
 						"2_width"		"0"
 						"3_hidden"		"0"
-						"3_width"		"21"
+						"3_width"		"341"
 						"4_hidden"		"1"
 						"4_width"		"64"
 						"5_hidden"		"0"
@@ -99,7 +99,7 @@
 					"gamelist"
 					{
 						"configVersion"		"2"
-						"lastBarWidth"		"0"
+						"lastBarWidth"		"925"
 						"0_hidden"		"0"
 						"0_width"		"16"
 						"1_hidden"		"0"
@@ -107,7 +107,7 @@
 						"2_hidden"		"0"
 						"2_width"		"0"
 						"3_hidden"		"0"
-						"3_width"		"50"
+						"3_width"		"541"
 						"4_hidden"		"1"
 						"4_width"		"64"
 						"5_hidden"		"0"
@@ -127,7 +127,7 @@
 					"gamelist"
 					{
 						"configVersion"		"2"
-						"lastBarWidth"		"0"
+						"lastBarWidth"		"925"
 						"0_hidden"		"0"
 						"0_width"		"16"
 						"1_hidden"		"0"
@@ -135,7 +135,7 @@
 						"2_hidden"		"0"
 						"2_width"		"0"
 						"3_hidden"		"0"
-						"3_width"		"50"
+						"3_width"		"541"
 						"4_hidden"		"1"
 						"4_width"		"64"
 						"5_hidden"		"0"
@@ -192,8 +192,8 @@
 					}
 				}
 			}
-			"xpos"		"96"
-			"ypos"		"432"
+			"xpos"		"480"
+			"ypos"		"243"
 			"wide"		"960"
 			"tall"		"594"
 		}

@@ -396,6 +396,7 @@
             "c:\\gabemod\\src\\public\\view_shared.h",
             "c:\\gabemod\\src\\game\\client\\view.h",
             "c:\\gabemod\\src\\game\\client\\iviewrender.h",
+            "c:\\gabemod\\src\\game\\client\\c_baseviewmodel.h",
             "c:\\gabemod\\src\\game\\client\\glow_overlay.h",
             "c:\\gabemod\\src\\game\\shared\\sun_shared.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"

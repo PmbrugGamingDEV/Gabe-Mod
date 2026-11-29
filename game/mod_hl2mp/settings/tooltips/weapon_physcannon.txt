@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Gravity Gun"
+    "author" "Valve"
+    "description" "Manipulates physics objects and launches them using energy."
+}

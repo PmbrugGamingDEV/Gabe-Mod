@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Shotgun"
+    "author" "Valve"
+    "description" "A powerful close-range weapon with a secondary double-shot attack."
+}

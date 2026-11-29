@@ -1418,6 +1418,8 @@ static void DrawBloomDebugBoxes( IMatRenderContext *pRenderContext )
 	pRenderContext->Viewport( 0, 0, dest_width, dest_height );
 }
 
+extern ConVar gabe_pp_bloom;
+extern ConVar gabe_pp_bloom_amount;
 static float GetBloomAmount( void )
 {
 	// return bloom amount ( 0.0 if disabled or otherwise turned off )
@@ -1430,7 +1432,7 @@ static float GetBloomAmount( void )
 	
 	if ( !engine->MapHasHDRLighting() )
 		bBloomEnabled = false;
-	if ( mat_force_bloom.GetInt() )
+	if ( mat_force_bloom.GetInt() || gabe_pp_bloom.GetBool() )
 		bBloomEnabled = true;
 	if ( mat_disable_bloom.GetInt() )
 		bBloomEnabled = false;
@@ -1453,7 +1455,7 @@ static float GetBloomAmount( void )
 		float rate = mat_bloomamount_rate.GetFloat();
 
 		// Use the appropriate bloom scale settings.  Mapmakers's overrides the convar settings.
-		currentBloomAmount = GetCurrentBloomScale() * rate + ( 1.0f - rate ) * currentBloomAmount;
+		currentBloomAmount = (gabe_pp_bloom.GetBool() ? gabe_pp_bloom_amount.GetFloat() : GetCurrentBloomScale()) * rate + ( 1.0f - rate ) * currentBloomAmount;
 		flBloomAmount = currentBloomAmount;
 	}
 

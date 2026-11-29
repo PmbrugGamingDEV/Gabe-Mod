@@ -25,6 +25,11 @@
 #include "datacache/imdlcache.h"
 #include "tier0/vprof.h"
 
+
+#ifdef CLIENT_DLL
+#include "vgui_all.h"
+#endif
+
 #if !defined( CLIENT_DLL )
 
 #include "globalstate.h"
@@ -2735,6 +2740,11 @@ void CEntitySaveRestoreBlockHandler::Restore( IRestore *pRestore, bool createPla
 
 	// Tell hud elements to modify behavior based on game restoration, if applicable
 	gHUD.OnRestore();
+
+	if (!pSaveData->levelInfo.fUseLandmark)
+	{
+		vgui::surface()->PlaySound("buttons/button9.wav");
+	}
 }
 #endif
 

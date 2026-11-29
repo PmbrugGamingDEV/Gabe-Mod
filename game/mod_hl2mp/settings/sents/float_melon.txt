@@ -1,0 +1,15 @@
+"ScriptedEntity"
+{
+    "name"    "Floating Melon"
+    "author"    "GabeMod"
+    "description"    "A gravity-free physics melon. Press E to toggle its lift."
+    "model"    "models/props_junk/watermelon01.mdl"
+    "physics"    "1"
+    "gravity"    "0"
+    "mass"    "10"
+    "lift"    "20"
+    "on_use"    "toggle"
+    "cooldown"    "0.5"
+    "think_interval"    "0.05"
+    "color"    "100 255 100 255"
+}

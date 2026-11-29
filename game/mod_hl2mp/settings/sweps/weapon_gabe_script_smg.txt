@@ -1,0 +1,7 @@
+"ScriptedWeapon"
+{
+ "name" "Script SMG"
+ "author" "GabeMod"
+ "description" "Fully automatic scripted SMG."
+ "vscript" "gabe_sweps/script_smg.nut"
+}

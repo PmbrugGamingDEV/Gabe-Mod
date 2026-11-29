@@ -19,6 +19,7 @@
 #include "ndebugoverlay.h"
 #include "physics_saverestore.h"
 #include "player_pickup.h"
+#include "gabe_permissions.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -1230,6 +1231,13 @@ void CBemodWeaponGravityGun::ItemPostFrame(void)
 	CBasePlayer* pOwner = ToBasePlayer(GetOwner());
 	if (!pOwner)
 		return;
+
+	// Drop immediately if permission was revoked.
+	if (!GabePermissionAllowed(ToBasePlayer(GetOwner()), sbox_physgun, "Physics gun", false))
+	{
+		if (m_active || m_hObject.Get()) EffectDestroy();
+		return;
+	}
 
 	if (pOwner->m_afButtonPressed & IN_ATTACK2)
 	{

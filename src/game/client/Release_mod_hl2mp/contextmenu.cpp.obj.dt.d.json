@@ -371,6 +371,7 @@
             "c:\\gabemod\\src\\game\\shared\\physics_shared.h",
             "c:\\gabemod\\src\\game\\client\\c_recipientfilter.h",
             "c:\\gabemod\\src\\public\\worldsize.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_permissions.h",
             "c:\\gabemod\\src\\game\\client\\view.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
             "c:\\gabemod\\src\\public\\ienginevgui.h",
@@ -408,9 +409,6 @@
             "c:\\gabemod\\src\\public\\vgui_controls\\focusnavgroup.h",
             "c:\\gabemod\\src\\public\\vgui_controls\\label.h",
             "c:\\gabemod\\src\\public\\vgui_controls\\button.h",
-            "c:\\gabemod\\src\\public\\vgui_controls\\menu.h",
-            "c:\\gabemod\\src\\public\\vgui_controls\\textentry.h",
-            "c:\\gabemod\\src\\public\\vgui_controls\\listpanel.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

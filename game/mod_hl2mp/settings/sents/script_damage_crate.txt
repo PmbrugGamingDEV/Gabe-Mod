@@ -1,0 +1,10 @@
+"ScriptedEntity"
+{
+    "name" "Script Damage Crate"
+    "author" "GabeMod"
+    "description" "Example of a fully scripted entity."
+    "model" "models/props_junk/wood_crate001a.mdl"
+    "physics" "1"
+    "script_only" "1"
+    "vscript" "gabe_sents/script_damage_crate.nut"
+}

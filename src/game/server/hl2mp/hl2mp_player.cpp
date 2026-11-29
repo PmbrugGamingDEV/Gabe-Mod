@@ -50,6 +50,20 @@ LINK_ENTITY_TO_CLASS(player, CHL2MP_Player);
 LINK_ENTITY_TO_CLASS(info_player_combine, CPointEntity);
 LINK_ENTITY_TO_CLASS(info_player_rebel, CPointEntity);
 
+// Counter-Strike / Counter-Strike: Source
+LINK_ENTITY_TO_CLASS(info_player_terrorist, CPointEntity);
+LINK_ENTITY_TO_CLASS(info_player_counterterrorist, CPointEntity);
+
+// Team Fortress 2
+LINK_ENTITY_TO_CLASS(info_player_teamspawn, CPointEntity);
+
+// Day of Defeat: Source
+LINK_ENTITY_TO_CLASS(info_player_axis, CPointEntity);
+LINK_ENTITY_TO_CLASS(info_player_allies, CPointEntity);
+
+// Half-Life multiplayer
+LINK_ENTITY_TO_CLASS(info_player_coop, CPointEntity);
+
 // specific to the local player
 BEGIN_SEND_TABLE_NOBASE(CHL2MP_Player, DT_HL2MPLocalPlayerExclusive)
 // send a hi-res origin to the local player for use in prediction
@@ -1617,99 +1631,123 @@ void CHL2MP_Player::DeathSound(const CTakeDamageInfo& info)
 
 CBaseEntity* CHL2MP_Player::EntSelectSpawnPoint(void)
 {
-	CBaseEntity* pSpot = NULL;
-	CBaseEntity* pLastSpawnPoint = g_pLastSpawn;
-	edict_t* player = edict();
-	const char* pSpawnpointName = "info_player_deathmatch";
+	const bool bTeamplay = HL2MPRules()->IsTeamplay();
+	const bool bCombine = GetTeamNumber() == TEAM_COMBINE;
 
-	if (HL2MPRules()->IsTeamplay() == true)
+	const char* spawnClasses[] =
 	{
-		if (GetTeamNumber() == TEAM_COMBINE)
+		// Native team spawnpoints.
+		bTeamplay
+			? (bCombine
+				? "info_player_combine"
+				: "info_player_rebel")
+			: "info_player_deathmatch",
+
+		// Counter-Strike: Source.
+		bCombine
+			? "info_player_counterterrorist"
+			: "info_player_terrorist",
+
+		// Day of Defeat: Source.
+		bCombine
+			? "info_player_axis"
+			: "info_player_allies",
+
+		// Other Source games.
+		"info_player_deathmatch",
+		"info_player_start",
+		"info_player_teamspawn",
+		"info_player_coop",
+
+		// Opposing teams as additional fallbacks.
+		"info_player_terrorist",
+		"info_player_counterterrorist",
+		"info_player_axis",
+		"info_player_allies",
+		"info_player_combine",
+		"info_player_rebel"
+	};
+
+	CBaseEntity* pSpot = NULL;
+	CBaseEntity* pFallback = NULL;
+
+	for (int i = 0; i < ARRAYSIZE(spawnClasses); ++i)
+	{
+		CUtlVector<CBaseEntity*> validSpawns;
+
+		CBaseEntity* pCandidate = NULL;
+
+		while ((pCandidate =
+			gEntList.FindEntityByClassname(
+				pCandidate,
+				spawnClasses[i])) != NULL)
 		{
-			pSpawnpointName = "info_player_combine";
-			pLastSpawnPoint = g_pLastCombineSpawn;
-		}
-		else if (GetTeamNumber() == TEAM_REBELS)
-		{
-			pSpawnpointName = "info_player_rebel";
-			pLastSpawnPoint = g_pLastRebelSpawn;
+			if (pCandidate->GetAbsOrigin() == vec3_origin)
+				continue;
+
+			if (!pFallback)
+				pFallback = pCandidate;
+
+			if (!g_pGameRules->IsSpawnPointValid(
+				pCandidate, this))
+				continue;
+
+			validSpawns.AddToTail(pCandidate);
 		}
 
-		if (gEntList.FindEntityByClassname(NULL, pSpawnpointName) == NULL)
+		if (validSpawns.Count() > 0)
 		{
-			pSpawnpointName = "info_player_deathmatch";
-			pLastSpawnPoint = g_pLastSpawn;
+			pSpot = validSpawns[
+				random->RandomInt(
+					0, validSpawns.Count() - 1)
+			];
+
+			break;
 		}
 	}
 
-	pSpot = pLastSpawnPoint;
-	// Randomize the start spot
-	for (int i = random->RandomInt(1, 5); i > 0; i--)
-		pSpot = gEntList.FindEntityByClassname(pSpot, pSpawnpointName);
-	if (!pSpot)  // skip over the null point
-		pSpot = gEntList.FindEntityByClassname(pSpot, pSpawnpointName);
-
-	CBaseEntity* pFirstSpot = pSpot;
-
-	do
+	// No unoccupied spawnpoint was found.
+	if (!pSpot && pFallback)
 	{
-		if (pSpot)
-		{
-			// check if pSpot is valid
-			if (g_pGameRules->IsSpawnPointValid(pSpot, this))
-			{
-				if (pSpot->GetLocalOrigin() == vec3_origin)
-				{
-					pSpot = gEntList.FindEntityByClassname(pSpot, pSpawnpointName);
-					continue;
-				}
+		pSpot = pFallback;
 
-				// if so, go to pSpot
-				goto ReturnSpot;
+		CBaseEntity* pEntity = NULL;
+
+		for (CEntitySphereQuery sphere(
+			pSpot->GetAbsOrigin(),
+			hl2mp_spawn_frag_fallback_radius.GetFloat());
+
+			(pEntity = sphere.GetCurrentEntity()) != NULL;
+
+			sphere.NextEntity())
+		{
+			if (pEntity->IsPlayer() && pEntity != this)
+			{
+				pEntity->TakeDamage(
+					CTakeDamageInfo(
+						GetContainingEntity(INDEXENT(0)),
+						GetContainingEntity(INDEXENT(0)),
+						300,
+						DMG_GENERIC
+					)
+				);
 			}
 		}
-		// increment pSpot
-		pSpot = gEntList.FindEntityByClassname(pSpot, pSpawnpointName);
-	} while (pSpot != pFirstSpot); // loop if we're not back to the start
-
-	// we haven't found a place to spawn yet,  so kill any guy at the first spawn point and spawn there
-	if (pSpot)
-	{
-		CBaseEntity* ent = NULL;
-		for (CEntitySphereQuery sphere(pSpot->GetAbsOrigin(), hl2mp_spawn_frag_fallback_radius.GetFloat()); (ent = sphere.GetCurrentEntity()) != NULL; sphere.NextEntity())
-		{
-			// if ent is a client, kill em (unless they are ourselves)
-			if (ent->IsPlayer() && !(ent->edict() == player))
-				ent->TakeDamage(CTakeDamageInfo(GetContainingEntity(INDEXENT(0)), GetContainingEntity(INDEXENT(0)), 300, DMG_GENERIC));
-		}
-		goto ReturnSpot;
 	}
 
-	if (!pSpot)
-	{
-		pSpot = gEntList.FindEntityByClassname(pSpot, "info_player_start");
-
-		if (pSpot)
-			goto ReturnSpot;
-	}
-
-ReturnSpot:
-
-	if (HL2MPRules()->IsTeamplay() == true)
+	// Preserve native HL2MP spawn tracking.
+	if (bTeamplay)
 	{
 		if (GetTeamNumber() == TEAM_COMBINE)
-		{
 			g_pLastCombineSpawn = pSpot;
-		}
+
 		else if (GetTeamNumber() == TEAM_REBELS)
-		{
 			g_pLastRebelSpawn = pSpot;
-		}
 	}
 
 	g_pLastSpawn = pSpot;
 
-	m_flSlamProtectTime = gpGlobals->curtime + 0.5;
+	m_flSlamProtectTime = gpGlobals->curtime + 0.5f;
 
 	return pSpot;
 }

@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Dev Watermelon"
+    "author" "Gabe Mod"
+    "description" "Custom debug entity."
+}

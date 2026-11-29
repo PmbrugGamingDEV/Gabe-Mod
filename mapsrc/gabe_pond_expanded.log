@@ -1,0 +1,347 @@
+
+
+
+Using shader api: shaderapiempty.dll
+materialPath: C:\GabeMod\game\mod_hl2mp\materials
+Loading C:\GabeMod\mapsrc\gabe_pond_expanded.vmf
+Can't find surfaceprop antlionsand for material NATURE/BLENDSANDSAND008B, using default
+Can't find surfaceprop antlionsand for material NATURE/BLENDSANDGRASS008A, using default
+ConVarRef mat_reduceparticles doesn't point to an existing ConVar
+Could not locate 'GameData' key in c:\gabemod\game\mod_hl2mp\gameinfo.txt
+Patching WVT material: maps/gabe_pond_expanded/nature/blendsandsand008b_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/nature/blenddirtgrass001a_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/nature/blendsandgrass008a_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/dev/dev_blendmeasure_wvt_patch
+fixing up env_cubemap materials on brush sides...
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing C:\GabeMod\mapsrc\gabe_pond_expanded.prt...Building visibility clusters...
+done (0)
+Creating default LDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Creating default HDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Finding displacement neighbors...
+Found a displacement edge abutting multiple other edges.
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+WARNING: Map using power 4 displacements, terrain physics cannot be compressed, map will need additional memory and CPU.
+done (0) (316536 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 944 texinfos to 434
+Reduced 36 texdatas to 26 (1236 bytes to 869)
+Writing C:\GabeMod\mapsrc\gabe_pond_expanded.bsp
+MSG_FILEWRITE - Filesystem was asked to write to 'C:\GabeMod\mapsrc\gabe_pond_expanded.bsp', but we don't own that location. Allowing.
+Wrote ZIP buffer, estimated size 217633, actual size 215811
+1 second elapsed
+
+
+
+12 threads
+reading c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+reading c:\gabemod\mapsrc\gabe_pond_expanded.prt
+1076 portalclusters
+3575 numportals
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7.
+
+
+Using shader api: shaderapiempty.dll
+materialPath: C:\GabeMod\game\mod_hl2mp\materials
+Loading C:\GabeMod\mapsrc\gabe_pond_expanded.vmf
+Can't find surfaceprop antlionsand for material NATURE/BLENDSANDSAND008B, using default
+Can't find surfaceprop antlionsand for material NATURE/BLENDSANDGRASS008A, using default
+ConVarRef mat_reduceparticles doesn't point to an existing ConVar
+Could not locate 'GameData' key in c:\gabemod\game\mod_hl2mp\gameinfo.txt
+Patching WVT material: maps/gabe_pond_expanded/nature/blendsandsand008b_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/nature/blenddirtgrass001a_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/nature/blendsandgrass008a_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/dev/dev_blendmeasure_wvt_patch
+fixing up env_cubemap materials on brush sides...
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing C:\GabeMod\mapsrc\gabe_pond_expanded.prt...Building visibility clusters...
+done (0)
+Creating default LDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Creating default HDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Finding displacement neighbors...
+Found a displacement edge abutting multiple other edges.
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+WARNING: Map using power 4 displacements, terrain physics cannot be compressed, map will need additional memory and CPU.
+done (0) (316536 bytes)
+Placing detail props : 0...1...2...3...4....5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 944 texinfos to 434
+Reduced 36 texdatas to 26 (1236 bytes to 869)
+Writing C:\GabeMod\mapsrc\gabe_pond_expanded.bsp
+MSG_FILEWRITE - Filesystem was asked to write to 'C:\GabeMod\mapsrc\gabe_pond_expanded.bsp', but we don't own that location. Allowing.
+Wrote ZIP buffer, estimated size 217633, actual size 215811
+2 seconds elapsed
+
+
+
+12 threads
+reading c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+reading c:\gabemod\mapsrc\gabe_pond_expanded.prt
+1076 portalclusters
+3575 numportals
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...
+
+
+Using shader api: shaderapiempty.dll
+materialPath: C:\GabeMod\game\mod_hl2mp\materials
+Loading C:\GabeMod\mapsrc\gabe_pond_expanded.vmf
+Can't find surfaceprop antlionsand for material NATURE/BLENDSANDSAND008B, using default
+Can't find surfaceprop antlionsand for material NATURE/BLENDSANDGRASS008A, using default
+ConVarRef mat_reduceparticles doesn't point to an existing ConVar
+Could not locate 'GameData' key in c:\gabemod\game\mod_hl2mp\gameinfo.txt
+Patching WVT material: maps/gabe_pond_expanded/nature/blendsandsand008b_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/nature/blenddirtgrass001a_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/nature/blendsandgrass008a_wvt_patch
+Patching WVT material: maps/gabe_pond_expanded/dev/dev_blendmeasure_wvt_patch
+fixing up env_cubemap materials on brush sides...
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing C:\GabeMod\mapsrc\gabe_pond_expanded.prt...Building visibility clusters...
+done (0)
+Creating default LDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Creating default HDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Finding displacement neighbors...
+Found a displacement edge abutting multiple other edges.
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+WARNING: Map using power 4 displacements, terrain physics cannot be compressed, map will need additional memory and CPU.
+done (0) (316536 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 944 texinfos to 434
+Reduced 36 texdatas to 26 (1236 bytes to 869)
+Writing C:\GabeMod\mapsrc\gabe_pond_expanded.bsp
+MSG_FILEWRITE - Filesystem was asked to write to 'C:\GabeMod\mapsrc\gabe_pond_expanded.bsp', but we don't own that location. Allowing.
+Wrote ZIP buffer, estimated size 217633, actual size 215811
+4 seconds elapsed
+
+
+
+12 threads
+reading c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+reading c:\gabemod\mapsrc\gabe_pond_expanded.prt
+1076 portalclusters
+3575 numportals
+0...1...2...3...4...5...6...7...8...9...10Optimized: 5618 visible clusters (0.51%)
+Total clusters visible: 1101020
+Average clusters visible: 1023
+Building PAS...
+Average clusters audible: 1052
+visdatasize:296295  compressed from 292672
+writing c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+MSG_FILEWRITE - Filesystem was asked to write to 'c:\gabemod\mapsrc\gabe_pond_expanded.bsp', but we don't own that location. Allowing.
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[46 texlights parsed from 'lights.rad']
+
+Loading c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+4711 faces
+5144458 square feet [740802048.00 square inches]
+21 Displacements
+1331283 Square Feet [191704864.00 Square Inches]
+4711 patches before subdivision
+115407 patches after subdivision
+20 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5....6...7...8...9...10transfers 11924872, max 1345
+transfer lists:  91.0 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(147230, 123818, 79203)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(46406, 40129, 16639)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1671, 987, 255)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(1210, 965, 160)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(40, 21, 2)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(33, 24, 2)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(1, 1, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0635 sec>
+0...1...2...3...4...5...6...7...8...9...810FinalLightFace Done
+Computing detail prop lighting : 0...1...2...3...4...5...6...7...8...9...10
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  75/1024         3600/49152    ( 7.3%) 
+brushes                315/8192         3780/98304    ( 3.8%) 
+brushsides            2258/65536       18064/524288   ( 3.4%) 
+planes                2814/65536       56280/1310720  ( 4.3%) 
+vertexes              5712/65536       68544/786432   ( 8.7%) 
+nodes                 2493/65536       79776/2097152  ( 3.8%) 
+texinfos               434/12288       31248/884736   ( 3.5%) 
+texdata                 26/2048          832/65536    ( 1.3%) 
+dispinfos               21/0            3696/0        ( 0.0%) 
+disp_verts            1069/0           21380/0        ( 0.0%) 
+disp_tris             1632/0            3264/0        ( 0.0%) 
+disp_lmsamples      235872/0          235872/0        ( 0.0%) 
+faces                 4711/65536      263816/3670016  ( 7.2%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces             1480/65536       82880/3670016  ( 2.3%) 
+leaves                2569/65536       82208/2097152  ( 3.9%) 
+leaffaces             5273/65536       10546/131072   ( 8.0%) 
+leafbrushes           1284/65536        2568/131072   ( 2.0%) 
+areas                    3/256            24/2048     ( 1.2%) 
+surfedges            27388/512000     109552/2048000  ( 5.3%) 
+edges                14365/256000      57460/1024000  ( 5.6%) 
+LDR worldlights         19/8192         1672/720896   ( 0.2%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            324/32768        3240/327680   ( 1.0%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          4806/65536        9612/131072   ( 7.3%) 
+cubemapsamples           1/1024           16/16384    ( 0.1%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     5998364/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]      296295/16777216 ( 1.8%) 
+entdata               [variable]      116211/393216   (29.6%) 
+LDR ambient table     2569/65536       10276/262144   ( 3.9%) 
+HDR ambient table     2569/65536       10276/262144   ( 3.9%) 
+LDR leaf ambient     10804/65536      302512/1835008  (16.5%) 
+HDR leaf ambient      2569/65536       71932/1835008  ( 3.9%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/492248   ( 0.0%) 
+dtl prp lght          [variable]           1/32489    ( 0.0%) 
+HDR dtl prp lght      [variable]           1/4        (25.0%) 
+static props          [variable]           1/7334     ( 0.0%) 
+pakfile               [variable]      215811/0        ( 0.0%) 
+physics               [variable]      316536/4194304  ( 7.5%) 
+physics terrain       [variable]           0/1048576  ( 0.0%) 
+
+Level flags = 0
+
+Total triangle count: 12050
+Writing c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+21 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[46 texlights parsed from 'lights.rad']
+
+Loading c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+4711 faces
+5144458 square feet [740802048.00 square inches]
+21 Displacements
+1331283 Square Feet [191704864.00 Square Inches]
+4711 patches before subdivision
+115407 patches after subdivision
+20 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 11924872, max 1345
+transfer lists:  91.0 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(167319, 137088, 90364)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(48464, 41018, 17250)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1887, 1047, 288)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(1233, 970, 162)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(43, 21, 2)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(34, 24, 2)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(1, 1, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0819 sec>
+0...1...2...3...4...5...6.5..7...8...9...10FinalLightFace Done
+Computing detail prop lighting : 0...1...2...3...4...5...6...7...8...9...10
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  75/1024         3600/49152    ( 7.3%) 
+brushes                315/8192         3780/98304    ( 3.8%) 
+brushsides            2258/65536       18064/524288   ( 3.4%) 
+planes                2814/65536       56280/1310720  ( 4.3%) 
+vertexes              5712/65536       68544/786432   ( 8.7%) 
+nodes                 2493/65536       79776/2097152  ( 3.8%) 
+texinfos               434/12288       31248/884736   ( 3.5%) 
+texdata                 26/2048          832/65536    ( 1.3%) 
+dispinfos               21/0            3696/0        ( 0.0%) 
+disp_verts            1069/0           21380/0        ( 0.0%) 
+disp_tris             1632/0            3264/0        ( 0.0%) 
+disp_lmsamples      235872/0          235872/0        ( 0.0%) 
+faces                 4711/65536      263816/3670016  ( 7.2%) 
+hdr faces             4711/65536      263816/3670016  ( 7.2%) 
+origfaces             1480/65536       82880/3670016  ( 2.3%) 
+leaves                2569/65536       82208/2097152  ( 3.9%) 
+leaffaces             5273/65536       10546/131072   ( 8.0%) 
+leafbrushes           1284/65536        2568/131072   ( 2.0%) 
+areas                    3/256            24/2048     ( 1.2%) 
+surfedges            27388/512000     109552/2048000  ( 5.3%) 
+edges                14365/256000      57460/1024000  ( 5.6%) 
+LDR worldlights         19/8192         1672/720896   ( 0.2%) 
+HDR worldlights         19/8192         1672/720896   ( 0.2%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            324/32768        3240/327680   ( 1.0%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          4806/65536        9612/131072   ( 7.3%) 
+cubemapsamples           1/1024           16/16384    ( 0.1%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     5998364/0        ( 0.0%) 
+HDR lightdata         [variable]     5998364/0        ( 0.0%) 
+visdata               [variable]      296295/16777216 ( 1.8%) 
+entdata               [variable]      116211/393216   (29.6%) 
+LDR ambient table     2569/65536       10276/262144   ( 3.9%) 
+HDR ambient table     2569/65536       10276/262144   ( 3.9%) 
+LDR leaf ambient     10804/65536      302512/1835008  (16.5%) 
+HDR leaf ambient     10835/65536      303380/1835008  (16.5%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/492248   ( 0.0%) 
+dtl prp lght          [variable]           1/32489    ( 0.0%) 
+HDR dtl prp lght      [variable]           1/32489    ( 0.0%) 
+static props          [variable]           1/7334     ( 0.0%) 
+pakfile               [variable]      215811/0        ( 0.0%) 
+physics               [variable]      316536/4194304  ( 7.5%) 
+physics terrain       [variable]           0/1048576  ( 0.0%) 
+
+Level flags = 0
+
+Total triangle count: 12050
+Writing c:\gabemod\mapsrc\gabe_pond_expanded.bsp
+21 seconds elapsed
+....6.....7

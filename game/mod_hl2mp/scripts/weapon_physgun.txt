@@ -1,29 +1,34 @@
-// Physics Gun
+// Pistol
 
 WeaponData
 {
 	// Weapon data is loaded by both the Game and Client DLLs.
-	"printname"	"PHYSICS GUN"
-	"viewmodel"				"models/weapons/v_physgun.mdl"
-	"playermodel"			"models/weapons/w_physics.mdl"
-	"anim_prefix"			"pistol"
-	"bucket"				"0"
-	"bucket_position"		"3"
+	"printname"		"PHYSICS GUN"
+	"viewmodel"		"models/weapons/v_superphyscannon.mdl"
+	"playermodel"		"models/weapons/w_Physics.mdl"
+	"anim_prefix"		"pistol"
+	"bucket"		"0"
+	"bucket_position"	"3"
 
-	"clip_size"				"1"
-	"clip2_size"			"8"
-	"primary_ammo"			"None"
-	"secondary_ammo"		"None"
-	"default_clip2"			"8"
+	"clip_size"		"-1"
+	"primary_ammo"		"None"
+	"secondary_ammo"	"None"
 
-	"weight"				"0"
-	"item_flags"			"2"
+	"weight"			"2"
+	"item_flags"			"0"
+	"damage"			"0"
 
+	// Sounds for the weapon. There is a max of 16 sounds per category (i.e. max 16 "single_shot" sounds)
 	SoundData
 	{
-		"single_shot"		"Weapon_Physgun.On"
-		"reload"			"Weapon_Physgun.Off"
-		"special1"			"Weapon_Physgun.Special1"
+		"reload"		"Weapon_Pistol.Reload"
+		"reload_npc"		"Weapon_Pistol.NPC_Reload"
+		"empty"			"Weapon_Pistol.Empty"
+		"single_shot"		"Weapon_Pistol.Single"
+		"single_shot_npc"	"Weapon_Pistol.NPC_Single"
+		"special1"		"Weapon_Pistol.Special1"
+		"special2"		"Weapon_Pistol.Special2"
+		"burst"			"Weapon_Pistol.Burst"
 	}
 
 	// Weapon Sprite data is loaded by the Client DLL.
@@ -32,17 +37,17 @@ WeaponData
 		"weapon"
 		{
 				"font"		"WeaponIcons"
-				"character"	"!"
+				"character"	"h"
 		}
 		"weapon_s"
 		{	
 				"font"		"WeaponIconsSelected"
-				"character"	"!"
+				"character"	"h"
 		}
 		"ammo"
 		{
 				"font"		"WeaponIcons"
-				"character"	"q"
+				"character"	"p"
 		}
 		"crosshair"
 		{

@@ -1,0 +1,30 @@
+"WeaponData"
+{
+ "printname" "Script SMG"
+ "viewmodel" "models/weapons/v_smg1.mdl"
+ "playermodel" "models/weapons/w_smg1.mdl"
+ "anim_prefix" "pistol"
+ "bucket" "2"
+ "bucket_position" "5"
+ "clip_size" "45"
+ "default_clip" "45"
+ "clip2_size" "-1"
+ "default_clip2" "-1"
+ "primary_ammo" "SMG1"
+ "secondary_ammo" "None"
+ "weight" "5"
+ "item_flags" "0"
+ "SoundData"
+ {
+  "single_shot" "Weapon_SMG1.Single"
+  "reload" "Weapon_Pistol.Reload"
+  "empty" "Weapon_Pistol.Empty"
+ }
+ "TextureData"
+ {
+  "weapon" { "font" "WeaponIcons" "character" "d" }
+  "weapon_s" { "font" "WeaponIconsSelected" "character" "d" }
+  "ammo" { "font" "WeaponIcons" "character" "p" }
+  "crosshair" { "font" "Crosshairs" "character" "Q" }
+ }
+}

@@ -1,0 +1,12 @@
+"ScriptedEntity"
+{
+    "name"    "Health Station"
+    "author"    "GabeMod"
+    "description"    "Press E to restore 25 health every two seconds."
+    "model"    "models/props_combine/health_charger001.mdl"
+    "physics"    "0"
+    "on_use"    "heal"
+    "amount"    "25"
+    "cooldown"    "2"
+    "health"    "100"
+}

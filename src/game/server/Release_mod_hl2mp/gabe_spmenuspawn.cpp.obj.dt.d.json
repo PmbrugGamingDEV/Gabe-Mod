@@ -373,6 +373,11 @@
             "c:\\gabemod\\src\\game\\shared\\ieffects.h",
             "c:\\gabemod\\src\\game\\server\\gabe_undo.h",
             "c:\\gabemod\\src\\game\\shared\\sprite.h",
+            "c:\\gabemod\\src\\public\\filesystem.h",
+            "c:\\gabemod\\src\\public\\tier1\\checksum_md5.h",
+            "c:\\gabemod\\src\\public\\tier0\\memdbgon.h",
+            "c:\\gabemod\\src\\public\\tier0\\memdbgoff.h",
+            "c:\\gabemod\\src\\public\\filesystem_passthru.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

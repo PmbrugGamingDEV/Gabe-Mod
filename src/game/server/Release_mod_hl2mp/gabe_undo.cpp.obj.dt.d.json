@@ -370,6 +370,7 @@
             "c:\\gabemod\\src\\game\\server\\ndebugoverlay.h",
             "c:\\gabemod\\src\\game\\shared\\debugoverlay_shared.h",
             "c:\\gabemod\\src\\public\\engine\\ivdebugoverlay.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_permissions.h",
             "c:\\gabemod\\src\\game\\shared\\physics_saverestore.h",
             "c:\\gabemod\\src\\game\\server\\gabe_undo.h",
             "c:\\gabemod\\src\\public\\vphysics\\constraints.h",

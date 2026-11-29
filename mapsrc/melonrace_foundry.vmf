@@ -1,0 +1,4500 @@
+versioninfo
+{
+"editorversion" "400"
+"editorbuild" "0"
+"mapversion" "1"
+"formatversion" "100"
+"prefab" "0"
+}
+visgroups
+{
+}
+viewsettings
+{
+"bSnapToGrid" "1"
+"bShowGrid" "1"
+"nGridSpacing" "16"
+"bShow3DGrid" "0"
+}
+world
+{
+"id" "1"
+"mapversion" "1"
+"classname" "worldspawn"
+"skyname" "sky_day01_01"
+solid
+{
+"id" "2"
+side
+{
+"id" "3"
+"plane" "(-2048 -1536 -16) (2048 1536 -16) (2048 -1536 -16)"
+"material" "nature/grassfloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "4"
+"plane" "(-2048 -1536 -80) (2048 1536 -80) (-2048 1536 -80)"
+"material" "nature/grassfloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "5"
+"plane" "(-2048 -1536 -80) (2048 -1536 -16) (2048 -1536 -80)"
+"material" "nature/grassfloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "6"
+"plane" "(-2048 1536 -80) (2048 1536 -16) (-2048 1536 -16)"
+"material" "nature/grassfloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "7"
+"plane" "(-2048 -1536 -80) (-2048 1536 -16) (-2048 -1536 -16)"
+"material" "nature/grassfloor001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "8"
+"plane" "(2048 -1536 -80) (2048 1536 -16) (2048 1536 -80)"
+"material" "nature/grassfloor001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "9"
+side
+{
+"id" "10"
+"plane" "(-2112 -1600 832) (-2048 1600 832) (-2048 -1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "11"
+"plane" "(-2112 -1600 -80) (-2048 1600 -80) (-2112 1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "12"
+"plane" "(-2112 -1600 -80) (-2048 -1600 832) (-2048 -1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "13"
+"plane" "(-2112 1600 -80) (-2048 1600 832) (-2112 1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "14"
+"plane" "(-2112 -1600 -80) (-2112 1600 832) (-2112 -1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "15"
+"plane" "(-2048 -1600 -80) (-2048 1600 832) (-2048 1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "16"
+side
+{
+"id" "17"
+"plane" "(2048 -1600 832) (2112 1600 832) (2112 -1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "18"
+"plane" "(2048 -1600 -80) (2112 1600 -80) (2048 1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "19"
+"plane" "(2048 -1600 -80) (2112 -1600 832) (2112 -1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "20"
+"plane" "(2048 1600 -80) (2112 1600 832) (2048 1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "21"
+"plane" "(2048 -1600 -80) (2048 1600 832) (2048 -1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "22"
+"plane" "(2112 -1600 -80) (2112 1600 832) (2112 1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "23"
+side
+{
+"id" "24"
+"plane" "(-2048 -1600 832) (2048 -1536 832) (2048 -1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "25"
+"plane" "(-2048 -1600 -80) (2048 -1536 -80) (-2048 -1536 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "26"
+"plane" "(-2048 -1600 -80) (2048 -1600 832) (2048 -1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "27"
+"plane" "(-2048 -1536 -80) (2048 -1536 832) (-2048 -1536 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "28"
+"plane" "(-2048 -1600 -80) (-2048 -1536 832) (-2048 -1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "29"
+"plane" "(2048 -1600 -80) (2048 -1536 832) (2048 -1536 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "30"
+side
+{
+"id" "31"
+"plane" "(-2048 1536 832) (2048 1600 832) (2048 1536 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "32"
+"plane" "(-2048 1536 -80) (2048 1600 -80) (-2048 1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "33"
+"plane" "(-2048 1536 -80) (2048 1536 832) (2048 1536 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "34"
+"plane" "(-2048 1600 -80) (2048 1600 832) (-2048 1600 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "35"
+"plane" "(-2048 1536 -80) (-2048 1600 832) (-2048 1536 832)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "36"
+"plane" "(2048 1536 -80) (2048 1600 832) (2048 1600 -80)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "37"
+side
+{
+"id" "38"
+"plane" "(-2048 -1536 832) (2048 1536 832) (2048 -1536 832)"
+"material" "tools/toolsskybox"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "39"
+"plane" "(-2048 -1536 768) (2048 1536 768) (-2048 1536 768)"
+"material" "tools/toolsskybox"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "40"
+"plane" "(-2048 -1536 768) (2048 -1536 832) (2048 -1536 768)"
+"material" "tools/toolsskybox"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "41"
+"plane" "(-2048 1536 768) (2048 1536 832) (-2048 1536 832)"
+"material" "tools/toolsskybox"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "42"
+"plane" "(-2048 -1536 768) (-2048 1536 832) (-2048 -1536 832)"
+"material" "tools/toolsskybox"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "43"
+"plane" "(2048 -1536 768) (2048 1536 832) (2048 1536 768)"
+"material" "tools/toolsskybox"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "44"
+side
+{
+"id" "45"
+"plane" "(-1900 -1300 0) (-336 -700 0) (-336 -1300 0)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "46"
+"plane" "(-1900 -1300 -16) (-336 -700 -16) (-1900 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "47"
+"plane" "(-1900 -1300 -16) (-336 -1300 0) (-336 -1300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "48"
+"plane" "(-1900 -700 -16) (-336 -700 0) (-1900 -700 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "49"
+"plane" "(-1900 -1300 -16) (-1900 -700 0) (-1900 -1300 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "50"
+"plane" "(-336 -1300 -16) (-336 -700 0) (-336 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "51"
+side
+{
+"id" "52"
+"plane" "(-336 -1300 0) (-272 -700 0) (-272 -1300 0)"
+"material" "brick/brickfloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "53"
+"plane" "(-336 -1300 -16) (-272 -700 -16) (-336 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "54"
+"plane" "(-336 -1300 -16) (-272 -1300 0) (-272 -1300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "55"
+"plane" "(-336 -700 -16) (-272 -700 0) (-336 -700 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "56"
+"plane" "(-336 -1300 -16) (-336 -700 0) (-336 -1300 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "57"
+"plane" "(-272 -1300 -16) (-272 -700 0) (-272 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "58"
+side
+{
+"id" "59"
+"plane" "(-272 -1300 0) (1900 -700 0) (1900 -1300 0)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "60"
+"plane" "(-272 -1300 -16) (1900 -700 -16) (-272 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "61"
+"plane" "(-272 -1300 -16) (1900 -1300 0) (1900 -1300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "62"
+"plane" "(-272 -700 -16) (1900 -700 0) (-272 -700 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "63"
+"plane" "(-272 -1300 -16) (-272 -700 0) (-272 -1300 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "64"
+"plane" "(1900 -1300 -16) (1900 -700 0) (1900 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "65"
+side
+{
+"id" "66"
+"plane" "(1100 -700 0) (1900 300 160) (1900 -700 0)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "67"
+"plane" "(1100 -700 -16) (1900 300 -16) (1100 300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "68"
+"plane" "(1100 -700 -16) (1900 -700 0) (1900 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "69"
+"plane" "(1100 300 -16) (1900 300 160) (1100 300 160)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "70"
+"plane" "(1100 -700 -16) (1100 300 160) (1100 -700 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "71"
+"plane" "(1900 -700 -16) (1900 300 160) (1900 300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "72"
+side
+{
+"id" "73"
+"plane" "(1100 300 160) (1900 700 160) (1900 300 160)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "74"
+"plane" "(1100 300 -16) (1900 700 -16) (1100 700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "75"
+"plane" "(1100 300 -16) (1900 300 160) (1900 300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "76"
+"plane" "(1100 700 -16) (1900 700 160) (1100 700 160)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "77"
+"plane" "(1100 300 -16) (1100 700 160) (1100 300 160)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "78"
+"plane" "(1900 300 -16) (1900 700 160) (1900 700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "79"
+side
+{
+"id" "80"
+"plane" "(-1900 700 160) (1900 1300 160) (1900 700 160)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "81"
+"plane" "(-1900 700 -16) (1900 1300 -16) (-1900 1300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "82"
+"plane" "(-1900 700 -16) (1900 700 160) (1900 700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "83"
+"plane" "(-1900 1300 -16) (1900 1300 160) (-1900 1300 160)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "84"
+"plane" "(-1900 700 -16) (-1900 1300 160) (-1900 700 160)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "85"
+"plane" "(1900 700 -16) (1900 1300 160) (1900 1300 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "86"
+side
+{
+"id" "87"
+"plane" "(-1900 -700 0) (-1100 -500 0) (-1100 -700 0)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "88"
+"plane" "(-1900 -700 -16) (-1100 -500 -16) (-1900 -500 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "89"
+"plane" "(-1900 -700 -16) (-1100 -700 0) (-1100 -700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "90"
+"plane" "(-1900 -500 -16) (-1100 -500 0) (-1900 -500 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "91"
+"plane" "(-1900 -700 -16) (-1900 -500 0) (-1900 -700 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "92"
+"plane" "(-1100 -700 -16) (-1100 -500 0) (-1100 -500 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "93"
+side
+{
+"id" "94"
+"plane" "(-1900 -500 0) (-1100 700 160) (-1100 -500 0)"
+"material" "concrete/concretefloor001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "95"
+"plane" "(-1900 -500 -16) (-1100 700 -16) (-1900 700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "96"
+"plane" "(-1900 -500 -16) (-1100 -500 0) (-1100 -500 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "97"
+"plane" "(-1900 700 -16) (-1100 700 160) (-1900 700 160)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "98"
+"plane" "(-1900 -500 -16) (-1900 700 160) (-1900 -500 0)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "99"
+"plane" "(-1100 -500 -16) (-1100 700 160) (-1100 700 -16)"
+"material" "concrete/concretefloor005a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "100"
+side
+{
+"id" "101"
+"plane" "(-1100 -700 400) (1100 700 400) (1100 -700 400)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "102"
+"plane" "(-1100 -700 -16) (1100 700 -16) (-1100 700 -16)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "103"
+"plane" "(-1100 -700 -16) (1100 -700 400) (1100 -700 -16)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "104"
+"plane" "(-1100 700 -16) (1100 700 400) (-1100 700 400)"
+"material" "brick/brickwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "105"
+"plane" "(-1100 -700 -16) (-1100 700 400) (-1100 -700 400)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "106"
+"plane" "(1100 -700 -16) (1100 700 400) (1100 700 -16)"
+"material" "brick/brickwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "107"
+side
+{
+"id" "108"
+"plane" "(-1964 -1364 112) (1964 -1300 112) (1964 -1364 112)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "109"
+"plane" "(-1964 -1364 -16) (1964 -1300 -16) (-1964 -1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "110"
+"plane" "(-1964 -1364 -16) (1964 -1364 112) (1964 -1364 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "111"
+"plane" "(-1964 -1300 -16) (1964 -1300 112) (-1964 -1300 112)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "112"
+"plane" "(-1964 -1364 -16) (-1964 -1300 112) (-1964 -1364 112)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "113"
+"plane" "(1964 -1364 -16) (1964 -1300 112) (1964 -1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "114"
+side
+{
+"id" "115"
+"plane" "(-1964 1300 272) (1964 1364 272) (1964 1300 272)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "116"
+"plane" "(-1964 1300 -16) (1964 1364 -16) (-1964 1364 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "117"
+"plane" "(-1964 1300 -16) (1964 1300 272) (1964 1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "118"
+"plane" "(-1964 1364 -16) (1964 1364 272) (-1964 1364 272)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "119"
+"plane" "(-1964 1300 -16) (-1964 1364 272) (-1964 1300 272)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "120"
+"plane" "(1964 1300 -16) (1964 1364 272) (1964 1364 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "121"
+side
+{
+"id" "122"
+"plane" "(-1964 -1300 280) (-1900 1300 280) (-1900 -1300 280)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "123"
+"plane" "(-1964 -1300 -16) (-1900 1300 -16) (-1964 1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "124"
+"plane" "(-1964 -1300 -16) (-1900 -1300 280) (-1900 -1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "125"
+"plane" "(-1964 1300 -16) (-1900 1300 280) (-1964 1300 280)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "126"
+"plane" "(-1964 -1300 -16) (-1964 1300 280) (-1964 -1300 280)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "127"
+"plane" "(-1900 -1300 -16) (-1900 1300 280) (-1900 1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "128"
+side
+{
+"id" "129"
+"plane" "(1900 -1300 280) (1964 1300 280) (1964 -1300 280)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "130"
+"plane" "(1900 -1300 -16) (1964 1300 -16) (1900 1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "131"
+"plane" "(1900 -1300 -16) (1964 -1300 280) (1964 -1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "132"
+"plane" "(1900 1300 -16) (1964 1300 280) (1900 1300 280)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "133"
+"plane" "(1900 -1300 -16) (1900 1300 280) (1900 -1300 280)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "134"
+"plane" "(1964 -1300 -16) (1964 1300 280) (1964 1300 -16)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "135"
+side
+{
+"id" "136"
+"plane" "(530 -1300 68) (602 -1080 68) (602 -1300 68)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "137"
+"plane" "(530 -1300 0) (602 -1080 0) (530 -1080 0)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "138"
+"plane" "(530 -1300 0) (602 -1300 68) (602 -1300 0)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "139"
+"plane" "(530 -1080 0) (602 -1080 68) (530 -1080 68)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "140"
+"plane" "(530 -1300 0) (530 -1080 68) (530 -1300 68)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "141"
+"plane" "(602 -1300 0) (602 -1080 68) (602 -1080 0)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "142"
+side
+{
+"id" "143"
+"plane" "(820 -950 68) (892 -730 68) (892 -950 68)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "144"
+"plane" "(820 -950 0) (892 -730 0) (820 -730 0)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "145"
+"plane" "(820 -950 0) (892 -950 68) (892 -950 0)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "146"
+"plane" "(820 -730 0) (892 -730 68) (820 -730 68)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "147"
+"plane" "(820 -950 0) (820 -730 68) (820 -950 68)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "148"
+"plane" "(892 -950 0) (892 -730 68) (892 -730 0)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "149"
+side
+{
+"id" "150"
+"plane" "(-700 700 228) (-628 920 228) (-628 700 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "151"
+"plane" "(-700 700 160) (-628 920 160) (-700 920 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "152"
+"plane" "(-700 700 160) (-628 700 228) (-628 700 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "153"
+"plane" "(-700 920 160) (-628 920 228) (-700 920 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "154"
+"plane" "(-700 700 160) (-700 920 228) (-700 700 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "155"
+"plane" "(-628 700 160) (-628 920 228) (-628 920 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "156"
+side
+{
+"id" "157"
+"plane" "(-1020 1080 228) (-948 1300 228) (-948 1080 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "158"
+"plane" "(-1020 1080 160) (-948 1300 160) (-1020 1300 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "159"
+"plane" "(-1020 1080 160) (-948 1080 228) (-948 1080 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "160"
+"plane" "(-1020 1300 160) (-948 1300 228) (-1020 1300 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "161"
+"plane" "(-1020 1080 160) (-1020 1300 228) (-1020 1080 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "162"
+"plane" "(-948 1080 160) (-948 1300 228) (-948 1300 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "163"
+side
+{
+"id" "164"
+"plane" "(1100 390 208) (1220 490 208) (1220 390 208)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "165"
+"plane" "(1100 390 160) (1220 490 160) (1100 490 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "166"
+"plane" "(1100 390 160) (1220 390 208) (1220 390 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "167"
+"plane" "(1100 490 160) (1220 490 208) (1100 490 208)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "168"
+"plane" "(1100 390 160) (1100 490 208) (1100 390 208)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "169"
+"plane" "(1220 390 160) (1220 490 208) (1220 490 160)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "179"
+side
+{
+"id" "180"
+"plane" "(1008 -1300 214) (1032 -700 214) (1032 -1300 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "181"
+"plane" "(1008 -1300 190) (1032 -700 190) (1008 -700 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "182"
+"plane" "(1008 -1300 190) (1032 -1300 214) (1032 -1300 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "183"
+"plane" "(1008 -700 190) (1032 -700 214) (1008 -700 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "184"
+"plane" "(1008 -1300 190) (1008 -700 214) (1008 -1300 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "185"
+"plane" "(1032 -1300 190) (1032 -700 214) (1032 -700 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "186"
+side
+{
+"id" "187"
+"plane" "(1008 -1300 190) (1032 -1284 190) (1032 -1300 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "188"
+"plane" "(1008 -1300 0) (1032 -1284 0) (1008 -1284 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "189"
+"plane" "(1008 -1300 0) (1032 -1300 190) (1032 -1300 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "190"
+"plane" "(1008 -1284 0) (1032 -1284 190) (1008 -1284 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "191"
+"plane" "(1008 -1300 0) (1008 -1284 190) (1008 -1300 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "192"
+"plane" "(1032 -1300 0) (1032 -1284 190) (1032 -1284 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "193"
+side
+{
+"id" "194"
+"plane" "(1008 -716 190) (1032 -700 190) (1032 -716 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "195"
+"plane" "(1008 -716 0) (1032 -700 0) (1008 -700 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "196"
+"plane" "(1008 -716 0) (1032 -716 190) (1032 -716 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "197"
+"plane" "(1008 -700 0) (1032 -700 190) (1008 -700 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "198"
+"plane" "(1008 -716 0) (1008 -700 190) (1008 -716 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "199"
+"plane" "(1032 -716 0) (1032 -700 190) (1032 -700 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "209"
+side
+{
+"id" "210"
+"plane" "(1100 -412 266) (1900 -388 266) (1900 -412 266)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "211"
+"plane" "(1100 -412 242) (1900 -388 242) (1100 -388 242)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "212"
+"plane" "(1100 -412 242) (1900 -412 266) (1900 -412 242)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "213"
+"plane" "(1100 -388 242) (1900 -388 266) (1100 -388 266)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "214"
+"plane" "(1100 -412 242) (1100 -388 266) (1100 -412 266)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "215"
+"plane" "(1900 -412 242) (1900 -388 266) (1900 -388 242)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "225"
+side
+{
+"id" "226"
+"plane" "(1100 528 374) (1900 552 374) (1900 528 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "227"
+"plane" "(1100 528 350) (1900 552 350) (1100 552 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "228"
+"plane" "(1100 528 350) (1900 528 374) (1900 528 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "229"
+"plane" "(1100 552 350) (1900 552 374) (1100 552 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "230"
+"plane" "(1100 528 350) (1100 552 374) (1100 528 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "231"
+"plane" "(1900 528 350) (1900 552 374) (1900 552 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "232"
+side
+{
+"id" "233"
+"plane" "(1100 528 350) (1116 552 350) (1116 528 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "234"
+"plane" "(1100 528 160) (1116 552 160) (1100 552 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "235"
+"plane" "(1100 528 160) (1116 528 350) (1116 528 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "236"
+"plane" "(1100 552 160) (1116 552 350) (1100 552 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "237"
+"plane" "(1100 528 160) (1100 552 350) (1100 528 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "238"
+"plane" "(1116 528 160) (1116 552 350) (1116 552 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "239"
+side
+{
+"id" "240"
+"plane" "(1884 528 350) (1900 552 350) (1900 528 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "241"
+"plane" "(1884 528 160) (1900 552 160) (1884 552 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "242"
+"plane" "(1884 528 160) (1900 528 350) (1900 528 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "243"
+"plane" "(1884 552 160) (1900 552 350) (1884 552 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "244"
+"plane" "(1884 528 160) (1884 552 350) (1884 528 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "245"
+"plane" "(1900 528 160) (1900 552 350) (1900 552 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "255"
+side
+{
+"id" "256"
+"plane" "(978 700 374) (1002 1300 374) (1002 700 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "257"
+"plane" "(978 700 350) (1002 1300 350) (978 1300 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "258"
+"plane" "(978 700 350) (1002 700 374) (1002 700 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "259"
+"plane" "(978 1300 350) (1002 1300 374) (978 1300 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "260"
+"plane" "(978 700 350) (978 1300 374) (978 700 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "261"
+"plane" "(1002 700 350) (1002 1300 374) (1002 1300 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "262"
+side
+{
+"id" "263"
+"plane" "(978 700 350) (1002 716 350) (1002 700 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "264"
+"plane" "(978 700 160) (1002 716 160) (978 716 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "265"
+"plane" "(978 700 160) (1002 700 350) (1002 700 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "266"
+"plane" "(978 716 160) (1002 716 350) (978 716 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "267"
+"plane" "(978 700 160) (978 716 350) (978 700 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "268"
+"plane" "(1002 700 160) (1002 716 350) (1002 716 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "269"
+side
+{
+"id" "270"
+"plane" "(978 1284 350) (1002 1300 350) (1002 1284 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "271"
+"plane" "(978 1284 160) (1002 1300 160) (978 1300 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "272"
+"plane" "(978 1284 160) (1002 1284 350) (1002 1284 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "273"
+"plane" "(978 1300 160) (1002 1300 350) (978 1300 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "274"
+"plane" "(978 1284 160) (978 1300 350) (978 1284 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "275"
+"plane" "(1002 1284 160) (1002 1300 350) (1002 1300 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "285"
+side
+{
+"id" "286"
+"plane" "(-32 700 374) (-8 1300 374) (-8 700 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "287"
+"plane" "(-32 700 350) (-8 1300 350) (-32 1300 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "288"
+"plane" "(-32 700 350) (-8 700 374) (-8 700 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "289"
+"plane" "(-32 1300 350) (-8 1300 374) (-32 1300 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "290"
+"plane" "(-32 700 350) (-32 1300 374) (-32 700 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "291"
+"plane" "(-8 700 350) (-8 1300 374) (-8 1300 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "292"
+side
+{
+"id" "293"
+"plane" "(-32 700 350) (-8 716 350) (-8 700 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "294"
+"plane" "(-32 700 160) (-8 716 160) (-32 716 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "295"
+"plane" "(-32 700 160) (-8 700 350) (-8 700 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "296"
+"plane" "(-32 716 160) (-8 716 350) (-32 716 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "297"
+"plane" "(-32 700 160) (-32 716 350) (-32 700 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "298"
+"plane" "(-8 700 160) (-8 716 350) (-8 716 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "299"
+side
+{
+"id" "300"
+"plane" "(-32 1284 350) (-8 1300 350) (-8 1284 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "301"
+"plane" "(-32 1284 160) (-8 1300 160) (-32 1300 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "302"
+"plane" "(-32 1284 160) (-8 1284 350) (-8 1284 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "303"
+"plane" "(-32 1300 160) (-8 1300 350) (-32 1300 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "304"
+"plane" "(-32 1284 160) (-32 1300 350) (-32 1284 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "305"
+"plane" "(-8 1284 160) (-8 1300 350) (-8 1300 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "315"
+side
+{
+"id" "316"
+"plane" "(-1472 700 374) (-1448 1300 374) (-1448 700 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "317"
+"plane" "(-1472 700 350) (-1448 1300 350) (-1472 1300 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "318"
+"plane" "(-1472 700 350) (-1448 700 374) (-1448 700 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "319"
+"plane" "(-1472 1300 350) (-1448 1300 374) (-1472 1300 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "320"
+"plane" "(-1472 700 350) (-1472 1300 374) (-1472 700 374)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "321"
+"plane" "(-1448 700 350) (-1448 1300 374) (-1448 1300 350)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "322"
+side
+{
+"id" "323"
+"plane" "(-1472 700 350) (-1448 716 350) (-1448 700 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "324"
+"plane" "(-1472 700 160) (-1448 716 160) (-1472 716 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "325"
+"plane" "(-1472 700 160) (-1448 700 350) (-1448 700 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "326"
+"plane" "(-1472 716 160) (-1448 716 350) (-1472 716 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "327"
+"plane" "(-1472 700 160) (-1472 716 350) (-1472 700 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "328"
+"plane" "(-1448 700 160) (-1448 716 350) (-1448 716 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "329"
+side
+{
+"id" "330"
+"plane" "(-1472 1284 350) (-1448 1300 350) (-1448 1284 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "331"
+"plane" "(-1472 1284 160) (-1448 1300 160) (-1472 1300 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "332"
+"plane" "(-1472 1284 160) (-1448 1284 350) (-1448 1284 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "333"
+"plane" "(-1472 1300 160) (-1448 1300 350) (-1472 1300 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "334"
+"plane" "(-1472 1284 160) (-1472 1300 350) (-1472 1284 350)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "335"
+"plane" "(-1448 1284 160) (-1448 1300 350) (-1448 1300 160)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "345"
+side
+{
+"id" "346"
+"plane" "(-1900 328 329) (-1100 352 329) (-1100 328 329)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "347"
+"plane" "(-1900 328 305) (-1100 352 305) (-1900 352 305)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "348"
+"plane" "(-1900 328 305) (-1100 328 329) (-1100 328 305)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "349"
+"plane" "(-1900 352 305) (-1100 352 329) (-1900 352 329)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "350"
+"plane" "(-1900 328 305) (-1900 352 329) (-1900 328 329)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "351"
+"plane" "(-1100 328 305) (-1100 352 329) (-1100 352 305)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "361"
+side
+{
+"id" "362"
+"plane" "(-1900 -432 228) (-1100 -408 228) (-1100 -432 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "363"
+"plane" "(-1900 -432 204) (-1100 -408 204) (-1900 -408 204)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "364"
+"plane" "(-1900 -432 204) (-1100 -432 228) (-1100 -432 204)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "365"
+"plane" "(-1900 -408 204) (-1100 -408 228) (-1900 -408 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "366"
+"plane" "(-1900 -432 204) (-1900 -408 228) (-1900 -432 228)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "367"
+"plane" "(-1100 -432 204) (-1100 -408 228) (-1100 -408 204)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "377"
+side
+{
+"id" "378"
+"plane" "(-1472 -1300 214) (-1448 -700 214) (-1448 -1300 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "379"
+"plane" "(-1472 -1300 190) (-1448 -700 190) (-1472 -700 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "380"
+"plane" "(-1472 -1300 190) (-1448 -1300 214) (-1448 -1300 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "381"
+"plane" "(-1472 -700 190) (-1448 -700 214) (-1472 -700 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "382"
+"plane" "(-1472 -1300 190) (-1472 -700 214) (-1472 -1300 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "383"
+"plane" "(-1448 -1300 190) (-1448 -700 214) (-1448 -700 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "384"
+side
+{
+"id" "385"
+"plane" "(-1472 -1300 190) (-1448 -1284 190) (-1448 -1300 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "386"
+"plane" "(-1472 -1300 0) (-1448 -1284 0) (-1472 -1284 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "387"
+"plane" "(-1472 -1300 0) (-1448 -1300 190) (-1448 -1300 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "388"
+"plane" "(-1472 -1284 0) (-1448 -1284 190) (-1472 -1284 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "389"
+"plane" "(-1472 -1300 0) (-1472 -1284 190) (-1472 -1300 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "390"
+"plane" "(-1448 -1300 0) (-1448 -1284 190) (-1448 -1284 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "391"
+side
+{
+"id" "392"
+"plane" "(-1472 -716 190) (-1448 -700 190) (-1448 -716 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "393"
+"plane" "(-1472 -716 0) (-1448 -700 0) (-1472 -700 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "394"
+"plane" "(-1472 -716 0) (-1448 -716 190) (-1448 -716 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "395"
+"plane" "(-1472 -700 0) (-1448 -700 190) (-1472 -700 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "396"
+"plane" "(-1472 -716 0) (-1472 -700 190) (-1472 -716 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "397"
+"plane" "(-1448 -716 0) (-1448 -700 190) (-1448 -700 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "407"
+side
+{
+"id" "408"
+"plane" "(-316 -1300 214) (-292 -700 214) (-292 -1300 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "409"
+"plane" "(-316 -1300 190) (-292 -700 190) (-316 -700 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "410"
+"plane" "(-316 -1300 190) (-292 -1300 214) (-292 -1300 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "411"
+"plane" "(-316 -700 190) (-292 -700 214) (-316 -700 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "412"
+"plane" "(-316 -1300 190) (-316 -700 214) (-316 -1300 214)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "413"
+"plane" "(-292 -1300 190) (-292 -700 214) (-292 -700 190)"
+"material" "dev/dev_hazzardstripe01a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "414"
+side
+{
+"id" "415"
+"plane" "(-316 -1300 190) (-292 -1284 190) (-292 -1300 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "416"
+"plane" "(-316 -1300 0) (-292 -1284 0) (-316 -1284 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "417"
+"plane" "(-316 -1300 0) (-292 -1300 190) (-292 -1300 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "418"
+"plane" "(-316 -1284 0) (-292 -1284 190) (-316 -1284 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "419"
+"plane" "(-316 -1300 0) (-316 -1284 190) (-316 -1300 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "420"
+"plane" "(-292 -1300 0) (-292 -1284 190) (-292 -1284 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+solid
+{
+"id" "421"
+side
+{
+"id" "422"
+"plane" "(-316 -716 190) (-292 -700 190) (-292 -716 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "423"
+"plane" "(-316 -716 0) (-292 -700 0) (-316 -700 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "424"
+"plane" "(-316 -716 0) (-292 -716 190) (-292 -716 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "425"
+"plane" "(-316 -700 0) (-292 -700 190) (-316 -700 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "426"
+"plane" "(-316 -716 0) (-316 -700 190) (-316 -716 190)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "427"
+"plane" "(-292 -716 0) (-292 -700 190) (-292 -700 0)"
+"material" "metal/metalwall001a"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "177"
+"classname" "mr_checkpoint"
+"targetname" "cp_01"
+"order" "1"
+"respawn" "recover_01"
+"spawnflags" "64"
+solid
+{
+"id" "170"
+side
+{
+"id" "171"
+"plane" "(1000 -1300 150) (1040 -700 150) (1040 -1300 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "172"
+"plane" "(1000 -1300 -8) (1040 -700 -8) (1000 -700 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "173"
+"plane" "(1000 -1300 -8) (1040 -1300 150) (1040 -1300 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "174"
+"plane" "(1000 -700 -8) (1040 -700 150) (1000 -700 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "175"
+"plane" "(1000 -1300 -8) (1000 -700 150) (1000 -1300 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "176"
+"plane" "(1040 -1300 -8) (1040 -700 150) (1040 -700 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "178"
+"classname" "mr_respawn"
+"targetname" "recover_01"
+"origin" "1120 -1000 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "207"
+"classname" "mr_checkpoint"
+"targetname" "cp_02"
+"order" "2"
+"respawn" "recover_02"
+"spawnflags" "64"
+solid
+{
+"id" "200"
+side
+{
+"id" "201"
+"plane" "(1100 -420 202) (1900 -380 202) (1900 -420 202)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "202"
+"plane" "(1100 -420 37) (1900 -380 37) (1100 -380 37)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "203"
+"plane" "(1100 -420 37) (1900 -420 202) (1900 -420 37)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "204"
+"plane" "(1100 -380 37) (1900 -380 202) (1100 -380 202)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "205"
+"plane" "(1100 -420 37) (1100 -380 202) (1100 -420 202)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "206"
+"plane" "(1900 -420 37) (1900 -380 202) (1900 -380 37)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "208"
+"classname" "mr_respawn"
+"targetname" "recover_02"
+"origin" "1500 -300 88"
+"angles" "0 90 0"
+}
+entity
+{
+"id" "223"
+"classname" "mr_checkpoint"
+"targetname" "cp_03"
+"order" "3"
+"respawn" "recover_03"
+"spawnflags" "64"
+solid
+{
+"id" "216"
+side
+{
+"id" "217"
+"plane" "(1100 520 310) (1900 560 310) (1900 520 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "218"
+"plane" "(1100 520 152) (1900 560 152) (1100 560 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "219"
+"plane" "(1100 520 152) (1900 520 310) (1900 520 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "220"
+"plane" "(1100 560 152) (1900 560 310) (1100 560 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "221"
+"plane" "(1100 520 152) (1100 560 310) (1100 520 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "222"
+"plane" "(1900 520 152) (1900 560 310) (1900 560 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "224"
+"classname" "mr_respawn"
+"targetname" "recover_03"
+"origin" "1500 620 184"
+"angles" "0 90 0"
+}
+entity
+{
+"id" "253"
+"classname" "mr_checkpoint"
+"targetname" "cp_04"
+"order" "4"
+"respawn" "recover_04"
+"spawnflags" "64"
+solid
+{
+"id" "246"
+side
+{
+"id" "247"
+"plane" "(970 700 310) (1010 1300 310) (1010 700 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "248"
+"plane" "(970 700 152) (1010 1300 152) (970 1300 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "249"
+"plane" "(970 700 152) (1010 700 310) (1010 700 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "250"
+"plane" "(970 1300 152) (1010 1300 310) (970 1300 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "251"
+"plane" "(970 700 152) (970 1300 310) (970 700 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "252"
+"plane" "(1010 700 152) (1010 1300 310) (1010 1300 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "254"
+"classname" "mr_respawn"
+"targetname" "recover_04"
+"origin" "850 1000 184"
+"angles" "0 180 0"
+}
+entity
+{
+"id" "283"
+"classname" "mr_checkpoint"
+"targetname" "cp_05"
+"order" "5"
+"respawn" "recover_05"
+"spawnflags" "64"
+solid
+{
+"id" "276"
+side
+{
+"id" "277"
+"plane" "(-40 700 310) (0 1300 310) (0 700 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "278"
+"plane" "(-40 700 152) (0 1300 152) (-40 1300 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "279"
+"plane" "(-40 700 152) (0 700 310) (0 700 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "280"
+"plane" "(-40 1300 152) (0 1300 310) (-40 1300 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "281"
+"plane" "(-40 700 152) (-40 1300 310) (-40 700 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "282"
+"plane" "(0 700 152) (0 1300 310) (0 1300 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "284"
+"classname" "mr_respawn"
+"targetname" "recover_05"
+"origin" "-120 1000 184"
+"angles" "0 180 0"
+}
+entity
+{
+"id" "313"
+"classname" "mr_checkpoint"
+"targetname" "cp_06"
+"order" "6"
+"respawn" "recover_06"
+"spawnflags" "64"
+solid
+{
+"id" "306"
+side
+{
+"id" "307"
+"plane" "(-1480 700 310) (-1440 1300 310) (-1440 700 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "308"
+"plane" "(-1480 700 152) (-1440 1300 152) (-1480 1300 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "309"
+"plane" "(-1480 700 152) (-1440 700 310) (-1440 700 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "310"
+"plane" "(-1480 1300 152) (-1440 1300 310) (-1480 1300 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "311"
+"plane" "(-1480 700 152) (-1480 1300 310) (-1480 700 310)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "312"
+"plane" "(-1440 700 152) (-1440 1300 310) (-1440 1300 152)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "314"
+"classname" "mr_respawn"
+"targetname" "recover_06"
+"origin" "-1580 1000 184"
+"angles" "0 180 0"
+}
+entity
+{
+"id" "343"
+"classname" "mr_checkpoint"
+"targetname" "cp_07"
+"order" "7"
+"respawn" "recover_07"
+"spawnflags" "64"
+solid
+{
+"id" "336"
+side
+{
+"id" "337"
+"plane" "(-1900 320 265) (-1100 360 265) (-1100 320 265)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "338"
+"plane" "(-1900 320 101) (-1100 360 101) (-1900 360 101)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "339"
+"plane" "(-1900 320 101) (-1100 320 265) (-1100 320 101)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "340"
+"plane" "(-1900 360 101) (-1100 360 265) (-1900 360 265)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "341"
+"plane" "(-1900 320 101) (-1900 360 265) (-1900 320 265)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "342"
+"plane" "(-1100 320 101) (-1100 360 265) (-1100 360 101)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "344"
+"classname" "mr_respawn"
+"targetname" "recover_07"
+"origin" "-1500 240 123"
+"angles" "0 270 0"
+}
+entity
+{
+"id" "359"
+"classname" "mr_checkpoint"
+"targetname" "cp_08"
+"order" "8"
+"respawn" "recover_08"
+"spawnflags" "64"
+solid
+{
+"id" "352"
+side
+{
+"id" "353"
+"plane" "(-1900 -440 164) (-1100 -400 164) (-1100 -440 164)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "354"
+"plane" "(-1900 -440 0) (-1100 -400 0) (-1900 -400 0)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "355"
+"plane" "(-1900 -440 0) (-1100 -440 164) (-1100 -440 0)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "356"
+"plane" "(-1900 -400 0) (-1100 -400 164) (-1900 -400 164)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "357"
+"plane" "(-1900 -440 0) (-1900 -400 164) (-1900 -440 164)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "358"
+"plane" "(-1100 -440 0) (-1100 -400 164) (-1100 -400 0)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "360"
+"classname" "mr_respawn"
+"targetname" "recover_08"
+"origin" "-1500 -540 24"
+"angles" "0 270 0"
+}
+entity
+{
+"id" "375"
+"classname" "mr_checkpoint"
+"targetname" "cp_09"
+"order" "9"
+"respawn" "recover_09"
+"spawnflags" "64"
+solid
+{
+"id" "368"
+side
+{
+"id" "369"
+"plane" "(-1480 -1300 150) (-1440 -700 150) (-1440 -1300 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "370"
+"plane" "(-1480 -1300 -8) (-1440 -700 -8) (-1480 -700 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "371"
+"plane" "(-1480 -1300 -8) (-1440 -1300 150) (-1440 -1300 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "372"
+"plane" "(-1480 -700 -8) (-1440 -700 150) (-1480 -700 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "373"
+"plane" "(-1480 -1300 -8) (-1480 -700 150) (-1480 -1300 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "374"
+"plane" "(-1440 -1300 -8) (-1440 -700 150) (-1440 -700 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "376"
+"classname" "mr_respawn"
+"targetname" "recover_09"
+"origin" "-1340 -1000 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "405"
+"classname" "mr_checkpoint"
+"targetname" "cp_10"
+"order" "10"
+"respawn" "recover_10"
+"spawnflags" "64"
+solid
+{
+"id" "398"
+side
+{
+"id" "399"
+"plane" "(-336 -1300 150) (-272 -700 150) (-272 -1300 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "400"
+"plane" "(-336 -1300 -8) (-272 -700 -8) (-336 -700 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 -1 0 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "401"
+"plane" "(-336 -1300 -8) (-272 -1300 150) (-272 -1300 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "402"
+"plane" "(-336 -700 -8) (-272 -700 150) (-336 -700 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[1 0 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "403"
+"plane" "(-336 -1300 -8) (-336 -700 150) (-336 -1300 150)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+side
+{
+"id" "404"
+"plane" "(-272 -1300 -8) (-272 -700 150) (-272 -700 -8)"
+"material" "tools/toolstrigger"
+"uaxis" "[0 1 0 0] 0.5"
+"vaxis" "[0 0 -1 0] 0.5"
+"rotation" "0"
+"lightmapscale" "16"
+"smoothing_groups" "0"
+}
+}
+}
+entity
+{
+"id" "406"
+"classname" "mr_respawn"
+"targetname" "recover_10"
+"origin" "-170 -1000 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "428"
+"classname" "mr_spawn"
+"targetname" "grid_01"
+"origin" "-120 -1200 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "429"
+"classname" "info_player_deathmatch"
+"origin" "-120 -1200 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "430"
+"classname" "mr_spawn"
+"targetname" "grid_02"
+"origin" "-120 -1072 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "431"
+"classname" "info_player_deathmatch"
+"origin" "-120 -1072 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "432"
+"classname" "mr_spawn"
+"targetname" "grid_03"
+"origin" "-120 -944 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "433"
+"classname" "info_player_deathmatch"
+"origin" "-120 -944 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "434"
+"classname" "mr_spawn"
+"targetname" "grid_04"
+"origin" "-120 -816 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "435"
+"classname" "info_player_deathmatch"
+"origin" "-120 -816 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "436"
+"classname" "mr_spawn"
+"targetname" "grid_05"
+"origin" "-24 -1200 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "437"
+"classname" "info_player_deathmatch"
+"origin" "-24 -1200 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "438"
+"classname" "mr_spawn"
+"targetname" "grid_06"
+"origin" "-24 -1072 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "439"
+"classname" "info_player_deathmatch"
+"origin" "-24 -1072 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "440"
+"classname" "mr_spawn"
+"targetname" "grid_07"
+"origin" "-24 -944 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "441"
+"classname" "info_player_deathmatch"
+"origin" "-24 -944 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "442"
+"classname" "mr_spawn"
+"targetname" "grid_08"
+"origin" "-24 -816 24"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "443"
+"classname" "info_player_deathmatch"
+"origin" "-24 -816 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "444"
+"classname" "info_player_start"
+"origin" "-120 -1000 32"
+"angles" "0 0 0"
+}
+entity
+{
+"id" "445"
+"classname" "light_environment"
+"origin" "0 0 600"
+"angles" "35 135 0"
+"pitch" "-35"
+"_light" "255 239 207 500"
+"_ambient" "139 169 210 180"
+}
+entity
+{
+"id" "446"
+"classname" "light"
+"origin" "-1500 -1000 360"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "447"
+"classname" "light"
+"origin" "-500 -1000 360"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "448"
+"classname" "light"
+"origin" "500 -1000 360"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "449"
+"classname" "light"
+"origin" "1500 -1000 360"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "450"
+"classname" "light"
+"origin" "1500 0 440"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "451"
+"classname" "light"
+"origin" "1500 1000 520"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "452"
+"classname" "light"
+"origin" "500 1000 520"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "453"
+"classname" "light"
+"origin" "-500 1000 520"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "454"
+"classname" "light"
+"origin" "-1500 1000 520"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+entity
+{
+"id" "455"
+"classname" "light"
+"origin" "-1500 0 440"
+"_light" "245 235 212 250"
+"_constant_attn" "0"
+"_linear_attn" "0"
+"_quadratic_attn" "1"
+}
+cameras
+{
+"activecamera" "-1"
+}
+cordons
+{
+"active" "0"
+}

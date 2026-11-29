@@ -54,7 +54,23 @@ enum
     MODE_EMITTER,
     MODE_LAMP,
     MODE_BUTTON,
-    MODE_DOOR
+    MODE_DOOR,
+    MODE_FREEZE,
+    MODE_GRAVITY,
+    MODE_BRAKE,
+    MODE_LAUNCH,
+    MODE_ALIGN,
+    MODE_OPACITY,
+    MODE_DRAG,
+    MODE_SPIN,
+    MODE_WHEEL,
+    MODE_NOCOLLIDE,
+    MODE_SUSPENSION,
+    MODE_PRECISION,
+    MODE_COPYPROPERTIES,
+    MODE_PROXIMITY,
+    MODE_TIMER,
+    MODE_MAX
 };
 
 //=========================================================
@@ -80,6 +96,7 @@ private:
     void DrawSelection(int x, int& y, const wchar_t* label,
         const wchar_t* const* names, int count, int index);
 
+    int m_Data[8];
     int m_iMode;
     int m_iColor;
     int m_iDecal;
@@ -109,6 +126,7 @@ CHudMultitool::CHudMultitool(const char* pElementName)
 
     HOOK_HUD_MESSAGE(CHudMultitool, MultitoolHUD);
 
+    for (int i = 0; i < 8; ++i) m_Data[i] = 0;
     m_iMode = 0;
     m_iColor = 0;
     m_iDecal = 0;
@@ -169,15 +187,12 @@ bool CHudMultitool::ShouldDraw(void)
 
 void CHudMultitool::MsgFunc_MultitoolHUD(bf_read& msg)
 {
+    if (msg.GetNumBytesLeft() < 9) return;
     m_iMode = msg.ReadByte();
-    m_iColor = msg.ReadByte();
-    m_iDecal = msg.ReadByte();
-    m_iRenderFx = msg.ReadByte();
-    m_iFace = msg.ReadByte();
-    m_iConstraint = msg.ReadByte();
-    m_iWatermelonColor = msg.ReadByte();
-    m_iBalloonLift = msg.ReadByte();
-    m_iThrusterPower = msg.ReadByte();
+    for (int i = 0; i < 8; ++i) m_Data[i] = msg.ReadByte();
+    m_iColor = m_Data[0]; m_iDecal = m_Data[1]; m_iRenderFx = m_Data[2];
+    m_iFace = m_Data[3]; m_iConstraint = m_Data[4]; m_iWatermelonColor = m_Data[5];
+    m_iBalloonLift = m_Data[6]; m_iThrusterPower = m_Data[7];
 }
 
 //=========================================================
@@ -229,23 +244,38 @@ void CHudMultitool::Paint(void)
         { L"Render FX", L"Change the rendering effect of objects." },
         { L"Faceposer", L"Change facial expressions." },
         { L"Balloon", L"Create balloons with adjustable lift." },
-        { L"Thruster", L"Create thrusters with adjustable power." },
+        { L"Thruster", L"Left: mount thruster. Right: toggle thruster." },
         { L"Elastic", L"Left: select two props. Right: remove link." },
         { L"Hydraulics", L"Left: select two props. Right: extend or retract." },
         { L"Muscle", L"Left: select two props. Right: remove link." },
         { L"Winch", L"Left: select two props. Right: reel in or out." },
         { L"Motor", L"Left: spin prop around its local Z axis. Right: remove." },
         { L"Buoyancy", L"Left: add lift in water. Right: remove." },
-        { L"Hover-Ball", L"Left: maintain current height. Right: remove." },
+        { L"Hover-Ball", L"Left: create/update hoverball. Right: remove." },
         { L"Keep Upright", L"Left: stabilize orientation. Right: remove." },
         { L"Magnetise", L"Left: attract nearby physics props. Right: remove." },
         { L"Weight", L"Left: set mass. Right: read mass." },
         { L"Physical Properties", L"Left: set gravity and damping. Right: toggle gravity." },
         { L"Stacker", L"Left: stack copies above a physics prop." },
-        { L"Emitter", L"Left: place a spark emitter. Undo removes it." },
-        { L"Lamp", L"Left: place a directional spotlight. Undo removes it." },
+        { L"Emitter", L"Left: place selected emitter. Right: remove." },
+        { L"Lamp", L"Left: place spotlight. Right: remove. Undo supported." },
         { L"Buttons", L"Left: press an existing map button." },
-        { L"Door", L"Left: toggle an existing map door." }
+        { L"Door", L"Left: toggle an existing map door." },
+        { L"Freeze", L"Left: freeze prop. Right: unfreeze." },
+        { L"Gravity", L"Left: disable gravity. Right: enable gravity." },
+        { L"Brake", L"Left: stop linear and angular motion." },
+        { L"Launcher", L"Left: launch prop. Right: stop motion." },
+        { L"Align", L"Left: level and snap yaw. Right: reset angles." },
+        { L"Opacity", L"Left: apply alpha. Right: restore opacity." },
+        { L"Air Drag", L"Left: enable drag. Right: disable drag." },
+        { L"Spin", L"Left: spin prop. Right: stop rotation." },
+        { L"Wheel", L"Left: mount wheel. Right: reverse existing wheel." },
+        { L"No Collide", L"Left: select two props. Right: restore collisions." },
+        { L"Suspension", L"Left: select two props. Right: remove suspension." },
+        { L"Precision Placement", L"Left: select prop, then destination. Right: cancel." },
+        { L"Property Copier", L"Right: copy properties. Left: apply properties." },
+        { L"Proximity Switch", L"Left: attach sensor. Right: remove sensor." },
+        { L"Timer", L"Left: attach timer. Right: remove timer." }
     };
 
     if (m_iMode < 0 || m_iMode >= ARRAYSIZE(tools))
@@ -255,9 +285,13 @@ void CHudMultitool::Paint(void)
     surface()->GetScreenSize(sw, sh);
     const int x = MAX(12, sw / 50);
     int y = MAX(10, sh / 45);
-    DrawLine(m_hTitleFont, x, y, tools[m_iMode].title, Color(255, 255, 255, 255));
+    static const wchar_t* constraintTitles[] = { L"Ball Socket", L"Weld", L"Rope", L"Slider", L"Axis / Hinge" };
+    const wchar_t* title = tools[m_iMode].title;
+    if (m_iMode == MODE_CONSTRAINT && m_iConstraint >= 0 && m_iConstraint < ARRAYSIZE(constraintTitles))
+        title = constraintTitles[m_iConstraint];
+    DrawLine(m_hTitleFont, x, y, title, Color(255, 255, 255, 255));
     y += surface()->GetFontTall(m_hTitleFont) + 3;
-    DrawLine(m_hFont, x, y, tools[m_iMode].description, Color(240, 240, 240, 255));
+    DrawLine(m_hFont, x, y, (m_iMode == MODE_CONSTRAINT ? L"Left: select two attachment points. Right: cancel or clear." : tools[m_iMode].description), Color(240, 240, 240, 255));
     y += surface()->GetFontTall(m_hFont) + 5;
 
     static const wchar_t* colors[] =
@@ -313,39 +347,62 @@ void CHudMultitool::Paint(void)
         L"Scared", L"Surprised", L"Neutral"
     };
 
-    static const wchar_t* constraints[] =
-    {
-        L"BallSocket", L"Weld", L"Rope", L"Slider", L"Hinge/Axis"
-    };
-
-    static const wchar_t* liftNames[] =
-    {
-        L"100", L"200", L"300", L"400", L"500",
-        L"600", L"700", L"800", L"900", L"1000"
-    };
-
-    static const wchar_t* powerNames[] =
-    {
-        L"Low - Red (5000)",
-        L"Medium - Green (15000)",
-        L"High - Blue (40000)"
-    };
-
-    // Show only the currently selected option, not the entire list.
+    static const wchar_t* wheelModels[] = { L"Car wheel", L"Small tire", L"Medium tire", L"Large tire", L"Saw blade", L"Oil drum", L"Watermelon", L"Metal bucket", L"Propane tank", L"Wooden crate", L"Washing machine", L"Gas canister" };
+    static const wchar_t* directions[] = { L"Into face", L"Away from face", L"Surface up", L"Surface down", L"Surface right", L"Surface left" };
+    static const wchar_t* rotation[] = { L"Forward", L"Reverse" };
+    static const wchar_t* axles[] = { L"Auto", L"X", L"Y", L"Z" };
+    static const wchar_t* keys[] = { L"Always active", L"Numpad 1", L"Numpad 2", L"Numpad 3", L"Numpad 4", L"Numpad 5", L"Numpad 6", L"Numpad 7", L"Numpad 8", L"Numpad 9", L"Numpad 0" };
+    static const wchar_t* ropeMaterials[] = { L"Cable", L"Rope", L"Chain", L"Red laser", L"Blue electricity", L"Physics beam", L"X-Beam" };
+    static const wchar_t* emitters[] = { L"Sparks", L"Steam", L"Heat distortion", L"Smoke", L"Dark smoke", L"Mist" };
+    wchar_t details[160] = { 0 };
     switch (m_iMode)
     {
-    case MODE_COLOR: DrawSelection(x, y, L"Color:", colors, ARRAYSIZE(colors), m_iColor); break;
-    case MODE_LIGHT_WATERMELON: DrawSelection(x, y, L"Light color:", colors, ARRAYSIZE(colors), m_iWatermelonColor); break;
+    case MODE_COLOR:
+    case MODE_LIGHT_WATERMELON:
+        if (m_Data[1])
+            _snwprintf(details, ARRAYSIZE(details), L"RGB: %d, %d, %d", m_Data[2], m_Data[3], m_Data[4]);
+        else DrawSelection(x, y, L"Color:", colors, ARRAYSIZE(colors), m_iMode == MODE_COLOR ? m_iColor : m_iWatermelonColor);
+        break;
     case MODE_DECAL: DrawSelection(x, y, L"Decal:", decals, ARRAYSIZE(decals), m_iDecal); break;
     case MODE_MATERIAL: DrawSelection(x, y, L"Effect:", fx, ARRAYSIZE(fx), m_iRenderFx); break;
     case MODE_FACEPOSER: DrawSelection(x, y, L"Expression:", faces, ARRAYSIZE(faces), m_iFace); break;
-    case MODE_CONSTRAINT: DrawSelection(x, y, L"Constraint:", constraints, ARRAYSIZE(constraints), m_iConstraint); break;
-    case MODE_BALLOON: DrawSelection(x, y, L"Lift:", liftNames, ARRAYSIZE(liftNames), m_iBalloonLift); break;
+    case MODE_CONSTRAINT:
+        if (m_iConstraint == 2)
+        {
+            DrawSelection(x, y, L"Material:", ropeMaterials, ARRAYSIZE(ropeMaterials), m_Data[0]);
+            _snwprintf(details, ARRAYSIZE(details), L"Width: %d.%d   Extra: %d   Segments: %d", m_Data[1] / 10, m_Data[1] % 10, m_Data[2] + 256 * m_Data[3], m_Data[5]);
+        }
+        else if (m_iConstraint == 3) _snwprintf(details, ARRAYSIZE(details), L"Travel: %d units", m_Data[6] + 256 * m_Data[7]);
+        break;
+    case MODE_BALLOON:
+        _snwprintf(details, ARRAYSIZE(details), L"Lift setting: %d", m_Data[0] + 256 * m_Data[1]); break;
     case MODE_THRUSTER:
-        DrawSelection(x, y, L"Power:", powerNames, ARRAYSIZE(powerNames), m_iThrusterPower);
-        DrawLine(m_hFont, x, y, L"Reload: cycle thruster power", Color(230, 230, 230, 255));
+        DrawSelection(x, y, L"Direction:", directions, ARRAYSIZE(directions), m_Data[0]);
+        DrawSelection(x, y, L"Activation:", keys, ARRAYSIZE(keys), m_Data[1]);
+        _snwprintf(details, ARRAYSIZE(details), L"Force: %d", m_Data[2] + 256 * m_Data[3]); break;
+    case MODE_WHEEL:
+        DrawSelection(x, y, L"Model:", wheelModels, ARRAYSIZE(wheelModels), m_Data[0]);
+        DrawSelection(x, y, L"Initial direction:", rotation, ARRAYSIZE(rotation), m_Data[1]);
+        DrawSelection(x, y, L"Axle:", axles, ARRAYSIZE(axles), m_Data[2]);
+        DrawSelection(x, y, L"Activation:", keys, ARRAYSIZE(keys), m_Data[3]);
+        _snwprintf(details, ARRAYSIZE(details), L"Speed: %d deg/s   Torque: %d", m_Data[4] + 256 * m_Data[5], m_Data[6] + 256 * m_Data[7]); break;
+    case MODE_HOVERBALL:
+        DrawSelection(x, y, L"Activation:", keys, ARRAYSIZE(keys), m_Data[3]);
+        _snwprintf(details, ARRAYSIZE(details), L"Height offset: %d   Damping: %d.%d", m_Data[0] + 256 * m_Data[1] - 256, m_Data[2] / 10, m_Data[2] % 10); break;
+    case MODE_EMITTER:
+        DrawSelection(x, y, L"Type:", emitters, ARRAYSIZE(emitters), m_Data[0]);
+        _snwprintf(details, ARRAYSIZE(details), L"Rate: %d", m_Data[1]); break;
+    case MODE_LAMP:
+        _snwprintf(details, ARRAYSIZE(details), L"Length: %d   Width: %d", m_Data[0] + 256 * m_Data[1], m_Data[2]); break;
+    case MODE_PROXIMITY:
+    case MODE_TIMER:
+        if (m_Data[0] > 0) DrawSelection(x, y, L"Output:", keys, ARRAYSIZE(keys), m_Data[0]);
+        if (m_iMode == MODE_TIMER) { int n = m_Data[1] + 256 * m_Data[2]; _snwprintf(details, ARRAYSIZE(details), L"Interval: %d.%d s", n / 10, n % 10); }
+        else _snwprintf(details, ARRAYSIZE(details), L"Radius: %d units", m_Data[1] + 256 * m_Data[2]);
         break;
     }
+    details[ARRAYSIZE(details) - 1] = 0;
+    DrawLine(m_hFont, x, y, details, Color(230, 230, 230, 255));
 }
 
 void CHudMultitool::OnScreenSizeChanged(int oldWide, int oldTall)

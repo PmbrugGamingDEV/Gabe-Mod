@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Release_dx9_mod_hl2mp\\example_model_dx9.obj",
+            "outputs": [
+                "Release_dx9_mod_hl2mp\\example_model_dx9.cpp.obj.dt.module.json",
+                "Release_dx9_mod_hl2mp\\example_model_dx9.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

@@ -2,6 +2,7 @@
 // A new game creator panel (Select Map + Settings tabs)
 
 #include "cbase.h"
+#include "gabe_permissions.h"
 
 #include <vgui/IVGui.h>
 #include <vgui/IScheme.h>
@@ -41,62 +42,6 @@ using namespace vgui;
 
 ConVar gabeplus_newgame_useampmclock("gabe_newgame_useampmclock", "1", FCVAR_ARCHIVE, "If set to 1, use the 12-hour clock (AM/PM)");
 
-// GabeMod visual theme. Customize these values in one place.
-static const Color NG_BG(24, 24, 24, 255);
-static const Color NG_PANEL(35, 35, 35, 255);
-static const Color NG_ACCENT(186, 186, 186, 255);
-static const Color NG_TEXT(235, 235, 235, 255);
-static const Color NG_MUTED(162, 162, 162, 255);
-
-static void NG_FillRect(int x, int y, int w, int h, const Color& col)
-{
-	surface()->DrawSetColor(col);
-	surface()->DrawFilledRect(x, y, x + w, y + h);
-}
-
-static void NG_OutlineRect(int x, int y, int w, int h, const Color& col)
-{
-	surface()->DrawSetColor(col);
-	surface()->DrawOutlinedRect(x, y, x + w, y + h);
-}
-
-static void NG_StyleLabel(Label* pLabel, bool muted = false)
-{
-	if (pLabel)
-		pLabel->SetFgColor(muted ? NG_MUTED : NG_TEXT);
-}
-
-// Custom-painted VGUI button: no external material or scheme required.
-class CNewGameButton : public Button
-{
-	DECLARE_CLASS_SIMPLE(CNewGameButton, Button);
-public:
-	CNewGameButton(Panel* parent, const char* name, const char* text,
-		Panel* target, const char* command, bool primary)
-		: BaseClass(parent, name, text, target, command), m_bPrimary(primary)
-	{
-		SetPaintBorderEnabled(false);
-		SetContentAlignment(Label::a_center);
-		SetArmedSound("ui/buttonrollover.wav");
-		SetDepressedSound("ui/buttonclick.wav");
-		SetDefaultColor(NG_TEXT, NG_TEXT);
-		SetArmedColor(Color(255, 255, 255, 255), Color(255, 255, 255, 255));
-	}
-
-	void PaintBackground()
-	{
-		Color bg = m_bPrimary ? Color(86, 86, 86, 255) : Color(47, 47, 47, 255);
-		if (IsSelected()) bg = Color(88, 88, 88, 255);
-		if (IsArmed()) bg = m_bPrimary ? Color(115, 115, 115, 255) : Color(72, 72, 72, 255);
-		if (IsDepressed()) bg = Color(48, 48, 48, 255);
-		NG_FillRect(0, 0, GetWide(), GetTall(), bg);
-		NG_OutlineRect(0, 0, GetWide(), GetTall(),
-			m_bPrimary ? NG_ACCENT : Color(92, 92, 92, 255));
-	}
-private:
-	bool m_bPrimary;
-};
-
 class CGamePadUIMapTab;
 
 static void StripExtensionInPlace(char* p)
@@ -126,6 +71,13 @@ static bool IsMapNameAllowed(const char* map)
 			return false;
 	}
 	return true;
+}
+
+static bool NG_IsMelonRacerMap(const char* map)
+{
+	return map && (!Q_strnicmp(map, "melonrace_", 10) ||
+		!Q_strnicmp(map, "melonracer_", 11) ||
+		!Q_strnicmp(map, "mr_", 3));
 }
 
 static const char* GetMapLastPlayed(const char* map)
@@ -184,32 +136,122 @@ private:
 	HTML* m_pHTML;
 };
 
+// Map metadata uses the same maps/<map>.txt files as Map Information.
+static void NG_ReadMapMetadata(const char* map, char* author, int authorSize,
+	char* category, int categorySize)
+{
+	Q_strncpy(author, "Unknown", authorSize);
+	category[0] = 0;
+	char path[300]; Q_snprintf(path, sizeof(path), "maps/%s.txt", map);
+	KeyValues* kv = new KeyValues(map);
+	if (kv->LoadFromFile(g_pFullFileSystem, path, "GAME"))
+	{
+		KeyValues* data = kv->FindKey(map);
+		if (!data) data = kv;
+		Q_strncpy(author, data->GetString("author", "Unknown"), authorSize);
+		Q_strncpy(category, data->GetString("category", ""), categorySize);
+	}
+	kv->deleteThis();
+}
+
+class CGabeMapHeading : public Label
+{
+	DECLARE_CLASS_SIMPLE(CGabeMapHeading, Label);
+public:
+	CGabeMapHeading(Panel* parent, const char* text) : BaseClass(parent, "GalleryHeading", text)
+	{
+		SetTall(27);
+		SetTextInset(8, 0);
+		SetContentAlignment(Label::a_west);
+	}
+	void ApplySchemeSettings(IScheme* scheme)
+	{
+		BaseClass::ApplySchemeSettings(scheme);
+		HFont font = scheme->GetFont("DefaultBold", false);
+		if (font != INVALID_FONT) SetFont(font);
+	}
+};
+
 // ------------------------------------------------------------
 // Map selection tab
 // ------------------------------------------------------------
 // A row of thumbnail buttons; PanelListPanel supplies vertical scrolling.
+// Direct material rendering: paths are relative to materials/, not materials/vgui/.
+class CGabeMapThumbnail : public Panel
+{
+	DECLARE_CLASS_SIMPLE(CGabeMapThumbnail, Panel);
+public:
+	CGabeMapThumbnail(Panel* parent, const char* material)
+		: BaseClass(parent, "Thumbnail"), m_Texture(-1)
+	{
+		SetPaintBackgroundEnabled(false);
+		SetMouseInputEnabled(false);
+		SetKeyBoardInputEnabled(false);
+		if (material && material[0])
+		{
+			m_Texture = surface()->CreateNewTextureID();
+			surface()->DrawSetTextureFile(m_Texture, material, true, false);
+		}
+	}
+	virtual ~CGabeMapThumbnail()
+	{
+		if (m_Texture >= 0) surface()->DestroyTextureID(m_Texture);
+	}
+	virtual void Paint()
+	{
+		if (m_Texture < 0 || !surface()->IsTextureIDValid(m_Texture)) return;
+		surface()->DrawSetColor(255, 255, 255, 255);
+		surface()->DrawSetTexture(m_Texture);
+		surface()->DrawTexturedRect(0, 0, GetWide(), GetTall());
+	}
+private:
+	int m_Texture;
+};
+
+// Prefer materials/maps, but also accept existing VGUI thumbnails.
+static bool NG_FindMapThumbnail(const char* map, char* out, int size)
+{
+	const char* dirs[] = { "maps", "vgui/maps" };
+	for (int pass = 0; pass < 2; ++pass)
+	{
+		for (int i = 0; i < ARRAYSIZE(dirs); ++i)
+		{
+			Q_snprintf(out, size, "%s/%s", dirs[i], pass ? "noicon" : map);
+			char path[512];
+			Q_snprintf(path, sizeof(path), "materials/%s.vmt", out);
+			if (g_pFullFileSystem->FileExists(path, "GAME")) return true;
+		}
+	}
+	out[0] = 0;
+	return false;
+}
+
 class CGabeMapTileRow : public Panel
 {
 	DECLARE_CLASS_SIMPLE(CGabeMapTileRow, Panel);
 public:
 	CGabeMapTileRow(Panel* parent) : BaseClass(parent, "MapTileRow"), m_Count(0)
 	{
-		SetTall(126);
+		SetTall(140);
 		SetPaintBackgroundEnabled(false);
 	}
-	void AddMap(Panel* target, const char* map, const char* image, int index)
+	void AddMap(Panel* target, const char* map, const char* image, const char* author, int index)
 	{
 		if (m_Count >= 3) return;
 		char cmd[64]; Q_snprintf(cmd, sizeof(cmd), "SelectTile %d", index);
-		Button* b = new CNewGameButton(this, map, map, target, cmd, false);
-		b->SetContentAlignment(Label::a_south);
+		Button* b = new Button(this, map, map, target, cmd);
+		b->SetContentAlignment(Label::a_north);
+		b->SetTextInset(3, 3);
 		b->SetArmedSound("ui/buttonrollover.wav");
 		b->SetDepressedSound("ui/buttonclick.wav");
-		ImagePanel* img = new ImagePanel(b, "Thumbnail");
-		img->SetImage(image);
-		img->SetShouldScaleImage(true);
+		CGabeMapThumbnail* img = new CGabeMapThumbnail(b, image);
 		img->SetMouseInputEnabled(false);
 		img->SetKeyBoardInputEnabled(false);
+		Label* credit = new Label(b, "MapAuthor", author);
+		credit->SetContentAlignment(Label::a_center);
+		credit->SetMouseInputEnabled(false);
+		credit->SetKeyBoardInputEnabled(false);
+		m_Authors[m_Count] = credit;
 		m_Indices[m_Count] = index;
 		m_Buttons[m_Count] = b;
 		m_Images[m_Count] = img;
@@ -228,14 +270,16 @@ public:
 		for (int i = 0; i < m_Count; ++i)
 		{
 			m_Buttons[i]->SetBounds(3 + i * (cell + 3), 3, cell, GetTall() - 6);
-			m_Images[i]->SetBounds(4, 4, MAX(1, cell - 8), MAX(1, GetTall() - 35));
+			m_Images[i]->SetBounds(3, 21, MAX(1, cell - 6), MAX(1, GetTall() - 48));
+			m_Authors[i]->SetBounds(3, GetTall() - 25, MAX(1, cell - 6), 17);
 		}
 	}
 private:
 	int m_Count;
 	int m_Indices[3];
 	Button* m_Buttons[3];
-	ImagePanel* m_Images[3];
+	CGabeMapThumbnail* m_Images[3];
+	Label* m_Authors[3];
 };
 
 class CGamepadUIMapTab : public Panel
@@ -250,7 +294,7 @@ public:
 		m_pTiles = new PanelListPanel(m_pMapSheet, "GameMaps");
 		m_pTiles->SetFirstColumnWidth(0);
 		m_pMapList = new ListPanel(m_pMapSheet, "MapList");
-		m_pMapSheet->AddPage(m_pTiles, "Game");
+		m_pMapSheet->AddPage(m_pTiles, "Gallery");
 		m_pMapSheet->AddPage(m_pMapList, "Browse All");
 
 		// Create image list for thumbnails/icons
@@ -269,20 +313,18 @@ public:
 		m_pMapList->AddActionSignalTarget(this);
 
 		m_pFilter = new TextEntry(this, "Filter");
-		m_pFilterLabel = new Label(this, "FilterLabel", "SEARCH MAPS");
+		m_pFilterLabel = new Label(this, "FilterLabel", "Search:");
 		m_pMapSummary = new Label(this, "MapSummary", "Select a map to view its details");
 		m_pMapSummary->SetContentAlignment(Label::a_west);
-		NG_StyleLabel(m_pFilterLabel, true);
-		NG_StyleLabel(m_pMapSummary, false);
-		m_pMapList->SetBgColor(NG_PANEL);
-		m_pMapList->SetFgColor(NG_TEXT);
-		m_pFilter->SetBgColor(Color(47, 47, 47, 255));
-		m_pFilter->SetFgColor(NG_TEXT);
+
+
+
+
 
 		m_szLastFilter[0] = 0;
 		m_szSelectedMap[0] = 0;
 		m_pHistory = new Label(this, "History", "Last played: -");
-		NG_StyleLabel(m_pHistory, true);
+
 
 		LoadMaps();
 		ApplyFilter();
@@ -353,19 +395,13 @@ public:
 	{
 		BaseClass::PerformLayout();
 		int w, h; GetSize(w, h);
-		m_pFilterLabel->SetBounds(10, 8, w - 20, 18);
-		m_pFilter->SetBounds(10, 30, w - 20, 26);
-		m_pMapSheet->SetBounds(10, 64, w - 20, MAX(1, h - 126));
-		m_pMapSummary->SetBounds(16, h - 58, w - 32, 24);
-		m_pHistory->SetBounds(16, h - 32, w - 32, 22);
+		m_pFilterLabel->SetBounds(8, 5, 60, 22);
+		m_pFilter->SetBounds(70, 5, MAX(1, w - 78), 22);
+		m_pMapSheet->SetBounds(6, 33, w - 12, MAX(1, h - 77));
+		m_pMapSummary->SetBounds(8, h - 42, w - 16, 20);
+		m_pHistory->SetBounds(8, h - 22, w - 16, 20);
 	}
 
-	void PaintBackground()
-	{
-		NG_FillRect(0, 0, GetWide(), GetTall(), NG_PANEL);
-		NG_FillRect(8, GetTall() - 60, GetWide() - 16, 54, NG_BG);
-		NG_FillRect(8, GetTall() - 60, 3, 54, NG_ACCENT);
-	}
 
 	void ShowMapInfo(const char* map)
 	{
@@ -480,6 +516,10 @@ private:
 	{
 		if (!map || !map[0])
 			return "Misc";
+
+		if (NG_IsMelonRacerMap(map)) return "MelonRacer";
+
+		if (!Q_strnicmp(map, "gm_", 3)) return "Garry's Mod";
 
 		if (!Q_strnicmp(map, "dm_", 3) ||
 			!Q_strnicmp(map, "ffa_", 4) ||
@@ -616,6 +656,7 @@ private:
 		m_pTiles->DeleteAllItems();
 		CGabeMapTileRow* tileRow = NULL;
 		int tileCount = 0;
+		CUtlVector<CUtlString> categories;
 		RebuildImageList();
 
 		char filter[256];
@@ -624,56 +665,65 @@ private:
 
 		for (int i = 0; i < m_Maps.Count(); ++i)
 		{
-			const char* map = m_Maps[i].String();
-
-			if (filter[0])
-			{
-				char lowerMap[256];
-				Q_strncpy(lowerMap, map, sizeof(lowerMap));
-				Q_strlower(lowerMap);
-
-				if (!Q_strstr(lowerMap, filter))
-					continue;
-			}
-
-			// Try loading a per-map thumbnail: materials/vgui/maps/<map>.vmt
-			char matPath[256];
-			Q_snprintf(matPath, sizeof(matPath), "maps/%s", map);
-
-			// Build real disk path for existence check
-			char vmtPath[256];
-			Q_snprintf(vmtPath, sizeof(vmtPath),
-				"materials/vgui/maps/%s.vmt", map);
-
-			// Let filesystem search normally
-			bool exists = g_pFullFileSystem->FileExists(vmtPath);
-
-			// If missing, use fallback logo (no .vmt extension here)
-			const char* finalMat = exists ? matPath : "maps/missing";
-
-			if (tileCount % 3 == 0)
-			{
-				tileRow = new CGabeMapTileRow(m_pTiles);
-				m_pTiles->AddItem(NULL, tileRow);
-				m_TileRows.AddToTail(tileRow);
-			}
-			tileRow->AddMap(this, map, finalMat, i);
-			++tileCount;
-
-			IImage* img = scheme()->GetImage(finalMat, true);
-			// Do not resize shared scheme images; thumbnail panels scale them.
-			int imageIndex = img ? m_pImageList->AddImage(img) : 0;
-
-			KeyValues* kv = new KeyValues("item");
-			kv->SetInt("icon", imageIndex);
-			kv->SetString("map", map);
-			kv->SetString("category", GetMapCategory(map));
-			kv->SetString("lastplayed", GetMapLastPlayed(map));
-
-			m_pMapList->AddItem(kv, 0, false, false);
-			kv->deleteThis();
+			char author[128], category[128];
+			NG_ReadMapMetadata(m_Maps[i].String(), author, sizeof(author), category, sizeof(category));
+			if (!category[0] || NG_IsMelonRacerMap(m_Maps[i].String())) Q_strncpy(category, GetMapCategory(m_Maps[i].String()), sizeof(category));
+			bool found = false;
+			for (int j = 0; j < categories.Count(); ++j)
+				if (!Q_stricmp(categories[j].String(), category)) { found = true; break; }
+			if (!found) categories.AddToTail(category);
 		}
+		for (int group = 0; group < categories.Count(); ++group)
+		{
+			tileCount = 0;
+			tileRow = NULL;
+			for (int i = 0; i < m_Maps.Count(); ++i)
+			{
+				const char* map = m_Maps[i].String();
+				char author[128], category[128];
+				NG_ReadMapMetadata(map, author, sizeof(author), category, sizeof(category));
+				if (!category[0] || NG_IsMelonRacerMap(map)) Q_strncpy(category, GetMapCategory(map), sizeof(category));
+				if (Q_stricmp(category, categories[group].String())) continue;
 
+				if (filter[0])
+				{
+					char lowerMap[256];
+					Q_strncpy(lowerMap, map, sizeof(lowerMap));
+					Q_strlower(lowerMap);
+
+					char lowerCategory[128];
+					Q_strncpy(lowerCategory, category, sizeof(lowerCategory));
+					Q_strlower(lowerCategory);
+					if (!Q_strstr(lowerMap, filter) && !Q_strstr(lowerCategory, filter))
+						continue;
+				}
+
+				char matPath[256];
+				NG_FindMapThumbnail(map, matPath, sizeof(matPath));
+				const char* finalMat = matPath;
+
+				if (tileCount == 0)
+					m_pTiles->AddItem(NULL, new CGabeMapHeading(m_pTiles, category));
+				if (tileCount % 3 == 0)
+				{
+					tileRow = new CGabeMapTileRow(m_pTiles);
+					m_pTiles->AddItem(NULL, tileRow);
+					m_TileRows.AddToTail(tileRow);
+				}
+				tileRow->AddMap(this, map, finalMat, author, i);
+				++tileCount;
+
+				// Browse All is a text list; gallery uses direct material textures.
+				KeyValues* kv = new KeyValues("item");
+				kv->SetString("map", map);
+				kv->SetString("category", category);
+				kv->SetString("lastplayed", GetMapLastPlayed(map));
+
+				m_pMapList->AddItem(kv, 0, false, false);
+				kv->deleteThis();
+			}
+
+		} // category
 		if (m_pMapList->GetItemCount() > 0)
 			m_pMapList->SetSingleSelectedItem(
 				m_pMapList->GetItemIDFromRow(0));
@@ -758,18 +808,21 @@ public:
 		m_pBEModMode = new CheckButton(this, "BEMod Mode", "BEMod");
 		m_pBEModMode->SetSelected(false);
 
+		m_pMelonRacerMode = new CheckButton(this, "MelonRacer Mode", "MelonRacer");
+		m_pMelonRacerMode->SetSelected(false);
+
 		ApplySingleplayerLock();
 
 		m_pSessionHeader = new Label(this, "SessionHeader", "SESSION OPTIONS");
 		m_pModeHeader = new Label(this, "ModeHeader", "GAME MODE & LOADOUT");
-		NG_StyleLabel(m_pSessionHeader);
-		NG_StyleLabel(m_pModeHeader);
-		NG_StyleLabel(m_pMaxPlayersLabel, true);
-		NG_StyleLabel(m_pTimeLimitLabel, true);
-		NG_StyleLabel(m_pFragLimitLabel, true);
-		NG_StyleLabel(m_pMaxPlayersValue);
-		NG_StyleLabel(m_pTimeLimitValue);
-		NG_StyleLabel(m_pFragLimitValue);
+
+
+
+
+
+
+
+
 
 		m_bLastSingleplayer = true;
 	}
@@ -779,7 +832,7 @@ public:
 		BaseClass::PerformLayout();
 		int w, h; GetSize(w, h);
 		const int pad = 12;
-		const int row = clamp((h - 16) / 16, 15, 28);
+		const int row = clamp((h - 16) / 18, 15, 28);
 		int y = 8;
 		m_pSessionHeader->SetBounds(pad, y, w - 2 * pad, row); y += row;
 		m_pSingleplayer->SetBounds(pad, y, w - 2 * pad, row); y += row;
@@ -793,7 +846,7 @@ public:
 		}
 		y += 6;
 		m_pModeHeader->SetBounds(pad, y, w - 2 * pad, row); y += row;
-		CheckButton* modes[] = { m_pSandboxMode, m_pDeathmatchMode, m_pHL1Mode, m_pHL2Mode, m_pJBModMode, m_pBEModMode, m_pChangelogAtSpawn };
+		CheckButton* modes[] = { m_pSandboxMode, m_pDeathmatchMode, m_pHL1Mode, m_pHL2Mode, m_pJBModMode, m_pBEModMode, m_pMelonRacerMode, m_pChangelogAtSpawn };
 		for (int i = 0; i < ARRAYSIZE(modes); ++i)
 		{
 			modes[i]->SetBounds(pad, y, w - 2 * pad, row); y += row;
@@ -801,11 +854,6 @@ public:
 		UpdateValueLabels();
 	}
 
-	void PaintBackground()
-	{
-		NG_FillRect(0, 0, GetWide(), GetTall(), NG_BG);
-		NG_FillRect(8, 8, GetWide() - 16, 2, NG_ACCENT);
-	}
 
 	void UpdateValueLabels()
 	{
@@ -857,6 +905,8 @@ public:
 	bool GetJBModMode() const { return m_pJBModMode->IsSelected(); }
 	bool GetHL2Mode() const { return m_pHL2Mode->IsSelected(); }
 	bool GetBEModMode() const { return m_pBEModMode->IsSelected(); }
+	bool GetMelonRacerMode() const { return m_pMelonRacerMode->IsSelected(); }
+	void SetMelonRacerMode(bool enabled) { m_pMelonRacerMode->SetSelected(enabled); }
 
 private:
 	void ApplySingleplayerLock()
@@ -931,6 +981,7 @@ private:
 	CheckButton* m_pJBModMode;
 	CheckButton* m_pHL2Mode;
 	CheckButton* m_pBEModMode;
+	CheckButton* m_pMelonRacerMode;
 };
 
 // ------------------------------------------------------------
@@ -959,13 +1010,10 @@ public:
 		m_pPublic->SetSelected(false);
 		m_pPublic->SetEnabled(true);
 		m_pInfoHeader = new Label(this, "InfoHeader", "SERVER IDENTITY");
-		NG_StyleLabel(m_pInfoHeader);
-		NG_StyleLabel(m_pNameLabel, true);
-		NG_StyleLabel(m_pPasswordLabel, true);
-		m_pName->SetBgColor(NG_PANEL);
-		m_pName->SetFgColor(NG_TEXT);
-		m_pPassword->SetBgColor(NG_PANEL);
-		m_pPassword->SetFgColor(NG_TEXT);
+
+
+
+
 	}
 
 	virtual void PerformLayout()
@@ -1004,11 +1052,6 @@ public:
 		y += rowH + 10;
 	}
 
-	void PaintBackground()
-	{
-		NG_FillRect(0, 0, GetWide(), GetTall(), NG_BG);
-		NG_FillRect(8, 8, GetWide() - 16, 2, NG_ACCENT);
-	}
 
 	// ------------------------------------------------------------
 	// Getters
@@ -1038,6 +1081,148 @@ private:
 	CheckButton* m_pPublic;
 };
 
+// Sandbox limits page. Values are host configuration, applied on Start Game.
+class CGabeSandboxLimitsTab : public Panel
+{
+	DECLARE_CLASS_SIMPLE(CGabeSandboxLimitsTab, Panel);
+public:
+	CGabeSandboxLimitsTab(Panel* parent) : BaseClass(parent, "SandboxLimits")
+	{
+		m_pHint = new Label(this, "LimitHint", "Per-player limits (-1 = unlimited, 0 = disabled)");
+		m_pPresetLabel = new Label(this, "PresetLabel", "Template:");
+		m_pPreset = new ComboBox(this, "LimitPreset", 7, false);
+		for (int i = 0; i < 7; ++i)
+			m_pPresetItems[i] = m_pPreset->AddItem(PresetName(i), NULL);
+		m_pApplyPreset = new Button(this, "ApplyPreset", "Apply", this, "ApplyLimitPreset");
+		m_pPreset->ActivateItemByRow(1);
+		for (int i = 0; i < 12; ++i)
+		{
+			m_labels[i] = new Label(this, "LimitLabel", Names(i));
+			m_values[i] = new TextEntry(this, "LimitValue");
+			char buf[32]; Q_snprintf(buf, sizeof(buf), "%d", Defaults(i));
+			m_values[i]->SetText(buf);
+		}
+	}
+	void PerformLayout()
+	{
+		BaseClass::PerformLayout();
+		int w, h; GetSize(w, h);
+		int row = clamp((h - 64) / 12, 16, 28);
+		m_pPresetLabel->SetBounds(10, 4, 70, 24);
+		m_pPreset->SetBounds(80, 4, MAX(1, w - 174), 24);
+		m_pApplyPreset->SetBounds(w - 86, 4, 76, 24);
+		m_pHint->SetBounds(8, 32, w - 16, 22);
+		for (int i = 0; i < 12; ++i)
+		{
+			m_labels[i]->SetBounds(10, 60 + i * row, w - 130, row);
+			m_values[i]->SetBounds(w - 110, 60 + i * row, 96, row - 2);
+		}
+	}
+	virtual void OnCommand(const char* command)
+	{
+		if (!Q_stricmp(command, "ApplyLimitPreset"))
+		{
+			const int active = m_pPreset->GetActiveItem();
+			int preset = -1;
+			for (int j = 0; j < 7; ++j)
+				if (m_pPresetItems[j] == active) { preset = j; break; }
+			if (preset >= 0 && preset < 7)
+			{
+				for (int i = 0; i < 12; ++i)
+				{
+					char buf[32];
+					Q_snprintf(buf, sizeof(buf), "%d", PresetValue(preset, i));
+					m_values[i]->SetText(buf);
+				}
+			}
+			return;
+		}
+		BaseClass::OnCommand(command);
+	}
+	void ApplyLimits()
+	{
+#ifdef CLIENT_DLL
+		for (int i = 0; i < 12; ++i)
+		{
+			char buf[32], cmd[96]; m_values[i]->GetText(buf, sizeof(buf));
+			int n = clamp(Q_atoi(buf), -1, 100000);
+			Q_snprintf(cmd, sizeof(cmd), "%s %d\n", Cvar(i), n);
+			engine->ClientCmd_Unrestricted(cmd);
+		}
+#endif
+	}
+private:
+	static const char* Names(int i) { static const char* a[] = { "Props", "Ragdolls", "NPCs", "Scripted entities", "Vehicles", "Balloons", "Thrusters", "Constraints", "Lamps", "Emitters", "Effects", "Weapons/items" }; return a[i]; }
+	static const char* Cvar(int i) { static const char* a[] = { "sbox_maxprops", "sbox_maxragdolls", "sbox_maxnpcs", "sbox_maxsents", "sbox_maxvehicles", "sbox_maxballoons", "sbox_maxthrusters", "sbox_maxconstraints", "sbox_maxlamps", "sbox_maxemitters", "sbox_maxeffects", "sbox_maxweapons" }; return a[i]; }
+	static int Defaults(int i) { static const int a[] = { 200,20,30,50,10,50,30,200,10,20,50,50 }; return a[i]; }
+	static const char* PresetName(int i)
+	{
+		static const char* names[] = { "None (unlimited)", "Sandbox", "Light Sandbox", "Heavy Sandbox", "Building", "Deathmatch", "Disabled (no spawning)" };
+		return names[i];
+	}
+	static int PresetValue(int preset, int i)
+	{
+		static const int values[7][12] = {
+			{ -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 },
+			{ 200,20,30,50,10,50,30,200,10,20,50,50 },
+			{ 50,5,10,15,3,10,10,50,5,5,15,15 },
+			{ 500,50,75,100,25,100,75,500,30,50,100,100 },
+			{ 300,10,0,50,10,50,50,400,20,20,50,10 },
+			{ 20,5,0,5,2,0,0,0,0,0,5,10 },
+			{ 0,0,0,0,0,0,0,0,0,0,0,0 }
+		};
+		return values[preset][i];
+	}
+	Label* m_pPresetLabel;
+	ComboBox* m_pPreset;
+	int m_pPresetItems[7];
+	Button* m_pApplyPreset;
+	Label* m_pHint;
+	Label* m_labels[12];
+	TextEntry* m_values[12];
+};
+
+// Replicated sandbox permissions: selected by the host before starting a map.
+class CGabeSandboxPermissionsTab : public Panel
+{
+	DECLARE_CLASS_SIMPLE(CGabeSandboxPermissionsTab, Panel);
+public:
+	CGabeSandboxPermissionsTab(Panel* parent) : BaseClass(parent, "SandboxPermissions")
+	{
+		m_pHint = new Label(this, "PermissionHint", "Enable sandbox features for this server:");
+		for (int i = 0; i < 12; ++i)
+		{
+			m_checks[i] = new CheckButton(this, Cvar(i), Name(i));
+			m_checks[i]->SetSelected(i != 11);
+		}
+	}
+	void PerformLayout()
+	{
+		BaseClass::PerformLayout();
+		int w, h; GetSize(w, h);
+		int row = clamp((h - 32) / 12, 16, 28);
+		m_pHint->SetBounds(8, 4, w - 16, 22);
+		for (int i = 0; i < 12; ++i)
+			m_checks[i]->SetBounds(10, 30 + i * row, w - 20, row);
+	}
+	void ApplyPermissions()
+	{
+#ifdef CLIENT_DLL
+		for (int i = 0; i < 12; ++i)
+		{
+			char cmd[96];
+			Q_snprintf(cmd, sizeof(cmd), "%s %d\n", Cvar(i), m_checks[i]->IsSelected() ? 1 : 0);
+			engine->ClientCmd_Unrestricted(cmd);
+		}
+#endif
+	}
+private:
+	static const char* Cvar(int i) { static const char* names[] = { "sbox_spawnmenu", "sbox_contextmenu", "sbox_physgun", "sbox_multitool", "sbox_undo", "sbox_noclip", "sbox_spawning", "sbox_sweps", "sbox_sents", "sbox_duplication", "sbox_constraints", "sbox_adminbypass" }; return names[i]; }
+	static const char* Name(int i) { static const char* names[] = { "Spawn menu", "Context menu", "Physics gun", "Multitool", "Undo", "Noclip", "Entity spawning", "Scripted weapons", "Scripted entities", "Duplication", "Constraints", "Administrator bypass (server actions)" }; return names[i]; }
+	Label* m_pHint;
+	CheckButton* m_checks[12];
+};
+
 class CGamepadUINewServer : public Frame
 {
 	DECLARE_CLASS_SIMPLE(CGamepadUINewServer, Frame);
@@ -1047,9 +1232,9 @@ public:
 	{
 		SetParent(parent);
 
-		SetTitle("New Game", false);
-		SetSize(1100, 720);
-		SetMinimumSize(640, 400);
+		SetTitle("Play Singleplayer / New Game", false);
+		SetSize(530, 720);
+		SetMinimumSize(420, 500);
 		SetDeleteSelfOnClose(false);
 		SetProportional(false);
 		SetSizeable(true);
@@ -1059,12 +1244,19 @@ public:
 		m_pMapTab = new CGamepadUIMapTab(this);
 		m_pSettingsTab = new CGamepadUIServerSettingsTab(this);
 		m_pServerInfoTab = new CGamepadUIServerInfoTab(this);
-		m_pSettingsButton = new CNewGameButton(this, "Settings", "Settings", this, "Settings", false);
-		m_pInfoButton = new CNewGameButton(this, "ServerInfo", "Server Info", this, "ServerInfo", false);
-		m_pStart = new CNewGameButton(this, "Start", "Create Game", this, "StartServer", true);
-		m_pCancel = new CNewGameButton(this, "Cancel", "Cancel", this, "Cancel", false);
+		m_pPermissionsTab = new CGabeSandboxPermissionsTab(this);
+		m_pPermissionsTab->SetVisible(false);
+		m_pPermissionsButton = new Button(this, "Permissions", "Permissions", this, "Permissions");
+		m_pLimitsTab = new CGabeSandboxLimitsTab(this);
+		m_pLimitsTab->SetVisible(false);
+		m_pLimitsButton = new Button(this, "Limits", "Limits", this, "Limits");
+		m_pGalleryButton = new Button(this, "GalleryPage", "Maps", this, "Maps");
+		m_pSettingsButton = new Button(this, "Settings", "Settings", this, "Settings");
+		m_pInfoButton = new Button(this, "ServerInfo", "Server Info", this, "ServerInfo");
+		m_pStart = new Button(this, "Start", "Start Game", this, "StartServer");
+		m_pCancel = new Button(this, "Cancel", "Cancel", this, "Cancel");
 		m_pServerInfoTab->SetVisible(false);
-		m_pSettingsTab->SetVisible(true);
+		m_pSettingsTab->SetVisible(false);
 		m_iScreenW = m_iScreenH = 0;
 		FitToScreen();
 		SetVisible(false);
@@ -1076,18 +1268,19 @@ public:
 	{
 		BaseClass::PerformLayout();
 		int w, h; GetSize(w, h);
-		const int pad = 10, top = 34, bottom = 50;
-		int left = (w - 3 * pad) * 54 / 100;
-		int rightX = left + 2 * pad;
-		int rightW = w - rightX - pad;
-		int contentH = MAX(1, h - top - bottom);
-		m_pMapTab->SetBounds(pad, top, left, contentH);
-		m_pSettingsButton->SetBounds(rightX, top, (rightW - 4) / 2, 28);
-		m_pInfoButton->SetBounds(rightX + (rightW + 4) / 2, top, (rightW - 4) / 2, 28);
-		m_pSettingsTab->SetBounds(rightX, top + 34, rightW, MAX(1, contentH - 34));
-		m_pServerInfoTab->SetBounds(rightX, top + 34, rightW, MAX(1, contentH - 34));
-		m_pCancel->SetBounds(w - 110, h - 40, 100, 30);
-		m_pStart->SetBounds(w - 282, h - 40, 164, 30);
+		const int pad = 8, top = 30, footer = 42;
+		const int contentY = top + 30;
+		const int contentH = MAX(1, h - contentY - footer);
+		Button* tabs[] = { m_pGalleryButton, m_pSettingsButton, m_pInfoButton, m_pLimitsButton, m_pPermissionsButton };
+		const int tabW = MAX(1, (w - 2 * pad - 4 * 3) / 5);
+		for (int i = 0; i < 5; ++i) tabs[i]->SetBounds(pad + i * (tabW + 3), top, tabW, 25);
+		m_pPermissionsTab->SetBounds(pad, contentY, w - 2 * pad, contentH);
+		m_pLimitsTab->SetBounds(pad, contentY, w - 2 * pad, contentH);
+		m_pMapTab->SetBounds(pad, contentY, w - 2 * pad, contentH);
+		m_pSettingsTab->SetBounds(pad, contentY, w - 2 * pad, contentH);
+		m_pServerInfoTab->SetBounds(pad, contentY, w - 2 * pad, contentH);
+		m_pCancel->SetBounds(w - 88, h - 34, 80, 26);
+		m_pStart->SetBounds(w - 208, h - 34, 112, 26);
 	}
 
 	void FitToScreen()
@@ -1095,8 +1288,8 @@ public:
 		int sw, sh; surface()->GetScreenSize(sw, sh);
 		if (sw <= 0 || sh <= 0) return;
 		m_iScreenW = sw; m_iScreenH = sh;
-		SetMinimumSize(MIN(640, sw - 16), MIN(400, sh - 16));
-		SetSize(MIN(1200, sw - 24), MIN(820, sh - 24));
+		SetMinimumSize(MIN(420, sw - 16), MIN(500, sh - 16));
+		SetSize(MIN(530, sw - 24), MIN(720, sh - 24));
 		CenterOnScreen();
 		InvalidateLayout(true, true);
 	}
@@ -1109,20 +1302,17 @@ public:
 		m_pStart->SetEnabled(GetSelectedMap()[0] != 0);
 	}
 
-	virtual void PaintBackground()
-	{
-		NG_FillRect(0, 0, GetWide(), GetTall(), NG_BG);
-		NG_FillRect(10, GetTall() - 48, GetWide() - 20, 1, NG_ACCENT);
-		NG_OutlineRect(0, 0, GetWide(), GetTall(), Color(92, 92, 92, 255));
-	}
 
 	virtual void OnCommand(const char* command)
 	{
-		if (!Q_stricmp(command, "Settings") || !Q_stricmp(command, "ServerInfo"))
+		if (!Q_stricmp(command, "Maps") || !Q_stricmp(command, "Settings") || !Q_stricmp(command, "ServerInfo") || !Q_stricmp(command, "Limits") || !Q_stricmp(command, "Permissions"))
 		{
 			bool settings = !Q_stricmp(command, "Settings");
 			m_pSettingsTab->SetVisible(settings);
-			m_pServerInfoTab->SetVisible(!settings);
+			m_pMapTab->SetVisible(!Q_stricmp(command, "Maps"));
+			m_pServerInfoTab->SetVisible(!Q_stricmp(command, "ServerInfo"));
+			m_pLimitsTab->SetVisible(!Q_stricmp(command, "Limits"));
+			m_pPermissionsTab->SetVisible(!Q_stricmp(command, "Permissions"));
 			return;
 		}
 
@@ -1292,6 +1482,12 @@ public:
 		return m_pSettingsTab && m_pSettingsTab->GetBEModMode();
 	}
 
+	bool GetMelonRacerMode() const
+	{
+		return NG_IsMelonRacerMap(GetSelectedMap()) ||
+			(m_pSettingsTab && m_pSettingsTab->GetMelonRacerMode());
+	}
+
 	const char* GetServerName() const
 	{
 		static char name[128];
@@ -1371,12 +1567,13 @@ private:
 		const bool ff = m_pSettingsTab->GetFriendlyFire();
 		const bool cheats = m_pSettingsTab->GetCheats();
 		const bool chlogatspawn = m_pSettingsTab->GetChangelogAtSpawn();
-		const bool dmmode = m_pSettingsTab->GetDeathmatchMode();
-		const bool hl1mode = m_pSettingsTab->GetHL1Mode();
-		const bool sandboxmode = m_pSettingsTab->GetSandboxMode();
-		const bool jbmodmode = m_pSettingsTab->GetJBModMode();
-		const bool hl2mode = m_pSettingsTab->GetHL2Mode();
-		const bool bemodmode = m_pSettingsTab->GetBEModMode();
+		const bool melonmode = NG_IsMelonRacerMap(map) || m_pSettingsTab->GetMelonRacerMode();
+		const bool dmmode = !melonmode && m_pSettingsTab->GetDeathmatchMode();
+		const bool hl1mode = !melonmode && m_pSettingsTab->GetHL1Mode();
+		const bool sandboxmode = !melonmode && m_pSettingsTab->GetSandboxMode();
+		const bool jbmodmode = !melonmode && m_pSettingsTab->GetJBModMode();
+		const bool hl2mode = !melonmode && m_pSettingsTab->GetHL2Mode();
+		const bool bemodmode = !melonmode && m_pSettingsTab->GetBEModMode();
 
 		char hostname[128];
 		char password[128];
@@ -1443,12 +1640,17 @@ private:
 
 			Q_snprintf(cmd, sizeof(cmd), "gabe_bemod %d\n", bemodmode ? 1 : 0);
 			engine->ClientCmd_Unrestricted(cmd);
+
+			Q_snprintf(cmd, sizeof(cmd), "gabeplus_melonracer %d\n", melonmode ? 1 : 0);
+			engine->ClientCmd_Unrestricted(cmd);
 		}
 
 		{
 			char mapCopy[256];
 			Q_strncpy(mapCopy, map, sizeof(mapCopy));
 
+			m_pLimitsTab->ApplyLimits();
+			m_pPermissionsTab->ApplyPermissions();
 			SaveMapLastPlayed(mapCopy);
 			m_pMapTab->Refresh();
 
@@ -1463,6 +1665,11 @@ private:
 	}
 
 private:
+	CGabeSandboxPermissionsTab* m_pPermissionsTab;
+	Button* m_pPermissionsButton;
+	CGabeSandboxLimitsTab* m_pLimitsTab;
+	Button* m_pLimitsButton;
+	Button* m_pGalleryButton;
 	Button* m_pSettingsButton;
 	Button* m_pInfoButton;
 	int m_iScreenW, m_iScreenH;
@@ -1604,6 +1811,11 @@ static bool Script_NewGameGetBEModMode()
 	return g_pNewServer && g_pNewServer->GetBEModMode();
 }
 
+static bool Script_NewGameGetMelonRacerMode()
+{
+	return g_pNewServer && g_pNewServer->GetMelonRacerMode();
+}
+
 static const char* Script_NewGameGetServerName()
 {
 	return g_pNewServer ? g_pNewServer->GetServerName() : "";
@@ -1702,6 +1914,9 @@ void RegisterNewGameScriptFuncs()
 	ScriptRegisterFunctionNamed(g_pScriptVM, Script_NewGameGetBEModMode,
 		"NewGame_GetBEModMode", "Returns the BEMod mode setting.");
 
+	ScriptRegisterFunctionNamed(g_pScriptVM, Script_NewGameGetMelonRacerMode,
+		"NewGame_GetMelonRacerMode", "Returns the effective MelonRacer mode setting.");
+
 	ScriptRegisterFunctionNamed(g_pScriptVM, Script_NewGameGetServerName,
 		"NewGame_GetServerName", "Returns the entered server name.");
 
@@ -1747,6 +1962,7 @@ void RegisterNewGameScriptFuncs()
 	TABLE_FUNC_NAMED(CL_NewGame, NewGame_GetJBModMode, GetJBModMode);
 	TABLE_FUNC_NAMED(CL_NewGame, NewGame_GetHL2Mode, GetHL2Mode);
 	TABLE_FUNC_NAMED(CL_NewGame, NewGame_GetBEModMode, GetBEModMode);
+	TABLE_FUNC_NAMED(CL_NewGame, NewGame_GetMelonRacerMode, GetMelonRacerMode);
 
 	TABLE_FUNC_NAMED(CL_NewGame, NewGame_GetServerName, GetServerName);
 	TABLE_FUNC_NAMED(CL_NewGame, NewGame_GetPassword, GetPassword);

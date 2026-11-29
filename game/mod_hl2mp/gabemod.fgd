@@ -19,3 +19,14 @@
 	output OnShown(void) :
 		"Fired after the target is shown."
 ]
+
+@SolidClass base(Targetname) = mr_checkpoint : "Ordered MelonRacer checkpoint. Use tools/toolstrigger."
+[
+    order(integer) : "Checkpoint order (1-based)" : 1
+    respawn(target_destination) : "Safe respawn marker" : ""
+    spawnflags(flags) = [ 64 : "Everything" : 1 ]
+    output OnPassed(void) : "A racer passed this checkpoint in sequence."
+]
+@PointClass base(Targetname, Angles) size(-12 -12 -12, 12 12 12) color(80 220 80) = mr_spawn : "Race starting grid; one per racer." []
+@PointClass base(Targetname, Angles) size(-12 -12 -12, 12 12 12) color(80 160 255) = mr_respawn : "Safe melon recovery position." []
+@PointClass base(Targetname, Angles) studio("models/props_junk/watermelon01.mdl") = mr_melon : "Breakable physics racing melon. Only game-spawned melons are controlled." [ model(studio) : "World model" : "models/props_junk/watermelon01.mdl" ]

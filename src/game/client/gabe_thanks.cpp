@@ -90,7 +90,7 @@ public:
 
 		AddLine("SPECIAL THANKS TO:", true);
 		AddLine("");
-		AddLine("Garry Newman  - Block spawner in gabe_pond");
+		AddLine("Garry Newman  - Block spawner in gabe_pond, spawn menu inspiration");
 		AddLine("PmbrugGaming  - Development, AI prompter");
 		AddLine("DasBoSchitt   - HAX");
 		AddLine("Adnan Zafar   - Rotation for Physics Gun");

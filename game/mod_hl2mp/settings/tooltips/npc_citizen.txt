@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Citizen"
+    "author" "Valve"
+    "description" "A human NPC. Behavior and equipment depend on its spawn settings."
+}

@@ -1,0 +1,16 @@
+"ScriptedEntity"
+{
+    "name" "Bouncy Ball"
+    "author" "Garry Newman (original); GabeMod port"
+    "description" "An edible bouncy ball. Press USE to eat it and gain 5 health."
+    "model" "models/Combine_Helicopter/helicopter_bomb01.mdl"
+    "behavior" "bouncy_ball"
+    "ball_size" "0"
+    "bounce_retention" "0.9"
+    "physics" "1"
+    "mass" "5"
+    "gravity" "1"
+    "on_use" "heal"
+    "amount" "5"
+    "sound" "physics/rubber/rubber_tire_impact_soft1.wav"
+}

@@ -1,0 +1,224 @@
+
+
+
+Using shader api: shaderapiempty.dll
+materialPath: C:\GabeMod\game\mod_hl2mp\materials
+Loading C:\GabeMod\mapsrc\melonrace_foundry.vmf
+Could not locate 'GameData' key in c:\gabemod\game\mod_hl2mp\gameinfo.txt
+fixing up env_cubemap materials on brush sides...
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing C:\GabeMod\mapsrc\melonrace_foundry.prt...Building visibility clusters...
+done (0)
+Creating default LDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Creating default HDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_01*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+done (0) (23397 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 23 texinfos to 16
+Reduced 9 texdatas to 8 (218 bytes to 191)
+Writing C:\GabeMod\mapsrc\melonrace_foundry.bsp
+MSG_FILEWRITE - Filesystem was asked to write to 'C:\GabeMod\mapsrc\melonrace_foundry.bsp', but we don't own that location. Allowing.
+Wrote ZIP buffer, estimated size 105913, actual size 105699
+0 seconds elapsed
+
+
+
+12 threads
+reading c:\gabemod\mapsrc\melonrace_foundry.bsp
+reading c:\gabemod\mapsrc\melonrace_foundry.prt
+ 157 portalclusters
+ 415 numportals
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Optimized: 2 visible clusters (0.01%)
+Total clusters visible: 19029
+Average clusters visible: 121
+Building PAS...
+Average clusters audible: 157
+visdatasize:7511  compressed from 7536
+writing c:\gabemod\mapsrc\melonrace_foundry.bsp
+MSG_FILEWRITE - Filesystem was asked to write to 'c:\gabemod\mapsrc\melonrace_foundry.bsp', but we don't own that location. Allowing.
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[46 texlights parsed from 'lights.rad']
+
+Loading c:\gabemod\mapsrc\melonrace_foundry.bsp
+690 faces
+330804 square feet [47635872.00 square inches]
+0 Displacements
+0 Square Feet [0.00 Square Inches]
+690 patches before subdivision
+26612 patches after subdivision
+12 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 2739718, max 467
+transfer lists:  20.9 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(291190, 279147, 257037)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(65972, 63376, 58602)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(15394, 14771, 13628)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(3728, 3577, 3300)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(942, 903, 832)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(243, 233, 215)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(65, 62, 57)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(18, 17, 16)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #9 added RGB(5, 5, 4)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #10 added RGB(1, 1, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #11 added RGB(0, 0, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0036 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  11/1024          528/49152    ( 1.1%) 
+brushes                 58/8192          696/98304    ( 0.7%) 
+brushsides             350/65536        2800/524288   ( 0.5%) 
+planes                 256/65536        5120/1310720  ( 0.4%) 
+vertexes               926/65536       11112/786432   ( 1.4%) 
+nodes                  378/65536       12096/2097152  ( 0.6%) 
+texinfos                16/12288        1152/884736   ( 0.1%) 
+texdata                  8/2048          256/65536    ( 0.4%) 
+dispinfos                0/0               0/0        ( 0.0%) 
+disp_verts               0/0               0/0        ( 0.0%) 
+disp_tris                0/0               0/0        ( 0.0%) 
+disp_lmsamples           0/0               0/0        ( 0.0%) 
+faces                  690/65536       38640/3670016  ( 1.1%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces              221/65536       12376/3670016  ( 0.3%) 
+leaves                 390/65536       12480/2097152  ( 0.6%) 
+leaffaces              943/65536        1886/131072   ( 1.4%) 
+leafbrushes            180/65536         360/131072   ( 0.3%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges             4056/512000      16224/2048000  ( 0.8%) 
+edges                 2153/256000       8612/1024000  ( 0.8%) 
+LDR worldlights         12/8192         1056/720896   ( 0.1%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            0/32768           0/393216   ( 0.0%) 
+waterstrips             55/32768         550/327680   ( 0.2%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices           768/65536        1536/131072   ( 1.2%) 
+cubemapsamples           0/1024            0/16384    ( 0.0%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]      609348/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]        7511/16777216 ( 0.0%) 
+entdata               [variable]        6122/393216   ( 1.6%) 
+LDR ambient table      390/65536        1560/262144   ( 0.6%) 
+HDR ambient table      390/65536        1560/262144   ( 0.6%) 
+LDR leaf ambient      1971/65536       55188/1835008  ( 3.0%) 
+HDR leaf ambient       390/65536       10920/1835008  ( 0.6%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/12       ( 8.3%) 
+pakfile               [variable]      105699/0        ( 0.0%) 
+physics               [variable]       23397/4194304  ( 0.6%) 
+physics terrain       [variable]           2/1048576  ( 0.0%) 
+
+Level flags = 0
+
+Total triangle count: 1792
+Writing c:\gabemod\mapsrc\melonrace_foundry.bsp
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[46 texlights parsed from 'lights.rad']
+
+Loading c:\gabemod\mapsrc\melonrace_foundry.bsp
+690 faces
+330804 square feet [47635872.00 square inches]
+0 Displacements
+0 Square Feet [0.00 Square Inches]
+690 patches before subdivision
+26612 patches after subdivision
+12 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 2739718, max 467
+transfer lists:  20.9 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(291191, 279147, 257037)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(65972, 63376, 58602)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(15394, 14771, 13628)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(3728, 3577, 3300)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(942, 903, 832)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(243, 233, 215)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(65, 62, 57)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(18, 17, 16)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #9 added RGB(5, 5, 4)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #10 added RGB(1, 1, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #11 added RGB(0, 0, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0033 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  11/1024          528/49152    ( 1.1%) 
+brushes                 58/8192          696/98304    ( 0.7%) 
+brushsides             350/65536        2800/524288   ( 0.5%) 
+planes                 256/65536        5120/1310720  ( 0.4%) 
+vertexes               926/65536       11112/786432   ( 1.4%) 
+nodes                  378/65536       12096/2097152  ( 0.6%) 
+texinfos                16/12288        1152/884736   ( 0.1%) 
+texdata                  8/2048          256/65536    ( 0.4%) 
+dispinfos                0/0               0/0        ( 0.0%) 
+disp_verts               0/0               0/0        ( 0.0%) 
+disp_tris                0/0               0/0        ( 0.0%) 
+disp_lmsamples           0/0               0/0        ( 0.0%) 
+faces                  690/65536       38640/3670016  ( 1.1%) 
+hdr faces              690/65536       38640/3670016  ( 1.1%) 
+origfaces              221/65536       12376/3670016  ( 0.3%) 
+leaves                 390/65536       12480/2097152  ( 0.6%) 
+leaffaces              943/65536        1886/131072   ( 1.4%) 
+leafbrushes            180/65536         360/131072   ( 0.3%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges             4056/512000      16224/2048000  ( 0.8%) 
+edges                 2153/256000       8612/1024000  ( 0.8%) 
+LDR worldlights         12/8192         1056/720896   ( 0.1%) 
+HDR worldlights         12/8192         1056/720896   ( 0.1%) 
+leafwaterdata            0/32768           0/393216   ( 0.0%) 
+waterstrips             55/32768         550/327680   ( 0.2%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices           768/65536        1536/131072   ( 1.2%) 
+cubemapsamples           0/1024            0/16384    ( 0.0%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]      609348/0        ( 0.0%) 
+HDR lightdata         [variable]      609348/0        ( 0.0%) 
+visdata               [variable]        7511/16777216 ( 0.0%) 
+entdata               [variable]        6122/393216   ( 1.6%) 
+LDR ambient table      390/65536        1560/262144   ( 0.6%) 
+HDR ambient table      390/65536        1560/262144   ( 0.6%) 
+LDR leaf ambient      1971/65536       55188/1835008  ( 3.0%) 
+HDR leaf ambient      1971/65536       55188/1835008  ( 3.0%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/12       ( 8.3%) 
+pakfile               [variable]      105699/0        ( 0.0%) 
+physics               [variable]       23397/4194304  ( 0.6%) 
+physics terrain       [variable]           2/1048576  ( 0.0%) 
+
+Level flags = 0
+
+Total triangle count: 1792
+Writing c:\gabemod\mapsrc\melonrace_foundry.bsp
+0 seconds elapsed

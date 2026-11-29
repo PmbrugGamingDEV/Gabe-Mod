@@ -1,0 +1,6 @@
+"Tooltip"
+{
+    "name" "Zombie"
+    "author" "Valve"
+    "description" "A headcrab-infected human NPC that attacks at close range."
+}

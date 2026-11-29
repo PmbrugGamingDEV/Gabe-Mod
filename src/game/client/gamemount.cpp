@@ -35,7 +35,8 @@ static const MountGame_t g_Games[] =
     { "Episodic", "Half-Life 2: Episode One", 380, "episodic", 220, "EP1" },
     { "Portal", "Portal", 400, "portal", 0, "PORTAL" },
     { "EpisodeTwo", "Half-Life 2: Episode Two", 420, "ep2", 220, "EP2" },
-    { "TeamFortress", "Team Fortress 2", 440, "tf", 0, "TF2" }
+    { "TeamFortress", "Team Fortress 2", 440, "tf", 0, "TF2" },
+    { "GarrysMod", "Garry's Mod", 4000, "garrysmod", 0, "GARRYSMOD" }
 };
 static const char* kMountPrefix = "game+gabe_mount_";
 
