@@ -35,6 +35,7 @@
 #include "gabe_undo.h"
 #include "gabe_limits.h"
 #include <stdlib.h>
+#include <math.h>
 #include "filesystem.h"
 #include "engine/IEngineSound.h"
 #include "recipientfilter.h"
@@ -768,8 +769,17 @@ public:
 	void ClearToolConstraints();
 	void ClearPointMessages();
 	virtual bool Deploy();
+	virtual bool Holster(CBaseCombatWeapon *pSwitchingTo = NULL);
+	virtual void Drop(const Vector &velocity);
+	virtual void UpdateOnRemove();
 
 private:
+	void UpdateScaleGesture(CBasePlayer *player);
+	void FinishScaleGesture(bool apply);
+	EHANDLE m_hScaleTarget;
+	float m_flScaleStart, m_flScalePreview, m_flScaleStarted, m_flScaleLast;
+	int m_nScaleButton;
+	float m_flScaleSetting;
 	CBaseEntity* FindEntityInFront();
 	void SendHudUpdate();
 	void ApplyToolAction(CBaseEntity* pEnt);
@@ -938,6 +948,10 @@ END_DATADESC()
 
 CWeaponMultitool::CWeaponMultitool()
 {
+	m_hScaleTarget = NULL;
+	m_flScaleStart = m_flScalePreview = m_flScaleSetting = 1.0f;
+	m_flScaleStarted = m_flScaleLast = 0.0f;
+	m_nScaleButton = 0;
 	m_nMultitoolMode = 0;
 	m_nColorIndex = 0;
 	m_nDecalIndex = 0;
@@ -3327,24 +3341,7 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 	pEnt = tr.m_pEnt;
 	if (mode >= MODE_WHEEL && mode < MODE_MAX) { ApplyConstructionTool(player, pEnt, tr, secondary); return; }
 	if (!pEnt) return;
-	if (mode == MODE_SCALE)
-	{
-		if (!(player->m_afButtonPressed & (secondary ? IN_ATTACK2 : IN_ATTACK))) return;
-		if (!FClassnameIs(pEnt, "prop_physics") && !FClassnameIs(pEnt, "prop_physics_multiplayer"))
-		{
-			CGabeServerFuncs::HudText(player, "Physics scale: single-body props only.", 255, 120, 100);
-			return;
-		}
-		CBaseAnimating *anim = pEnt->GetBaseAnimating();
-		const float requested = secondary ? 1.0f : mtool_scale.GetFloat();
-		if (!anim || !GabeScaleProp(anim, requested))
-		{
-			CGabeServerFuncs::HudText(player, "Cannot scale this physics body. Release or remove constraints first.", 255, 120, 100);
-			return;
-		}
-		CGabeServerFuncs::HudText(player, UTIL_VarArgs("Model + VPhysics scale: %.2fx", requested), 200, 255, 160);
-		return;
-	}
+	if (mode == MODE_SCALE) return; // handled by ItemPostFrame
 	if (mode == MODE_EMITTER || mode == MODE_LAMP)
 	{
 		if (secondary) return;
@@ -3586,12 +3583,90 @@ void CWeaponMultitool::ShowDistance(CBaseEntity* pEnt)
 	CGabeServerFuncs::HudText(pPlayer, UTIL_VarArgs("Distance: %.1f units", flDist), 200, 255, 200);
 }
 
+
+void CWeaponMultitool::FinishScaleGesture(bool apply)
+{
+    CBaseAnimating *anim = m_hScaleTarget.Get() ? m_hScaleTarget->GetBaseAnimating() : NULL;
+    m_hScaleTarget = NULL;
+    m_nScaleButton = 0;
+    if (!anim) return;
+    // Restore the original visual size before attempting the physical rebuild.
+    anim->SetModelScale(m_flScaleStart, 0.0f);
+    if (!apply) return;
+    float desired = clamp(m_flScalePreview, 0.1f, 5.0f);
+    // Quantize final sizes to reduce collision cache churn.
+    desired = clamp(floorf(desired * 20.0f + 0.5f) / 20.0f, 0.1f, 5.0f);
+    CBasePlayer *player = ToBasePlayer(GetOwner());
+    if (!GabeScaleProp(anim, desired))
+    {
+        if (player) CGabeServerFuncs::HudText(player, "Scale failed: release or unconstrain prop first.", 255, 120, 100);
+        return;
+    }
+    if (player) CGabeServerFuncs::HudText(player, UTIL_VarArgs("Model + VPhysics scale: %.2fx", desired), 200, 255, 160);
+}
+
+void CWeaponMultitool::UpdateScaleGesture(CBasePlayer *player)
+{
+    const int buttons = player->m_nButtons & (IN_ATTACK | IN_ATTACK2);
+    if (m_nScaleButton)
+    {
+        if (!m_hScaleTarget.Get()) { m_nScaleButton = 0; return; }
+        if (!(buttons & m_nScaleButton))
+        {
+            if (gpGlobals->curtime - m_flScaleStarted < 0.2f)
+                m_flScalePreview = m_nScaleButton == IN_ATTACK ? m_flScaleSetting : 1.0f;
+            FinishScaleGesture(true);
+            return;
+        }
+        CBaseAnimating *anim = m_hScaleTarget->GetBaseAnimating();
+        if (!anim) { FinishScaleGesture(false); return; }
+        if (gpGlobals->curtime - m_flScaleStarted < 0.2f) return;
+        float dt = clamp(gpGlobals->curtime - m_flScaleLast, 0.0f, 0.1f);
+        m_flScaleLast = gpGlobals->curtime;
+        m_flScalePreview = clamp(m_flScalePreview * powf(2.0f, m_nScaleButton == IN_ATTACK ? dt : -dt), 0.1f, 5.0f);
+        anim->SetModelScale(m_flScalePreview, 0.0f);
+        return;
+    }
+    int pressed = player->m_afButtonPressed & (IN_ATTACK | IN_ATTACK2);
+    if (!pressed) return;
+    CBaseEntity *target = FindEntityInFront();
+    if (!target || (!FClassnameIs(target, "prop_physics") && !FClassnameIs(target, "prop_physics_multiplayer"))) return;
+    CBaseAnimating *anim = target->GetBaseAnimating();
+    IPhysicsObject *phys = target->VPhysicsGetObject();
+    if (!anim || !phys || phys->IsStatic() || phys->IsAttachedToConstraint(false) ||
+        phys->GetShadowController() || (phys->GetGameFlags() & (FVPHYSICS_PLAYER_HELD | FVPHYSICS_MULTIOBJECT_ENTITY))) return;
+    m_hScaleTarget = target;
+    m_nScaleButton = (pressed & IN_ATTACK) ? IN_ATTACK : IN_ATTACK2;
+    m_flScaleStart = m_flScalePreview = anim->GetModelScale();
+    m_flScaleStarted = m_flScaleLast = gpGlobals->curtime;
+}
+
+bool CWeaponMultitool::Holster(CBaseCombatWeapon *pSwitchingTo)
+{
+    FinishScaleGesture(false);
+    return BaseClass::Holster(pSwitchingTo);
+}
+
+void CWeaponMultitool::Drop(const Vector &velocity)
+{
+    FinishScaleGesture(false);
+    BaseClass::Drop(velocity);
+}
+
+void CWeaponMultitool::UpdateOnRemove()
+{
+    FinishScaleGesture(false);
+    BaseClass::UpdateOnRemove();
+}
+
+
 void CWeaponMultitool::ItemPostFrame()
 {
 	CBasePlayer* pPlayer = ToBasePlayer(GetOwner());
-	if (!pPlayer) return;
+	if (!pPlayer) { FinishScaleGesture(false); return; }
 	if (!GabePermissionAllowed(pPlayer, sbox_multitool, "Multitool", (pPlayer->m_nButtons & (IN_ATTACK | IN_ATTACK2)) != 0))
 	{
+		FinishScaleGesture(false);
 		m_hConstraintTarget1 = NULL; m_hConstraintTarget2 = NULL; return;
 	}
 
@@ -3611,11 +3686,17 @@ void CWeaponMultitool::ItemPostFrame()
 		m_hConstraintTarget1 = NULL;
 		m_hConstraintTarget2 = NULL;
 		m_hFaceTarget = NULL;
+		FinishScaleGesture(false);
 		m_nMultitoolMode = newMode;
 		Msg("[Multitool] Active mode: %s (ID %d)\n", mtool_mode.GetString(), m_nMultitoolMode);
 		SendHudUpdate();
 	}
 
+	if (m_nMultitoolMode == MODE_SCALE)
+	{
+		UpdateScaleGesture(pPlayer);
+		return;
+	}
 	SyncConstraintMode();
 
 	// Apply facial edits only on explicit input, not every weapon frame.
@@ -3878,7 +3959,7 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 		if (!Q_stricmp(property, "scale"))
 		{
 			if (number < 0.1 || number > 5.0) return false;
-			mtool_scale.SetValue((float)number);
+			m_flScaleSetting = (float)number;
 		}
 		else if (!Q_stricmp(property, "weight"))
 		{
