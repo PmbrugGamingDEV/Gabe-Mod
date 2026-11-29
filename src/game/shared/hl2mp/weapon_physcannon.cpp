@@ -65,6 +65,14 @@ ConVar physcannon_ball_cone( "physcannon_ball_cone", "0.997", FCVAR_REPLICATED |
 ConVar player_throwforce( "player_throwforce", "1000", FCVAR_REPLICATED | FCVAR_CHEAT );
 ConVar physcannon_rotate("physcannon_rotate", "1", FCVAR_REPLICATED | FCVAR_CHEAT );
 
+// Shared sandbox upgrade state, replicated for predicted effects.
+ConVar physcannon_mega_enabled("physcannon_mega_enabled", "0", FCVAR_REPLICATED | FCVAR_NOTIFY, "Enable the supercharged gravity gun for all players.");
+ConVar physcannon_mega_tracelength("physcannon_mega_tracelength", "850", FCVAR_REPLICATED | FCVAR_CHEAT);
+ConVar physcannon_mega_pullforce("physcannon_mega_pullforce", "8000", FCVAR_REPLICATED | FCVAR_CHEAT);
+ConVar physcannon_mega_launchforce("physcannon_mega_launchforce", "2500", FCVAR_REPLICATED | FCVAR_CHEAT);
+
+static bool MegaPhysCannonEnabled() { return physcannon_mega_enabled.GetBool(); }
+
 #ifndef CLIENT_DLL
 extern ConVar hl2_normspeed;
 extern ConVar hl2_walkspeed;
@@ -80,6 +88,8 @@ extern ConVar hl2_walkspeed;
 	CLIENTEFFECT_MATERIAL( PHYSCANNON_ENDCAP_SPRITE )
 	CLIENTEFFECT_MATERIAL( PHYSCANNON_CENTER_GLOW )
 	CLIENTEFFECT_MATERIAL( PHYSCANNON_BLAST_SPRITE )
+	CLIENTEFFECT_MATERIAL( "sprites/blueflare1_noz" )
+	CLIENTEFFECT_MATERIAL( "effects/fluttercore" )
 	CLIENTEFFECT_REGISTER_END()
 
 #endif	// CLIENT_DLL
@@ -88,12 +98,45 @@ extern ConVar hl2_walkspeed;
 
 void PhysCannonBeginUpgrade( CBaseAnimating *pAnim )
 {
-
+	if ( pAnim && FClassnameIs(pAnim, "weapon_physcannon") )
+		physcannon_mega_enabled.SetValue(1);
 }
 
 bool PlayerHasMegaPhysCannon( void )
 {
-	return false;
+	return MegaPhysCannonEnabled();
+}
+
+// Adapted from the original HL2 super physcannon. Never convert players.
+static bool MegaCanRagdoll(CBaseEntity *pEntity)
+{
+	return pEntity && pEntity->IsNPC() && pEntity->IsAlive() &&
+		pEntity->m_takedamage != DAMAGE_NO &&
+		!pEntity->IsEFlagSet(EFL_NO_PHYSCANNON_INTERACTION) &&
+		!pEntity->IsEFlagSet(EFL_NO_MEGAPHYSCANNON_RAGDOLL) &&
+		pEntity->MyNPCPointer() && pEntity->MyNPCPointer()->CanBecomeRagdoll();
+}
+
+static CBaseEntity *MegaCreateRagdoll(CBaseEntity *pEntity, CBaseEntity *pOwner)
+{
+	if (!MegaCanRagdoll(pEntity) || !pOwner) return NULL;
+	CTakeDamageInfo info(pOwner, pOwner, 1.0f, DMG_GENERIC);
+	CBaseEntity *pRagdoll = CreateServerRagdoll(pEntity->MyNPCPointer(), 0, info, COLLISION_GROUP_INTERACTIVE_DEBRIS, true);
+	if (!pRagdoll || !pRagdoll->VPhysicsGetObject())
+	{
+		if (pRagdoll) UTIL_Remove(pRagdoll);
+		return NULL;
+	}
+	PhysSetEntityGameFlags(pRagdoll, FVPHYSICS_NO_SELF_COLLISIONS);
+	pRagdoll->SetCollisionBounds(pEntity->CollisionProp()->OBBMins(), pEntity->CollisionProp()->OBBMaxs());
+	CTakeDamageInfo kill(pOwner, pOwner, 10000.0f, DMG_PHYSGUN | DMG_REMOVENORAGDOLL);
+	pEntity->TakeDamage(kill);
+	if (pEntity->IsAlive())
+	{
+		UTIL_Remove(pRagdoll);
+		return NULL;
+	}
+	return pRagdoll;
 }
 
 bool PhysCannonAccountableForObject( CBaseCombatWeapon *pPhysCannon, CBaseEntity *pObject )
@@ -589,7 +632,7 @@ void CGrabController::AttachEntity( CBasePlayer *pPlayer, CBaseEntity *pEntity, 
 	pPhys->SetMass( REDUCED_CARRY_MASS );
 	pPhys->EnableDrag( false );
 
-	m_errorTime = -1.0f; // 1 seconds until error starts accumulating
+	m_errorTime = bIsMegaPhysCannon ? -1.5f : -1.0f; // Allow extra settling time for heavy objects.
 	m_error = 0;
 	m_contactAmount = 0;
 
@@ -1421,7 +1464,7 @@ void CWeaponPhysCannon::PuntVPhysics( CBaseEntity *pEntity, const Vector &vecFor
 				forward.Init();
 			}
 
-			if ( !Pickup_ShouldPuntUseLaunchForces( pEntity, PHYSGUN_FORCE_PUNTED ) )
+			if ( !MegaPhysCannonEnabled() && !Pickup_ShouldPuntUseLaunchForces( pEntity, PHYSGUN_FORCE_PUNTED ) )
 			{
 				int i;
 
@@ -1504,11 +1547,11 @@ void CWeaponPhysCannon::ApplyVelocityBasedForce( CBaseEntity *pEntity, const Vec
 	if (!pPhysicsObject)
 		return;
 
-	float flForceMax = physcannon_maxforce.GetFloat();
+	float flForceMax = MegaPhysCannonEnabled() ? physcannon_mega_launchforce.GetFloat() : physcannon_maxforce.GetFloat();
 	float flForce = flForceMax;
 
 	float mass = pPhysicsObject->GetMass();
-	if (mass > 100)
+	if (mass > 100 && !MegaPhysCannonEnabled())
 	{
 		mass = MIN(mass, 1000);
 		float flForceMin = physcannon_minforce.GetFloat();
@@ -1531,7 +1574,7 @@ void CWeaponPhysCannon::ApplyVelocityBasedForce( CBaseEntity *pEntity, const Vec
 //-----------------------------------------------------------------------------
 float CWeaponPhysCannon::TraceLength()
 {
-	return physcannon_tracelength.GetFloat();
+	return MegaPhysCannonEnabled() ? physcannon_mega_tracelength.GetFloat() : physcannon_tracelength.GetFloat();
 }
 
 
@@ -1565,7 +1608,7 @@ void CWeaponPhysCannon::PrimaryAttack( void )
 		{
 			float heldDist = ( pHeld->WorldSpaceCenter() - pOwner->WorldSpaceCenter() ).Length();
 
-			if ( heldDist > physcannon_tracelength.GetFloat() )
+			if ( heldDist > TraceLength() )
 			{
 				// We can't punt this yet
 				DryFire();
@@ -1640,11 +1683,22 @@ void CWeaponPhysCannon::PrimaryAttack( void )
 			}
 		}
 
+#ifndef CLIENT_DLL
+		if ( MegaPhysCannonEnabled() && MegaCanRagdoll(pEntity) )
+		{
+			CBaseEntity *pRagdoll = MegaCreateRagdoll(pEntity, pOwner);
+			if (pRagdoll)
+			{
+				PuntVPhysics(pRagdoll, forward, tr);
+				return;
+			}
+		}
+#endif
 		PuntNonVPhysics( pEntity, forward, tr );
 	}
 	else
 	{
-		if ( pEntity->VPhysicsIsFlesh( ) )
+		if ( pEntity->VPhysicsIsFlesh( ) && !MegaPhysCannonEnabled() )
 		{
 			DryFire();
 			return;
@@ -1754,6 +1808,12 @@ bool CWeaponPhysCannon::AttachObject( CBaseEntity *pObject, const Vector &vPosit
 	m_grabController.SetIgnorePitch( false );
 	m_grabController.SetAngleAlignment( 0 );
 
+	if (MegaPhysCannonEnabled() && MegaCanRagdoll(pObject))
+	{
+		pObject = MegaCreateRagdoll(pObject, GetOwner());
+		if (!pObject) return false;
+	}
+
 	IPhysicsObject *pPhysics = pObject->VPhysicsGetObject();
 
 	// Must be valid
@@ -1770,7 +1830,7 @@ bool CWeaponPhysCannon::AttachObject( CBaseEntity *pObject, const Vector &vPosit
 	}
 
 	// NOTE :This must happen after OnPhysGunPickup because that can change the mass
-	m_grabController.AttachEntity( pOwner, pObject, pPhysics, false, vPosition, false );
+	m_grabController.AttachEntity( pOwner, pObject, pPhysics, MegaPhysCannonEnabled(), vPosition, false );
 	m_hAttachedObject = pObject;
 	m_attachedPositionObjectSpace = m_grabController.m_attachedPositionObjectSpace;
 	m_attachedAnglesPlayerSpace = m_grabController.m_attachedAnglesPlayerSpace;
@@ -1885,10 +1945,10 @@ CWeaponPhysCannon::FindObjectResult_t CWeaponPhysCannon::FindObject( void )
 
 	// Check to see if the object is constrained + needs to be ripped off...
 	CBasePlayer *pOwner = ToBasePlayer( GetOwner() );
-	if ( !Pickup_OnAttemptPhysGunPickup( pEntity, pOwner, PICKED_UP_BY_CANNON ) )
+	if ( !(MegaPhysCannonEnabled() && MegaCanRagdoll(pEntity)) && !Pickup_OnAttemptPhysGunPickup( pEntity, pOwner, PICKED_UP_BY_CANNON ) )
 		return OBJECT_BEING_DETACHED;
 
-	if ( bAttach )
+	if ( bAttach || (bPull && MegaPhysCannonEnabled() && MegaCanRagdoll(pEntity) && pEntity->WorldSpaceCenter().DistToSqr(start) <= Square(TraceLength())) )
 	{
 		return AttachObject( pEntity, tr.endpos ) ? OBJECT_FOUND : OBJECT_NOT_FOUND;
 	}
@@ -1904,7 +1964,7 @@ CWeaponPhysCannon::FindObjectResult_t CWeaponPhysCannon::FindObject( void )
 	// If we're too far, simply start to pull the object towards us
 	Vector	pullDir = start - pEntity->WorldSpaceCenter();
 	VectorNormalize( pullDir );
-	pullDir *= physcannon_pullforce.GetFloat();
+	pullDir *= MegaPhysCannonEnabled() ? physcannon_mega_pullforce.GetFloat() : physcannon_pullforce.GetFloat();
 	
 	float mass = PhysGetEntityMass( pEntity );
 	if ( mass < 50.0f )
@@ -1932,7 +1992,7 @@ CBaseEntity *CWeaponPhysCannon::FindObjectInCone( const Vector &vecOrigin, const
 	int count = UTIL_EntitiesInBox( list, 256, mins, maxs, 0 );
 	for( int i = 0 ; i < count ; i++ )
 	{
-		if ( !list[ i ]->VPhysicsGetObject() )
+		if ( !list[i]->VPhysicsGetObject() && !(MegaPhysCannonEnabled() && MegaCanRagdoll(list[i])) )
 			continue;
 
 		// Closer than other objects
@@ -2219,7 +2279,7 @@ void CWeaponPhysCannon::ManagePredictedObject( void )
 				m_grabController.SetIgnorePitch( false );
 				m_grabController.SetAngleAlignment( 0 );
 
-				GetGrabController().AttachEntity( ToBasePlayer( GetOwner() ), pAttachedObject, pPhysics, false, vec3_origin, false );
+				GetGrabController().AttachEntity( ToBasePlayer( GetOwner() ), pAttachedObject, pPhysics, MegaPhysCannonEnabled(), vec3_origin, false );
 				GetGrabController().m_attachedPositionObjectSpace = m_attachedPositionObjectSpace;
 				GetGrabController().m_attachedAnglesPlayerSpace = m_attachedAnglesPlayerSpace;
 			}
@@ -2613,7 +2673,9 @@ bool CWeaponPhysCannon::CanPickupObject( CBaseEntity *pTarget )
 	if ( pOwner && pOwner->GetGroundEntity() == pTarget )
 		return false;
 
-	if ( pTarget->VPhysicsIsFlesh( ) )
+	if ( pTarget->IsPlayer() || pTarget->IsWorld() ) return false;
+	if ( MegaPhysCannonEnabled() && MegaCanRagdoll(pTarget) ) return true;
+	if ( pTarget->VPhysicsIsFlesh( ) && !MegaPhysCannonEnabled() )
 		return false;
 
 	IPhysicsObject *pObj = pTarget->VPhysicsGetObject();	
@@ -2626,7 +2688,8 @@ bool CWeaponPhysCannon::CanPickupObject( CBaseEntity *pTarget )
 		return CBasePlayer::CanPickupObject( pTarget, 0, 0 );
 	}
 
-	return CBasePlayer::CanPickupObject( pTarget, physcannon_maxmass.GetFloat(), 0 );
+	if (MegaPhysCannonEnabled() && pObj && pObj->IsMoveable() && dynamic_cast<CRagdollProp*>(pTarget)) return true;
+	return CBasePlayer::CanPickupObject( pTarget, MegaPhysCannonEnabled() ? 0 : physcannon_maxmass.GetFloat(), 0 );
 #else
 	return false;
 #endif
@@ -3253,6 +3316,12 @@ void CWeaponPhysCannon::GetEffectParameters( EffectType_t effectID, color32 &col
 	color.g = (int) m_Parameters[effectID].GetColor().y;
 	color.b = (int) m_Parameters[effectID].GetColor().z;
 	color.a = (int) alpha;
+	if (MegaPhysCannonEnabled())
+	{
+		color.r = 120; color.g = 190; color.b = 255;
+		IMaterial *pMega = materials->FindMaterial(effectID == PHYSCANNON_BLAST ? "effects/fluttercore" : "sprites/blueflare1_noz", TEXTURE_GROUP_CLIENT_EFFECTS, false);
+		if (pMega && !pMega->IsErrorMaterial()) *pMaterial = pMega;
+	}
 
 	// Setup the attachment
 	int		attachment = m_Parameters[effectID].GetAttachment();
