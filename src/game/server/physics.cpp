@@ -285,6 +285,8 @@ void CPhysicsHook::LevelShutdownPostEntity()
 
 	physics->DestroyEnvironment( physenv );
 	physenv = NULL;
+	extern void GabeScaleShutdown();
+	GabeScaleShutdown();
 
 	physics->DestroyObjectPairHash( g_EntityCollisionHash );
 	g_EntityCollisionHash = NULL;
