@@ -210,7 +210,33 @@ static int LCvarGet(lua_State *L)
     if (var.IsValid()) lua_pushstring(L,var.GetString()); else lua_pushnil(L);
     return 1;
 }
+static int LHandle(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1);
+    if(!e) lua_pushnil(L); else lua_pushnumber(L,e->GetRefEHandle().ToInt());
+    return 1;
+}
+static int LResolve(lua_State *L) {
+    CBaseHandle h((unsigned long)luaL_checknumber(L,1));
+    CBaseEntity *e=gEntList.GetBaseEntity(h);
+    if(e) lua_pushinteger(L,e->entindex()); else lua_pushnil(L);
+    return 1;
+}
+static int LAngles(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); if(!e) return 0;
+    QAngle a=e->GetAbsAngles(); lua_pushnumber(L,a.x); lua_pushnumber(L,a.y); lua_pushnumber(L,a.z); return 3;
+}
+static int LPhysicsMass(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); IPhysicsObject *obj=e && !e->IsPlayer()?e->VPhysicsGetObject():NULL;
+    if(obj) lua_pushnumber(L,obj->GetMass()); else lua_pushnil(L); return 1;
+}
+static int LMotion(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); IPhysicsObject *obj=e && !e->IsPlayer()?e->VPhysicsGetObject():NULL;
+    if(obj) { obj->EnableMotion(lua_toboolean(L,2)!=0); if(lua_toboolean(L,2)) obj->Wake(); } return 0;
+}
+static int LIsPlayer(lua_State *L) { CBaseEntity *e=LuaEntity(L,1); lua_pushboolean(L,e&&e->IsPlayer()); return 1; }
+static int LIsNPC(lua_State *L) { CBaseEntity *e=LuaEntity(L,1); lua_pushboolean(L,e&&e->IsNPC()); return 1; }
 static const luaL_Reg api[] = {
+    {"handle",LHandle},{"resolve",LResolve},{"angles",LAngles},{"physicsmass",LPhysicsMass},{"motion",LMotion},{"isplayer",LIsPlayer},{"isnpc",LIsNPC},
     {"getcvar",LCvarGet},
     {"valid",LValid},{"alive",LAlive},{"name",LName},{"team",LTeam},{"armor",LArmor},
     {"setarmor",LSetArmor},{"teleport",LTeleport},{"velocity",LVelocity},{"force",LForce},
@@ -243,6 +269,7 @@ static void LuaInit()
     LuaRunFile("includes/modules/hook.lua");
     LuaRunFile("includes/modules/timer.lua");
     LuaRunFile("includes/modules/gamemode.lua");
+    LuaRunFile("includes/modules/vector.lua");
     LuaRunFile("includes/modules/entity.lua");
     LuaRunFile("includes/modules/concommand.lua");
     LuaRunFile("includes/modules/cvar.lua");
