@@ -1127,7 +1127,148 @@ bool GabeMultitool_SelectMode(const char* mode)
 }
 
 // Extended sandbox tools. Each persistent device is an undoable server entity.
-ConVar mtool_scale("mtool_scale", "1", FCVAR_ARCHIVE, "Visual prop/ragdoll scale (not VPhysics collision)", true, 0.1f, true, 5.0f);
+
+ // Generated collision meshes are owned until the physics environment is destroyed.
+struct GabeScaledCollide
+{
+    const CPhysCollide *original;
+    CPhysCollide *scaled;
+    float scale;
+};
+static CUtlVector<GabeScaledCollide> g_GabeScaledCollides;
+
+void GabeScaleShutdown()
+{
+    for (int i = 0; i < g_GabeScaledCollides.Count(); ++i)
+        physcollision->DestroyCollide(g_GabeScaledCollides[i].scaled);
+    g_GabeScaledCollides.Purge();
+}
+
+static bool GabeScaleProp(CBaseAnimating *ent, float scale)
+{
+    IPhysicsObject *old = ent->VPhysicsGetObject();
+    if (!old || old->IsStatic() || old->IsTrigger() || old->IsFluid() ||
+        old->IsAttachedToConstraint(false) || old->GetShadowController() ||
+        (old->GetGameFlags() & (FVPHYSICS_PLAYER_HELD | FVPHYSICS_MULTIOBJECT_ENTITY |
+            FVPHYSICS_PART_OF_RAGDOLL | FVPHYSICS_CONSTRAINT_STATIC)))
+        return false;
+    IPhysicsObject *objects[2];
+    if (ent->VPhysicsGetObjectList(objects, 2) != 1 || !old->GetCollide())
+        return false;
+
+    const CPhysCollide *original = old->GetCollide();
+    float previous = 1.0f;
+    for (int i = 0; i < g_GabeScaledCollides.Count(); ++i)
+    {
+        if (g_GabeScaledCollides[i].scaled == original)
+        {
+            previous = g_GabeScaledCollides[i].scale;
+            original = g_GabeScaledCollides[i].original;
+            break;
+        }
+    }
+    if (previous == scale)
+    {
+        ent->SetModelScale(scale, 0.0f);
+        return true;
+    }
+
+    const CPhysCollide *collision = original;
+    if (scale != 1.0f)
+    {
+        collision = NULL;
+        for (int i = 0; i < g_GabeScaledCollides.Count(); ++i)
+            if (g_GabeScaledCollides[i].original == original &&
+                g_GabeScaledCollides[i].scale == scale)
+                collision = g_GabeScaledCollides[i].scaled;
+
+        if (!collision)
+        {
+            if (g_GabeScaledCollides.Count() >= 256)
+                return false;
+            ICollisionQuery *query = physcollision->CreateQueryModel(const_cast<CPhysCollide *>(original));
+            if (!query)
+                return false;
+            CUtlVector<CPhysConvex *> hulls;
+            bool valid = query->ConvexCount() > 0 && query->ConvexCount() <= 256;
+            for (int c = 0; valid && c < query->ConvexCount(); ++c)
+            {
+                int count = query->TriangleCount(c);
+                if (count < 4 || count > 8192) { valid = false; break; }
+                CUtlVector<Vector> vertices;
+                CUtlVector<Vector *> pointers;
+                vertices.SetCount(count * 3);
+                pointers.SetCount(count * 3);
+                for (int t = 0; t < count; ++t)
+                    query->GetTriangleVerts(c, t, &vertices[t * 3]);
+                for (int v = 0; v < vertices.Count(); ++v)
+                {
+                    vertices[v] *= scale;
+                    pointers[v] = &vertices[v];
+                }
+                CPhysConvex *hull = physcollision->ConvexFromVerts(pointers.Base(), pointers.Count());
+                if (!hull) { valid = false; break; }
+                hulls.AddToTail(hull);
+            }
+            physcollision->DestroyQueryModel(query);
+            if (!valid)
+            {
+                for (int i = 0; i < hulls.Count(); ++i)
+                    physcollision->ConvexFree(hulls[i]);
+                return false;
+            }
+            convertconvexparams_t conversion;
+            conversion.Defaults();
+            conversion.buildDragAxisAreas = true;
+            CPhysCollide *built = physcollision->ConvertConvexToCollideParams(hulls.Base(), hulls.Count(), conversion);
+            if (!built) return false;
+            GabeScaledCollide entry;
+            entry.original = original;
+            entry.scaled = built;
+            entry.scale = scale;
+            g_GabeScaledCollides.AddToTail(entry);
+            collision = built;
+        }
+    }
+
+    Vector position, velocity;
+    QAngle angles;
+    AngularImpulse angular;
+    old->GetPosition(&position, &angles);
+    old->GetVelocity(&velocity, &angular);
+    const float ratio = scale / previous;
+    objectparams_t params = g_PhysDefaultObjectParams;
+    params.mass = clamp(old->GetMass() * ratio * ratio * ratio, 0.1f, 50000.0f);
+    old->GetDamping(&params.damping, &params.rotdamping);
+    params.volume = physcollision->CollideVolume(const_cast<CPhysCollide *>(collision));
+    params.pGameData = ent;
+    params.pName = "Gabe scaled prop";
+    params.enableCollisions = false;
+    IPhysicsObject *replacement = physenv->CreatePolyObject(collision, old->GetMaterialIndex(), position, angles, &params);
+    if (!replacement) return false;
+
+    const bool motion = old->IsMotionEnabled();
+    const bool asleep = old->IsAsleep();
+    const bool collisions = old->IsCollisionEnabled();
+    replacement->SetGameFlags(old->GetGameFlags() & ~FVPHYSICS_PENETRATING);
+    replacement->SetGameIndex(old->GetGameIndex());
+    replacement->SetCallbackFlags(old->GetCallbackFlags());
+    replacement->SetContents(old->GetContents());
+    replacement->EnableGravity(old->IsGravityEnabled());
+    replacement->EnableDrag(old->IsDragEnabled());
+    ent->VPhysicsDestroyObject();
+    ent->VPhysicsSetObject(replacement);
+    ent->SetModelScale(scale, 0.0f);
+    replacement->EnableCollisions(collisions);
+    replacement->EnableMotion(motion);
+    if (motion)
+        replacement->SetVelocity(&velocity, &angular);
+    if (asleep || !motion) replacement->Sleep();
+    else replacement->Wake();
+    return true;
+}
+
+ConVar mtool_scale("mtool_scale", "1", FCVAR_ARCHIVE, "Prop model and VPhysics scale", true, 0.1f, true, 5.0f);
 ConVar mtool_weight("mtool_weight", "50", FCVAR_ARCHIVE, "Mass in kg", true, 1, true, 5000);
 ConVar mtool_gravity("mtool_gravity", "1", FCVAR_ARCHIVE, "Gravity for physical properties tool");
 ConVar mtool_damping("mtool_damping", "0.5", FCVAR_ARCHIVE, "Linear/angular damping", true, 0, true, 20);
@@ -3188,23 +3329,20 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 	if (!pEnt) return;
 	if (mode == MODE_SCALE)
 	{
-		// This is visual scaling only. Source VPhysics meshes remain original size.
-		if (pEnt->IsWorld() || pEnt->IsPlayer() || pEnt->IsNPC() ||
-			(!FClassnameIs(pEnt, "prop_physics") &&
-			 !FClassnameIs(pEnt, "prop_physics_multiplayer") &&
-			 !FClassnameIs(pEnt, "prop_ragdoll") &&
-			 !FClassnameIs(pEnt, "physics_prop_ragdoll")))
+		if (!(player->m_afButtonPressed & (secondary ? IN_ATTACK2 : IN_ATTACK))) return;
+		if (!FClassnameIs(pEnt, "prop_physics") && !FClassnameIs(pEnt, "prop_physics_multiplayer"))
 		{
-			CGabeServerFuncs::HudText(player, "Scale tool: props and ragdolls only.", 255, 120, 100);
+			CGabeServerFuncs::HudText(player, "Physics scale: single-body props only.", 255, 120, 100);
 			return;
 		}
-		CBaseAnimating* anim = pEnt->GetBaseAnimating();
-		if (!anim) return;
+		CBaseAnimating *anim = pEnt->GetBaseAnimating();
 		const float requested = secondary ? 1.0f : mtool_scale.GetFloat();
-		anim->SetModelScale(requested, 0.0f);
-		CGabeServerFuncs::HudText(player,
-			UTIL_VarArgs("Visual scale: %.2fx (VPhysics remains unscaled)", requested),
-			200, 255, 160);
+		if (!anim || !GabeScaleProp(anim, requested))
+		{
+			CGabeServerFuncs::HudText(player, "Cannot scale this physics body. Release or remove constraints first.", 255, 120, 100);
+			return;
+		}
+		CGabeServerFuncs::HudText(player, UTIL_VarArgs("Model + VPhysics scale: %.2fx", requested), 200, 255, 160);
 		return;
 	}
 	if (mode == MODE_EMITTER || mode == MODE_LAMP)
