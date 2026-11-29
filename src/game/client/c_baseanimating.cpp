@@ -170,6 +170,7 @@ void RecvProxy_Sequence( const CRecvProxyData *pData, void *pStruct, void *pOut 
 }
 
 IMPLEMENT_CLIENTCLASS_DT(C_BaseAnimating, DT_BaseAnimating, CBaseAnimating)
+	RecvPropArray3(RECVINFO_ARRAY(m_GabeBonePose), RecvPropFloat(RECVINFO(m_GabeBonePose[0]))),
 	RecvPropInt(RECVINFO(m_nSequence), 0, RecvProxy_Sequence),
 	RecvPropInt(RECVINFO(m_nForceBone)),
 	RecvPropVector(RECVINFO(m_vecForce)),
@@ -681,6 +682,7 @@ C_BaseAnimating::C_BaseAnimating() :
 	m_iv_flPoseParameter( "C_BaseAnimating::m_iv_flPoseParameter" ),
 	m_iv_flEncodedController("C_BaseAnimating::m_iv_flEncodedController")
 {
+	memset(m_GabeBonePose,0,sizeof(m_GabeBonePose));
 	m_vecForce.Init();
 	m_nForceBone = -1;
 	
@@ -3019,6 +3021,7 @@ bool C_BaseAnimating::SetupBones( matrix3x4_t *pBoneToWorldOut, int nMaxBones, i
 			}
 
 			BuildTransformations( hdr, pos, q, parentTransform, bonesMaskNeedRecalc, boneComputed );
+			GabeApplyBonePose(hdr,bonesMaskNeedRecalc);
 			
 			RemoveFlag( EFL_SETTING_UP_BONES );
 			ControlMouth( hdr );
@@ -6801,4 +6804,18 @@ void C_BaseAnimating::MoveBoneAttachments( C_BaseAnimating* attachTarget )
 			m_BoneAttachments.Remove(0);
 		}
 	}
+}
+
+void C_BaseAnimating::GabeApplyBonePose(CStudioHdr *hdr,int mask)
+{
+ for(int i=0;i<160;i+=10) {
+  int bone=int(m_GabeBonePose[i])-1; if(bone<0 || bone>=hdr->numbones() || !(hdr->boneFlags(bone)&mask)) continue;
+  const float *v=m_GabeBonePose+i+1;
+  matrix3x4_t original,inv,local,world,delta;
+  MatrixCopy(GetBone(bone),original); MatrixInvert(original,inv);
+  AngleMatrix(QAngle(v[0],v[1],v[2]),Vector(v[3],v[4],v[5]),local);
+  for(int c=0;c<3;++c) for(int r=0;r<3;++r) local[r][c]*=v[6+c];
+  ConcatTransforms(original,local,world); ConcatTransforms(world,inv,delta);
+  for(int b=0;b<hdr->numbones();++b) { if(!(hdr->boneFlags(b)&mask)) continue; int p=b; while(p>=0 && p!=bone) p=hdr->boneParent(p); if(p!=bone) continue; matrix3x4_t result; ConcatTransforms(delta,GetBone(b),result); MatrixCopy(result,GetBoneForWrite(b)); }
+ }
 }

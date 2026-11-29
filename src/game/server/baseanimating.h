@@ -32,6 +32,9 @@ public:
 	DECLARE_CLASS( CBaseAnimating, CBaseEntity );
 
 	CBaseAnimating();
+	bool GabeSetBonePose(int bone, const float *values);
+	void GabeResetBonePose();
+	CNetworkArray(float, m_GabeBonePose, 160);
 	~CBaseAnimating();
 
 	DECLARE_PREDICTABLE();

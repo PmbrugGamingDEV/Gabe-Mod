@@ -106,6 +106,8 @@ public:
 	};
 
 	C_BaseAnimating();
+	float m_GabeBonePose[160];
+	void GabeApplyBonePose(CStudioHdr *hdr,int mask);
 	~C_BaseAnimating();
 
 	virtual C_BaseAnimating*		GetBaseAnimating() { return this; }

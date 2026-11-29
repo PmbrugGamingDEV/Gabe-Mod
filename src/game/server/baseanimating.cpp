@@ -152,6 +152,7 @@ static CIKSaveRestoreOps s_IKSaveRestoreOp;
 
 
 BEGIN_DATADESC( CBaseAnimating )
+	DEFINE_ARRAY(m_GabeBonePose, FIELD_FLOAT, 160),
 
 	DEFINE_FIELD( m_flGroundSpeed, FIELD_FLOAT ),
 	DEFINE_FIELD( m_flLastEventCheck, FIELD_TIME ),
@@ -230,6 +231,7 @@ void *SendProxy_ClientSideAnimation( const SendProp *pProp, const void *pStruct,
 
 // SendTable stuff.
 IMPLEMENT_SERVERCLASS_ST(CBaseAnimating, DT_BaseAnimating)
+	SendPropArray3(SENDINFO_ARRAY3(m_GabeBonePose), SendPropFloat(SENDINFO_ARRAY(m_GabeBonePose), 0, SPROP_NOSCALE)),
 	SendPropInt		( SENDINFO(m_nForceBone), 8, 0 ),
 	SendPropVector	( SENDINFO(m_vecForce), -1, SPROP_NOSCALE ),
 
@@ -318,6 +320,7 @@ END_SCRIPTDESC();
 
 CBaseAnimating::CBaseAnimating()
 {
+	GabeResetBonePose();
 	m_vecForce.GetForModify().Init();
 	m_nForceBone = 0;
 
@@ -3818,3 +3821,24 @@ bool CBaseAnimating::IsGlowEffectActive(void)
 	return m_bGlowEnabled;
 }
 #endif
+void CBaseAnimating::GabeResetBonePose()
+{
+ for(int i=0;i<160;++i) m_GabeBonePose.Set(i,0.0f);
+}
+bool CBaseAnimating::GabeSetBonePose(int bone,const float *v)
+{
+ CStudioHdr *hdr=GetModelPtr(); if(!hdr || bone<0 || bone>=hdr->numbones()) return false;
+ int slot=-1; for(int i=0;i<160;i+=10) { if(m_GabeBonePose[i]==bone+1) {slot=i;break;} if(slot<0 && m_GabeBonePose[i]==0) slot=i; }
+ if(slot<0) return false;
+ bool neutral=true; for(int j=0;j<9;++j) if(v[j]!=(j>=6?1.0f:0.0f)) neutral=false;
+ m_GabeBonePose.Set(slot,neutral?0.0f:float(bone+1)); for(int j=0;j<9;++j) m_GabeBonePose.Set(slot+j+1,neutral?0.0f:v[j]); return true;
+}
+CON_COMMAND_F(gabe_bone_edit,"Edit visual bones: entity bone pitch yaw roll x y z sx sy sz; bone -1 resets",FCVAR_GAMEDLL)
+{
+ CBasePlayer *p=UTIL_GetCommandClient(); if(!p || !UTIL_IsCommandIssuedByServerAdmin() || args.ArgC()<3) return;
+ CBaseEntity *e=UTIL_EntityByIndex(atoi(args[1])); if(!e || e->IsPlayer() || (e->GetAbsOrigin()-p->GetAbsOrigin()).LengthSqr()>1024.0f*1024.0f) return;
+ CBaseAnimating *a=e->GetBaseAnimating(); if(!a) return; int bone=atoi(args[2]);
+ if(bone==-1 && args.ArgC()==3) {a->GabeResetBonePose();return;} if(args.ArgC()!=12) return;
+ float v[9]; for(int i=0;i<9;++i) { char *end=NULL; double x=strtod(args[i+3],&end); if(!end || end==args[i+3] || *end || !(x>=-180 && x<=180)) return; v[i]=clamp(float(x),i<3?-180.0f:i<6?-50.0f:0.05f,i<3?180.0f:i<6?50.0f:5.0f); }
+ a->GabeSetBonePose(bone,v);
+}
