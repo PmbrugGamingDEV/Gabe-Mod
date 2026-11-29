@@ -216,7 +216,9 @@ static int LHandle(lua_State *L) {
     return 1;
 }
 static int LResolve(lua_State *L) {
-    CBaseHandle h((unsigned long)luaL_checknumber(L,1));
+    const double raw = luaL_checknumber(L,1);
+    if (!(raw >= -2147483648.0 && raw <= 2147483647.0) || raw != (int)raw) { lua_pushnil(L); return 1; }
+    CBaseHandle h = CBaseHandle::UnsafeFromIndex((int)raw);
     CBaseEntity *e=gEntList.GetBaseEntity(h);
     if(e) lua_pushinteger(L,e->entindex()); else lua_pushnil(L);
     return 1;
