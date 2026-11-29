@@ -52,6 +52,10 @@ public:
 
 	// Animation event
 #ifndef CLIENT_DLL
+
+#ifndef CLIENT_DLL
+	int CapabilitiesGet( void ) { return bits_CAP_WEAPON_MELEE_ATTACK1; }
+#endif
 	virtual void Operator_HandleAnimEvent( animevent_t *pEvent, CBaseCombatCharacter *pOperator );
 	void HandleAnimEventMeleeHit( animevent_t *pEvent, CBaseCombatCharacter *pOperator );
 	int WeaponMeleeAttack1Condition( float flDot, float flDist );
