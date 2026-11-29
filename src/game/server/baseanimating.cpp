@@ -3842,3 +3842,24 @@ CON_COMMAND_F(gabe_bone_edit,"Edit visual bones: entity bone pitch yaw roll x y 
  float v[9]; for(int i=0;i<9;++i) { char *end=NULL; double x=strtod(args[i+3],&end); if(!end || end==args[i+3] || *end || !(x>=-180 && x<=180)) return; v[i]=clamp(float(x),i<3?-180.0f:i<6?-50.0f:0.05f,i<3?180.0f:i<6?50.0f:5.0f); }
  a->GabeSetBonePose(bone,v);
 }
+
+// Uniform entity scaling. Physics rebuilds are deliberately explicit, not per-frame.
+CON_COMMAND_F(gabe_entity_scale, "gabe_entity_scale <entity> <scale> [visual|physics]", FCVAR_GAMEDLL)
+{
+ CBasePlayer *p=UTIL_GetCommandClient();
+ if(!p || !UTIL_IsCommandIssuedByServerAdmin() || args.ArgC()!=4) return;
+ CBaseEntity *e=UTIL_EntityByIndex(atoi(args[1]));
+ if(!e || e->IsPlayer() || (e->GetAbsOrigin()-p->GetAbsOrigin()).LengthSqr()>1024.0f*1024.0f) return;
+ CBaseAnimating *a=e->GetBaseAnimating(); if(!a) return;
+ char *end=NULL; double raw=strtod(args[2],&end); if(end==args[2] || *end || !(raw>=0.25 && raw<=4.0)) return;
+ float scale=float(raw);
+ if(!Q_stricmp(args[3],"visual")) { if(a->VPhysicsGetObject() && !a->IsRagdoll()) { Warning("Use physics scaling for physics props.\n"); return; } a->SetModelScale(scale); return; }
+ if(Q_stricmp(args[3],"physics")) return;
+ if(!FClassnameIs(e,"prop_physics") && !FClassnameIs(e,"prop_physics_override")) { Warning("Physics scaling currently supports single-solid physics props only.\n"); return; }
+ IPhysicsObject *obj=e->VPhysicsGetObject(); vcollide_t *vc=modelinfo->GetVCollide(e->GetModelIndex());
+ if(!obj || !vc || vc->solidCount!=1 || obj->IsAttachedToConstraint(false) || e->GetMoveParent()) return;
+ if(obj->GetGameFlags() & FVPHYSICS_PLAYER_HELD) return;
+ if(a->GetModelScale()==scale) return;
+ Vector vel; AngularImpulse ang; obj->GetVelocity(&vel,&ang); unsigned short flags=obj->GetGameFlags();
+ if(UTIL_CreateScaledPhysObject(a,scale)) { IPhysicsObject *n=e->VPhysicsGetObject(); if(n) {n->SetGameFlags(flags); if(n->IsMotionEnabled()) n->SetVelocity(&vel,&ang);} }
+}

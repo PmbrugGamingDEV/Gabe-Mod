@@ -825,6 +825,7 @@
             "Magnetise" "mtool_mode magnetise"
             "Weight" "mtool_mode weight"
             "Physical Properties" "mtool_mode physicalproperties"
+            "Prop / Ragdoll Scale (visual)" "mtool_mode scale"
             "Stacker" "mtool_mode stacker"
             "Emitter" "mtool_mode emitter"
             "Lamp" "mtool_mode lamp"

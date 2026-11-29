@@ -1072,6 +1072,7 @@ public:
         }
         else if (!Q_stricmp(mode, "balloon")) AddSlider("balloon_lift", "Lift", 100, 1000, 300, true);
         else if (!Q_stricmp(mode, "weight")) AddSlider("weight", "Mass (kg)", 1, 5000, 50, true);
+        else if (!Q_stricmp(mode, "scale")) AddSlider("scale", "Visual scale (x)", 0.1f, 5.0f, 1.0f);
         else if (!Q_stricmp(mode, "stacker")) { AddSlider("stack_count", "Copies", 1, 12, 4, true); AddSlider("stack_gap", "Spacing", 1, 128, 2, true); }
         else if (!Q_stricmp(mode, "physicalproperties")) AddSlider("damping", "Damping", 0, 20, 0.5f);
         else if (!Q_stricmp(mode, "elastic") || !Q_stricmp(mode, "hydraulic") || !Q_stricmp(mode, "muscle") || !Q_stricmp(mode, "winch") || !Q_stricmp(mode, "motor") || !Q_stricmp(mode, "hoverball") || !Q_stricmp(mode, "buoyancy") || !Q_stricmp(mode, "keepupright") || !Q_stricmp(mode, "magnetise")) {
@@ -1513,6 +1514,16 @@ public:
                 AddSetting("Weight: 500", "gabe_mtool_setting weight 500");
                 AddSetting("Weight: 1000", "gabe_mtool_setting weight 1000");
                 AddSetting("Weight: 5000", "gabe_mtool_setting weight 5000");
+            }
+            else if (!Q_stricmp(mode, "scale"))
+            {
+                desc = "Left click scales a prop or ragdoll model; right click resets to 1x. VPhysics collision shapes are NOT resized.";
+                AddSetting("Scale: 0.25x", "gabe_mtool_setting scale 0.25");
+                AddSetting("Scale: 0.5x", "gabe_mtool_setting scale 0.5");
+                AddSetting("Scale: 1x", "gabe_mtool_setting scale 1");
+                AddSetting("Scale: 2x", "gabe_mtool_setting scale 2");
+                AddSetting("Scale: 3x", "gabe_mtool_setting scale 3");
+                AddSetting("Scale: 5x", "gabe_mtool_setting scale 5");
             }
             else if (!Q_stricmp(mode, "physicalproperties"))
             {

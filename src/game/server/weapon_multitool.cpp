@@ -1020,6 +1020,7 @@ enum MultitoolMode_t
 	MODE_LAMP,
 	MODE_BUTTON,
 	MODE_DOOR,
+	MODE_SCALE,
 	MODE_FREEZE,
 	MODE_GRAVITY,
 	MODE_BRAKE,
@@ -1107,6 +1108,7 @@ MultitoolMode_t StringToMode(const char* psz)
 	if (!Q_stricmp(psz, "copyproperties")) return MODE_COPYPROPERTIES;
 	if (!Q_stricmp(psz, "proximity")) return MODE_PROXIMITY;
 	if (!Q_stricmp(psz, "timer")) return MODE_TIMER;
+	if (!Q_stricmp(psz, "scale")) return MODE_SCALE;
 	return MODE_MAX;
 }
 
@@ -1125,6 +1127,7 @@ bool GabeMultitool_SelectMode(const char* mode)
 }
 
 // Extended sandbox tools. Each persistent device is an undoable server entity.
+ConVar mtool_scale("mtool_scale", "1", FCVAR_ARCHIVE, "Visual prop/ragdoll scale (not VPhysics collision)", true, 0.1f, true, 5.0f);
 ConVar mtool_weight("mtool_weight", "50", FCVAR_ARCHIVE, "Mass in kg", true, 1, true, 5000);
 ConVar mtool_gravity("mtool_gravity", "1", FCVAR_ARCHIVE, "Gravity for physical properties tool");
 ConVar mtool_damping("mtool_damping", "0.5", FCVAR_ARCHIVE, "Linear/angular damping", true, 0, true, 20);
@@ -1296,6 +1299,7 @@ LIST_ENTRY(Emitter),
 LIST_ENTRY(Lamp),
 LIST_ENTRY(Buttons),
 LIST_ENTRY(Door),
+LIST_ENTRY(Scale),
 LIST_ENTRY(FREEZE),
 LIST_ENTRY(GRAVITY),
 LIST_ENTRY(BRAKE),
@@ -3182,6 +3186,27 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 	pEnt = tr.m_pEnt;
 	if (mode >= MODE_WHEEL && mode < MODE_MAX) { ApplyConstructionTool(player, pEnt, tr, secondary); return; }
 	if (!pEnt) return;
+	if (mode == MODE_SCALE)
+	{
+		// This is visual scaling only. Source VPhysics meshes remain original size.
+		if (pEnt->IsWorld() || pEnt->IsPlayer() || pEnt->IsNPC() ||
+			(!FClassnameIs(pEnt, "prop_physics") &&
+			 !FClassnameIs(pEnt, "prop_physics_multiplayer") &&
+			 !FClassnameIs(pEnt, "prop_ragdoll") &&
+			 !FClassnameIs(pEnt, "physics_prop_ragdoll")))
+		{
+			CGabeServerFuncs::HudText(player, "Scale tool: props and ragdolls only.", 255, 120, 100);
+			return;
+		}
+		CBaseAnimating* anim = pEnt->GetBaseAnimating();
+		if (!anim) return;
+		const float requested = secondary ? 1.0f : mtool_scale.GetFloat();
+		anim->SetModelScale(requested, 0.0f);
+		CGabeServerFuncs::HudText(player,
+			UTIL_VarArgs("Visual scale: %.2fx (VPhysics remains unscaled)", requested),
+			200, 255, 160);
+		return;
+	}
 	if (mode == MODE_EMITTER || mode == MODE_LAMP)
 	{
 		if (secondary) return;
@@ -3712,7 +3737,12 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 		char* end = NULL;
 		double number = strtod(value, &end);
 		if (end == value || *end || !(number >= -1000000.0 && number <= 1000000.0)) return false;
-		if (!Q_stricmp(property, "weight"))
+		if (!Q_stricmp(property, "scale"))
+		{
+			if (number < 0.1 || number > 5.0) return false;
+			mtool_scale.SetValue((float)number);
+		}
+		else if (!Q_stricmp(property, "weight"))
 		{
 			m_flToolWeight = clamp((float)number, 1.0f, 5000.0f);
 		}

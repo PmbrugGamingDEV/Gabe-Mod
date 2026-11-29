@@ -6070,7 +6070,11 @@ bool UTIL_CreateScaledPhysObject( CBaseAnimating *pInstance, float flScale )
 	{
 		pNewObject = physenv->CreatePolyObject( pNewCollide, surfaceProp, pInstance->GetAbsOrigin(), pInstance->GetAbsAngles(), &tmpSolid.params );
 	}
-	Assert( pNewObject );
+	if ( !pNewObject )
+	{
+		if ( flScale != 1.0f ) physcollision->DestroyCollide( pNewCollide );
+		return false;
+	}
 
 	pInstance->VPhysicsDestroyObject();
 	pInstance->VPhysicsSetObject( pNewObject );

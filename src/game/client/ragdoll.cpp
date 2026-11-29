@@ -637,6 +637,19 @@ void C_ServerRagdoll::BuildTransformations( CStudioHdr *hdr, Vector *pos, Quater
 		//	ApplyBoneMatrixTransform( GetBoneForWrite( i ) );
 		}
 	}
+	// Visual-only uniform scale around the ragdoll entity origin.
+	const float gabeScale=GetModelScale();
+	if(gabeScale!=1.0f)
+	{
+		const Vector origin=GetAbsOrigin();
+		for(int b=0;b<hdr->numbones();++b)
+		{
+			if(!(hdr->boneFlags(b)&boneMask)) continue;
+			matrix3x4_t &m=GetBoneForWrite(b);
+			for(int r=0;r<3;++r) { for(int c=0;c<3;++c) m[r][c]*=gabeScale; m[r][3]=origin[r]+(m[r][3]-origin[r])*gabeScale; }
+		}
+	}
+
 }
 
 IPhysicsObject *C_ServerRagdoll::GetElement( int elementNum ) 
