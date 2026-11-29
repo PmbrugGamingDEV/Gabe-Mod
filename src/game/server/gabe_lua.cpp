@@ -3,6 +3,8 @@
 #include "igamesystem.h"
 #include "filesystem.h"
 #include "player.h"
+#include "basecombatweapon.h"
+#include "in_buttons.h"
 #include "entitylist.h"
 #include "util.h"
 #include "vphysics_interface.h"
@@ -237,7 +239,26 @@ static int LMotion(lua_State *L) {
 }
 static int LIsPlayer(lua_State *L) { CBaseEntity *e=LuaEntity(L,1); lua_pushboolean(L,e&&e->IsPlayer()); return 1; }
 static int LIsNPC(lua_State *L) { CBaseEntity *e=LuaEntity(L,1); lua_pushboolean(L,e&&e->IsNPC()); return 1; }
+static int LActiveWeapon(lua_State *L) {
+    CBasePlayer *p=ToBasePlayer(LuaEntity(L,1));
+    CBaseCombatWeapon *w=p?p->GetActiveWeapon():NULL;
+    if(w) lua_pushinteger(L,w->entindex()); else lua_pushnil(L); return 1;
+}
+static int LButtons(lua_State *L) {
+    CBasePlayer *p=ToBasePlayer(LuaEntity(L,1));
+    lua_pushinteger(L,p?p->m_nButtons:0); return 1;
+}
+static int LOwner(lua_State *L) {
+    CBaseEntity *e=LuaEntity(L,1); CBaseEntity *o=e?e->GetOwnerEntity():NULL;
+    if(o) lua_pushinteger(L,o->entindex()); else lua_pushnil(L); return 1;
+}
+static int LGiveWeapon(lua_State *L) {
+    CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); const char *name=luaL_checkstring(L,2);
+    CBaseEntity *w=p && !Q_strnicmp(name,"weapon_",7)?p->GiveNamedItem(name):NULL;
+    if(w) lua_pushinteger(L,w->entindex()); else lua_pushnil(L); return 1;
+}
 static const luaL_Reg api[] = {
+    {"activeweapon",LActiveWeapon},{"buttons",LButtons},{"owner",LOwner},{"giveweapon",LGiveWeapon},
     {"handle",LHandle},{"resolve",LResolve},{"angles",LAngles},{"physicsmass",LPhysicsMass},{"motion",LMotion},{"isplayer",LIsPlayer},{"isnpc",LIsNPC},
     {"getcvar",LCvarGet},
     {"valid",LValid},{"alive",LAlive},{"name",LName},{"team",LTeam},{"armor",LArmor},
@@ -275,6 +296,7 @@ static void LuaInit()
     LuaRunFile("includes/modules/entity.lua");
     LuaRunFile("includes/modules/concommand.lua");
     LuaRunFile("includes/modules/cvar.lua");
+    LuaRunFile("includes/modules/scripted.lua");
 }
 static void LuaHook(const char *name)
 {
