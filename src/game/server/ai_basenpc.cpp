@@ -3113,7 +3113,7 @@ void CAI_BaseNPC::UpdateEfficiency(bool bInPVS)
 
 	//---------------------------------
 
-	CBasePlayer* pPlayer = AI_GetSinglePlayer();
+	CBasePlayer* pPlayer = UTIL_GetNearestPlayer(GetAbsOrigin());
 	static Vector vPlayerEyePosition;
 	static Vector vPlayerForward;
 	static int iPrevFrame = -1;
@@ -3357,7 +3357,7 @@ void CAI_BaseNPC::UpdateSleepState(bool bInPVS)
 {
 	if (GetSleepState() > AISS_AWAKE)
 	{
-		CBasePlayer* pLocalPlayer = AI_GetSinglePlayer();
+		CBasePlayer* pLocalPlayer = UTIL_GetNearestPlayer(GetAbsOrigin());
 		if (!pLocalPlayer)
 		{
 			if (gpGlobals->maxClients > 1)
@@ -3557,7 +3557,7 @@ void CAI_BaseNPC::RebalanceThinks()
 
 		int i;
 
-		CBasePlayer* pPlayer = AI_GetSinglePlayer();
+		CBasePlayer* pPlayer = UTIL_GetNearestPlayer(GetAbsOrigin());
 		Vector vPlayerForward;
 		Vector vPlayerEyePosition;
 
@@ -3838,7 +3838,7 @@ void CAI_BaseNPC::SetPlayerAvoidState(void)
 
 		GetPlayerAvoidBounds(&vMins, &vMaxs);
 
-		CBasePlayer* pLocalPlayer = AI_GetSinglePlayer();
+		CBasePlayer* pLocalPlayer = UTIL_GetNearestPlayer(GetAbsOrigin());
 
 		if (pLocalPlayer)
 		{

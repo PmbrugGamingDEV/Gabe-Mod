@@ -597,6 +597,35 @@ CBasePlayer *UTIL_GetLocalPlayer( void )
 	return UTIL_PlayerByIndex( 1 );
 }
 
+CBasePlayer *UTIL_GetNearestPlayer( const Vector &origin )
+{
+	CBasePlayer *pNearest = NULL;
+	float best = FLT_MAX;
+	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+	{
+		CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+		if ( !pPlayer || !pPlayer->IsAlive() || pPlayer->IsObserver() ) continue;
+		float dist = (pPlayer->GetAbsOrigin() - origin).LengthSqr();
+		if ( dist < best ) { best = dist; pNearest = pPlayer; }
+	}
+	return pNearest;
+}
+
+CBasePlayer *UTIL_GetNearestVisiblePlayer( CBaseEntity *pLooker, int mask )
+{
+	if ( !pLooker ) return NULL;
+	CBasePlayer *pNearest = NULL;
+	float best = FLT_MAX;
+	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+	{
+		CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+		if ( !pPlayer || !pPlayer->IsAlive() || pPlayer->IsObserver() ) continue;
+		float dist = (pPlayer->GetAbsOrigin() - pLooker->GetAbsOrigin()).LengthSqr();
+		if ( dist < best && pLooker->FVisible( pPlayer, mask ) ) { best = dist; pNearest = pPlayer; }
+	}
+	return pNearest;
+}
+
 //
 // Get the local player on a listen server - this is for multiplayer use only
 // 

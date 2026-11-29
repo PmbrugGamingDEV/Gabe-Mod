@@ -62,6 +62,10 @@ public:
 	void	SecondaryAttack(void);
 	bool	Reload(void);
 
+#ifndef CLIENT_DLL
+	int CapabilitiesGet( void ) { return bits_CAP_WEAPON_RANGE_ATTACK1; }
+#endif
+
 	int		GetMinBurst() { return 2; }
 	int		GetMaxBurst() { return 5; }
 
