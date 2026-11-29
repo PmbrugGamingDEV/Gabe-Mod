@@ -204,7 +204,14 @@ static int LAmmo(lua_State *L) {
     CBasePlayer *p=ToBasePlayer(LuaEntity(L,1)); int n=clamp(luaL_checkint(L,2),0,1000); const char *type=luaL_checkstring(L,3);
     lua_pushinteger(L,p ? p->GiveAmmo(n,type) : 0); return 1;
 }
+static int LCvarGet(lua_State *L)
+{
+    ConVarRef var(luaL_checkstring(L,1));
+    if (var.IsValid()) lua_pushstring(L,var.GetString()); else lua_pushnil(L);
+    return 1;
+}
 static const luaL_Reg api[] = {
+    {"getcvar",LCvarGet},
     {"valid",LValid},{"alive",LAlive},{"name",LName},{"team",LTeam},{"armor",LArmor},
     {"setarmor",LSetArmor},{"teleport",LTeleport},{"velocity",LVelocity},{"force",LForce},
     {"find",LFind},{"center",LCenter},{"ammo",LAmmo},
@@ -237,6 +244,8 @@ static void LuaInit()
     LuaRunFile("includes/modules/timer.lua");
     LuaRunFile("includes/modules/gamemode.lua");
     LuaRunFile("includes/modules/entity.lua");
+    LuaRunFile("includes/modules/concommand.lua");
+    LuaRunFile("includes/modules/cvar.lua");
 }
 static void LuaHook(const char *name)
 {
@@ -324,5 +333,26 @@ CON_COMMAND(lua_reload, "Reset Lua state and rerun server autorun scripts")
 {
     if (!UTIL_IsCommandIssuedByServerAdmin() || !g_LevelReady) return;
     LuaClose(); LuaInit(); LuaAutorun(); LuaLoadMode(); LuaHook("InitPostEntity");
+}
+CON_COMMAND(lua_command, "Dispatch an installed Lua command (server admin only)")
+{
+    if (!UTIL_IsCommandIssuedByServerAdmin() || !g_Lua || !gabe_lua_enable.GetBool() || args.ArgC()<2) return;
+    int top=lua_gettop(g_Lua);
+    lua_getglobal(g_Lua,"concommand");
+    if(lua_istable(g_Lua,-1))
+    {
+        lua_getfield(g_Lua,-1,"Dispatch");
+        if(lua_isfunction(g_Lua,-1))
+        {
+            CBasePlayer *p=UTIL_GetCommandClient();
+            lua_pushinteger(g_Lua,p?p->entindex():0);
+            lua_pushstring(g_Lua,args[1]);
+            char tail[512]="";
+            for(int i=2;i<args.ArgC();++i) { if(i>2) Q_strncat(tail," ",sizeof(tail)); Q_strncat(tail,args[i],sizeof(tail)); }
+            lua_pushstring(g_Lua,tail);
+            LuaProtectedCall(g_Lua,3,0);
+        }
+    }
+    lua_settop(g_Lua,top);
 }
 #endif // _WIN64
