@@ -390,17 +390,39 @@ void CWeaponAR2::FireNPCPrimaryAttack( CBaseCombatCharacter *pOperator, bool bUs
 }
 void CWeaponAR2::Operator_ForceNPCFire( CBaseCombatCharacter *pOperator, bool bSecondary )
 {
-	if ( bSecondary || !pOperator || !pOperator->MyNPCPointer() ) return;
+	if ( !pOperator || !pOperator->MyNPCPointer() ) return;
+	if ( bSecondary ) { FireNPCSecondaryAttack(pOperator, true); return; }
 	m_iClip1++;
 	FireNPCPrimaryAttack( pOperator, true );
 }
 void CWeaponAR2::Operator_HandleAnimEvent( animevent_t *pEvent, CBaseCombatCharacter *pOperator )
 {
+	if ( pEvent->event == EVENT_WEAPON_AR2_ALTFIRE ) { FireNPCSecondaryAttack(pOperator, false); return; }
 	if ( pEvent->event == EVENT_WEAPON_AR2 )
 	{
 		FireNPCPrimaryAttack( pOperator, false );
 		return;
 	}
 	BaseClass::Operator_HandleAnimEvent( pEvent, pOperator );
+}
+#endif
+
+#ifndef CLIENT_DLL
+void CWeaponAR2::FireNPCSecondaryAttack( CBaseCombatCharacter *pOperator, bool bUseWeaponAngles )
+{
+	CAI_BaseNPC *pNPC = pOperator ? pOperator->MyNPCPointer() : NULL;
+	if ( !pNPC ) return;
+	Vector origin = pOperator->Weapon_ShootPosition(), direction;
+	QAngle angles;
+	if ( bUseWeaponAngles && GetAttachment("muzzle", origin, angles) )
+		AngleVectors(angles, &direction);
+	else
+	{
+		if ( !pNPC->GetEnemy() ) return;
+		direction = pNPC->GetEnemy()->BodyTarget(origin) - origin;
+		VectorNormalize(direction);
+	}
+	CreateCombineBall(origin, direction * 1000.0f, sk_weapon_ar2_alt_fire_radius.GetFloat(), sk_weapon_ar2_alt_fire_mass.GetFloat(), sk_weapon_ar2_alt_fire_duration.GetFloat(), pNPC);
+	WeaponSound(WPN_DOUBLE);
 }
 #endif

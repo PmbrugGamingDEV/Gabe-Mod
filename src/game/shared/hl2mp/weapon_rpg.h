@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -178,6 +178,11 @@ public:
 	void	Precache( void );
 
 	void	PrimaryAttack( void );
+#ifndef CLIENT_DLL
+	int CapabilitiesGet( void ) { return bits_CAP_WEAPON_RANGE_ATTACK1; }
+	int WeaponRangeAttack1Condition( float flDot, float flDist );
+	void Operator_HandleAnimEvent( animevent_t *pEvent, CBaseCombatCharacter *pOperator );
+#endif
 	void	SecondaryAttack( void );
 	virtual float GetFireRate( void ) { return 1; };
 	void	ItemPostFrame( void );

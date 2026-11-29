@@ -6,6 +6,9 @@
 
 #include "cbase.h"
 #include "npcevent.h"
+#ifndef CLIENT_DLL
+#include "ai_basenpc.h"
+#endif
 #include "in_buttons.h"
 #include "weapon_rpg.h"
 #ifndef CLIENT_DLL
@@ -1433,6 +1436,12 @@ acttable_t	CWeaponRPG::m_acttable[] =
 	{ ACT_MP_RELOAD_CROUCH,				ACT_HL2MP_GESTURE_RELOAD_RPG,		false },
 
 	{ ACT_MP_JUMP,						ACT_HL2MP_JUMP_RPG,					false },
+	{ ACT_RANGE_ATTACK1, ACT_RANGE_ATTACK_RPG, true },
+	{ ACT_IDLE, ACT_IDLE_RPG, true },
+	{ ACT_IDLE_ANGRY, ACT_IDLE_ANGRY_RPG, true },
+	{ ACT_WALK, ACT_WALK_RPG, true },
+	{ ACT_RUN, ACT_RUN_RPG, true },
+	{ ACT_COVER_LOW, ACT_COVER_LOW_RPG, false },
 };
 
 IMPLEMENT_ACTTABLE(CWeaponRPG);
@@ -2458,3 +2467,41 @@ void CLaserDot::OnDataChanged(DataUpdateType_t updateType)
 }
 
 #endif	//CLIENT_DLL
+
+#ifndef CLIENT_DLL
+int CWeaponRPG::WeaponRangeAttack1Condition( float flDot, float flDist )
+{
+	if ( m_hMissile != NULL || m_flNextPrimaryAttack > gpGlobals->curtime ) return 0;
+	if ( flDist < m_fMinRange1 ) return COND_TOO_CLOSE_TO_ATTACK;
+	if ( flDist > m_fMaxRange1 ) return COND_TOO_FAR_TO_ATTACK;
+	if ( flDot < 0.5f ) return COND_NOT_FACING_ATTACK;
+	return COND_CAN_RANGE_ATTACK1;
+}
+void CWeaponRPG::Operator_HandleAnimEvent( animevent_t *pEvent, CBaseCombatCharacter *pOperator )
+{
+	if ( pEvent->event != EVENT_WEAPON_SMG1 )
+	{
+		BaseClass::Operator_HandleAnimEvent( pEvent, pOperator );
+		return;
+	}
+	CAI_BaseNPC *pNPC = pOperator ? pOperator->MyNPCPointer() : NULL;
+	if ( !pNPC || m_hMissile != NULL || !pNPC->GetEnemy() ) return;
+	Vector origin = pOperator->Weapon_ShootPosition();
+	Vector direction = pNPC->GetActualShootTrajectory( origin );
+	trace_t tr;
+	UTIL_TraceHull( origin, origin + direction * 120.0f, Vector(-12,-12,-12), Vector(12,12,12), MASK_NPCSOLID, pOperator, COLLISION_GROUP_NONE, &tr );
+	if ( tr.fraction < 1.0f ) return;
+	QAngle angles;
+	VectorAngles( direction, angles );
+	CMissile *pMissile = CMissile::Create( origin, angles, pOperator->edict() );
+	if ( !pMissile ) return;
+	pMissile->m_hOwner = this;
+	pMissile->SetGracePeriod( 0.5f );
+	m_hMissile = pMissile;
+	m_flNextPrimaryAttack = gpGlobals->curtime + 4.0f;
+	m_bGuiding = false;
+	if ( m_hLaserDot ) m_hLaserDot->TurnOff();
+	WeaponSound( SINGLE_NPC );
+	pOperator->DoMuzzleFlash();
+}
+#endif
