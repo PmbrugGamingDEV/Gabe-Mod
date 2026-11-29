@@ -1890,8 +1890,9 @@ QAngle CNPC_FloorTurret::PreferredCarryAngles( void )
 	static QAngle g_prefAngles;
 
 	Vector vecUserForward;
-	CBasePlayer *pPlayer = AI_GetSinglePlayer();
-	pPlayer->EyeVectors( &vecUserForward );
+	CBasePlayer *pPlayer = UTIL_GetNearestPlayer(GetAbsOrigin());
+	if ( pPlayer ) pPlayer->EyeVectors( &vecUserForward );
+	else AngleVectors( GetAbsAngles(), &vecUserForward );
 
 	// If we're looking up, then face directly forward
 	if ( vecUserForward.z >= 0.0f )
