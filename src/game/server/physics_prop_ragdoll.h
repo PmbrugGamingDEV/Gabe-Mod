@@ -11,6 +11,7 @@
 #endif
 
 #include "ragdoll_shared.h"
+#include "baseflex.h"
 #include "player_pickup.h"
 
 
@@ -19,9 +20,9 @@
 //-----------------------------------------------------------------------------
 
 // UNDONE: Move this to a private header
-class CRagdollProp : public CBaseAnimating, public CDefaultPlayerPickupVPhysics
+class CRagdollProp : public CBaseFlex, public CDefaultPlayerPickupVPhysics
 {
-	DECLARE_CLASS( CRagdollProp, CBaseAnimating );
+	DECLARE_CLASS( CRagdollProp, CBaseFlex );
 
 public:
 	CRagdollProp( void );

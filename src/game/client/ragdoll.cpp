@@ -6,6 +6,7 @@
 //===========================================================================//
 
 #include "cbase.h"
+#include "c_baseflex.h"
 #include "mathlib/vmatrix.h"
 #include "ragdoll_shared.h"
 #include "bone_setup.h"
@@ -371,10 +372,10 @@ CRagdoll *CreateRagdoll(
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-class C_ServerRagdoll : public C_BaseAnimating
+class C_ServerRagdoll : public C_BaseFlex
 {
 public:
-	DECLARE_CLASS( C_ServerRagdoll, C_BaseAnimating );
+	DECLARE_CLASS( C_ServerRagdoll, C_BaseFlex );
 	DECLARE_CLIENTCLASS();
 	DECLARE_INTERPOLATION();
 
@@ -514,12 +515,7 @@ void C_ServerRagdoll::SetupWeights( const matrix3x4_t *pBoneToWorld, int nFlexWe
 	if ( !hdr )
 		return;
 
-	int nFlexDescCount = hdr->numflexdesc();
-	if ( nFlexDescCount )
-	{
-		Assert( !pFlexDelayedWeights );
-		memset( pFlexWeights, 0, nFlexWeightCount * sizeof(float) );
-	}
+	// BaseFlex computes the networked facial expression; do not clear it.
 
 	if ( m_iEyeAttachment > 0 )
 	{
