@@ -1,4 +1,4 @@
-// Gabe-Mod dynamic weather v7 (seasons). Compile this file in BOTH DLLs.
+// Gabe-Mod dynamic weather v8 (seasons and cloud profiles). Compile this file in BOTH DLLs.
 #include "cbase.h"
 #include "gabe_snow_shared.h"
 #include "gabe_snow_math.h"
@@ -69,14 +69,20 @@ ConVar gabe_weather_propcover("gabe_weather_propcover", "1", FCVAR_REPLICATED, "
 ConVar gabe_weather_season_temperature("gabe_weather_season_temperature", "-2", FCVAR_REPLICATED, "Baseline temperature in custom climate mode.", true, -35, false, 0);
 ConVar gabe_weather_season("gabe_weather_season", "4", FCVAR_REPLICATED | FCVAR_ARCHIVE,
     "-1 custom, 0 spring, 1 summer, 2 autumn, 3 winter, 4 cycle.", true, -1, true, 4);
-ConVar gabe_weather_season_length("gabe_weather_season_length", "600", FCVAR_REPLICATED | FCVAR_ARCHIVE,
-    "Simulated seconds per season in cycle mode.", true, 60, true, 3600);
+ConVar gabe_weather_season_length("gabe_weather_season_length", "1500", FCVAR_REPLICATED | FCVAR_ARCHIVE,
+    "Simulated seconds per summer or winter.", true, 60, true, 3600);
+ConVar gabe_weather_season_shoulder_length("gabe_weather_season_shoulder_length", "1000", FCVAR_REPLICATED | FCVAR_ARCHIVE,
+    "Simulated seconds per spring or autumn.", true, 60, true, 3600);
 ConVar gabe_weather_season_current("gabe_weather_season_current", "3", FCVAR_REPLICATED,
     "Current server season (-1 custom, 0 spring through 3 winter).", true, -1, true, 3);
 ConVar gabe_weather_season_eta("gabe_weather_season_eta", "0", FCVAR_REPLICATED,
     "Real seconds until the next season (0 if paused or fixed).", true, 0, false, 0);
 
 // V6: clouds, solid ice and server-authoritative surface patches.
+ConVar gabe_weather_cloud_type("gabe_weather_cloud_type", "-1", FCVAR_REPLICATED,
+    "Cloud type: -1 automatic, 0 cirrus, 1 cumulus, 2 altocumulus, 3 stratocumulus, 4 stratus, 5 nimbostratus, 6 cumulonimbus.", true, -1, true, GABE_CLOUD_COUNT-1);
+ConVar gabe_weather_forecast_kind("gabe_weather_forecast_kind", "0", FCVAR_REPLICATED, "Next detailed weather type.", true, 0, true, GABE_KIND_COUNT-1);
+ConVar gabe_weather_forecast_cloud("gabe_weather_forecast_cloud", "0", FCVAR_REPLICATED, "Next automatic cloud type.", true, 0, true, GABE_CLOUD_COUNT-1);
 ConVar gabe_weather_cloud_render("gabe_weather_cloud_render", "1", FCVAR_REPLICATED, "Draw drifting cloud geometry beneath exposed sky surfaces.", true, 0, false, 0);
 ConVar gabe_weather_cloud_height("gabe_weather_cloud_height", "1400", FCVAR_REPLICATED, "Preferred height above the viewpoint for cloud layers.", true, 128, false, 0);
 ConVar gabe_weather_hail_vphysics("gabe_weather_hail_vphysics", "1", FCVAR_REPLICATED, "Use actual VPhysics spheres for new physical hailstones.", true, 0, false, 0);
@@ -722,7 +728,7 @@ public:
         const bool automatic = gabe_weather_auto.GetBool();
         const float scale = clamp(gabe_weather_timescale.GetFloat(), 0.1f, 100000.0f);
         const bool seasonChanged = m_season.Update(gabe_weather_season.GetInt(),
-            gabe_weather_season_length.GetFloat(), automatic ? double(dt) * scale : 0.0);
+            gabe_weather_season_length.GetFloat(), gabe_weather_season_shoulder_length.GetFloat(), automatic ? double(dt) * scale : 0.0);
         if (seasonChanged || now >= m_nextSeasonReport)
         {
             if (gabe_weather_season_current.GetInt() != m_season.Current())
@@ -757,6 +763,10 @@ public:
                 Publish(t);
                 gabe_weather_forecast.SetValue(m_to.mode);
                 gabe_weather_forecast_storm.SetValue(m_to.storm ? 1 : 0);
+                const int kind = Gabe_WeatherKind(m_to.mode, m_to.storm, m_to.intensity, m_to.clouds, m_to.wind);
+                const int cloud = Gabe_ChooseCloud(m_to.mode, m_to.storm, m_to.clouds, m_to.intensity, m_to.humidity);
+                if (gabe_weather_forecast_kind.GetInt() != kind) gabe_weather_forecast_kind.SetValue(kind);
+                if (gabe_weather_forecast_cloud.GetInt() != cloud) gabe_weather_forecast_cloud.SetValue(cloud);
                 gabe_weather_forecast_eta.SetValue(MAX(0.0f, (m_duration - m_elapsed) / scale));
                 m_nextReport = now + 0.25f;
             }
@@ -846,6 +856,39 @@ private:
         s.clouds = wet ? random->RandomFloat(78, 100) : random->RandomFloat(5, 55);
         s.wind = random->RandomFloat(wet ? 9 : 2, s.storm ? 90 : (wet ? 45 : 22)) * profile.windMultiplier;
         s.gust = (s.storm ? random->RandomFloat(25, 75) : random->RandomFloat(0, wet ? 25 : 6)) * profile.windMultiplier;
+        // Add distinct forecast regimes without changing precipitation mode IDs.
+        // The original particle, surface and achievement logic remains authoritative.
+        const float variety = random->RandomFloat(0, 1);
+        if (!wet)
+        {
+            if (variety < 0.15f) { s.clouds = random->RandomFloat(2, 16); }
+            else if (variety < 0.40f) { s.clouds = random->RandomFloat(20, 56); }
+            else if (variety < 0.68f) { s.clouds = random->RandomFloat(76, 100); s.humidity = random->RandomFloat(65, 90); }
+            else if (variety < 0.76f) { s.wind = random->RandomFloat(65, 110); s.gust = random->RandomFloat(35, 75); s.pressure = random->RandomFloat(985, 1005); }
+        }
+        else if (!s.storm && s.mode != GABE_WEATHER_HAIL)
+        {
+            if (variety < 0.22f)
+            {
+                s.intensity = random->RandomFloat(0.15f, 0.44f);
+                s.clouds = random->RandomFloat(55, 82);
+            }
+            else if (variety < 0.43f)
+            {
+                s.clouds = random->RandomFloat(45, 74);
+                s.intensity = random->RandomFloat(0.55f, 1.45f);
+            }
+            else if (variety < 0.70f)
+            {
+                s.intensity = random->RandomFloat(1.9f, 3.2f);
+                s.clouds = random->RandomFloat(88, 100);
+                if (s.mode == GABE_WEATHER_SNOW && variety < 0.52f)
+                {
+                    s.wind = random->RandomFloat(65, 105);
+                    s.gust = random->RandomFloat(35, 65);
+                }
+            }
+        }
         s.dir = AngleNormalizePositive(previous.dir + random->RandomFloat(-65, 65));
         return s;
     }
@@ -1466,8 +1509,8 @@ CON_COMMAND_F(gabe_snow_set, "Set a server snow parameter (admin only).", FCVAR_
       &gabe_weather_hail_physics,&gabe_weather_hail_rate,&gabe_weather_hail_bounce,&gabe_weather_hail_force,
       &gabe_weather_puddles,&gabe_weather_puddle_amount,&gabe_weather_puddle_rate,&gabe_weather_puddle_evap,&gabe_weather_puddle_depth,
       &gabe_weather_auto,&gabe_weather_timescale,&gabe_weather_lightning,&gabe_weather_thunderstorm,
-      &gabe_weather_propcover,&gabe_weather_season_temperature,&gabe_weather_season,&gabe_weather_season_length,
-      &gabe_weather_cloud_render,&gabe_weather_cloud_height,&gabe_weather_hail_vphysics,&gabe_weather_surface_physics,
+      &gabe_weather_propcover,&gabe_weather_season_temperature,&gabe_weather_season,&gabe_weather_season_length,&gabe_weather_season_shoulder_length,&gabe_weather_cloud_type,
+      &gabe_weather_cloud_render,&gabe_weather_cloud_height,&gabe_weather_clouds,&gabe_weather_hail_vphysics,&gabe_weather_surface_physics,
       &gabe_weather_freeze_rate,&gabe_weather_thaw_rate,&gabe_weather_slush_drag,&gabe_weather_puddle_drag,
       &gabe_weather_ice_collision,&gabe_weather_surface_radius };
     char* end = NULL;
@@ -1550,7 +1593,14 @@ static const GabeWeatherWeaponPreset g_WeatherWeaponPresets[] =
     { "Thunderstorm", GABE_WEATHER_RAIN,   16.0f, 2.5f, 100.0f, 98.0f,  985.0f,  60.0f,  45.0f, true },
     { "Blizzard",     GABE_WEATHER_SNOW,  -18.0f, 3.0f, 100.0f, 95.0f,  985.0f,  90.0f,  55.0f, false },
     { "Hailstorm",    GABE_WEATHER_HAIL,    3.0f, 3.0f, 100.0f, 98.0f,  980.0f,  75.0f,  60.0f, true },
-    { "Windstorm",    GABE_WEATHER_CLEAR,  10.0f, 0.0f,  65.0f, 60.0f,  990.0f, 110.0f,  90.0f, false }
+    { "Windstorm",    GABE_WEATHER_CLEAR,  10.0f, 0.0f,  65.0f, 60.0f,  990.0f, 110.0f,  90.0f, false },
+    { "Partly cloudy",GABE_WEATHER_CLEAR,  19.0f, 0.0f,  40.0f, 50.0f, 1020.0f,  10.0f,   5.0f, false },
+    { "Overcast",     GABE_WEATHER_CLEAR,  12.0f, 0.0f,  94.0f, 80.0f, 1008.0f,  12.0f,   5.0f, false },
+    { "Drizzle",      GABE_WEATHER_RAIN,   10.0f, 0.3f,  75.0f, 90.0f, 1006.0f,   8.0f,   4.0f, false },
+    { "Rain showers", GABE_WEATHER_RAIN,   17.0f, 1.0f,  64.0f, 80.0f, 1005.0f,  18.0f,  12.0f, false },
+    { "Downpour",     GABE_WEATHER_RAIN,   20.0f, 3.0f,  98.0f, 99.0f,  990.0f,  32.0f,  20.0f, false },
+    { "Flurries",     GABE_WEATHER_SNOW,   -4.0f, 0.3f,  65.0f, 78.0f, 1010.0f,   8.0f,   5.0f, false },
+    { "Heavy snow",   GABE_WEATHER_SNOW,   -8.0f, 2.7f,  98.0f, 95.0f,  990.0f,  35.0f,  15.0f, false }
 };
 
 static bool GabeWeatherWeaponAllowed(CBasePlayer* player)

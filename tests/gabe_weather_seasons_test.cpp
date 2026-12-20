@@ -7,44 +7,45 @@
 int main()
 {
     GabeSeasonClock clock;
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 0));
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 0));
     assert(clock.Current() == GABE_SEASON_WINTER);
-    assert(clock.Remaining() == 600);
-    assert(!clock.Update(GABE_SEASON_CYCLE, 600, 599));
+    assert(clock.Remaining() == 1500);
+    assert(!clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 1499));
     assert(clock.Remaining() == 1);
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 1));
-    assert(clock.Current() == GABE_SEASON_SPRING);
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 600));
-    assert(clock.Current() == GABE_SEASON_SUMMER);
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 600));
-    assert(clock.Current() == GABE_SEASON_AUTUMN);
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 600));
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 1));
+    assert(clock.Current() == GABE_SEASON_SPRING && clock.Remaining() == 1000);
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 1000));
+    assert(clock.Current() == GABE_SEASON_SUMMER && clock.Remaining() == 1500);
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 1500));
+    assert(clock.Current() == GABE_SEASON_AUTUMN && clock.Remaining() == 1000);
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 1000));
     assert(clock.Current() == GABE_SEASON_WINTER);
 
-    // Full years do not change the current season; time may jump many years.
-    assert(!clock.Update(GABE_SEASON_CYCLE, 600, 2400 * 1000));
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 1200 + 150));
+    assert(!clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 5000 * 1000));
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 2750));
     assert(clock.Current() == GABE_SEASON_SUMMER);
-    assert(clock.Remaining() == 450);
-    assert(!clock.Update(GABE_SEASON_CYCLE, 1200, 0)); // paused, preserve phase
-    assert(clock.Remaining() == 900);
-    assert(!clock.Update(GABE_SEASON_CYCLE, 1200, 0));
-    assert(clock.Remaining() == 900);
+    assert(clock.Remaining() == 1250);
+    assert(!clock.Update(GABE_SEASON_CYCLE, 3000, 1000, 0));
+    assert(clock.Remaining() == 2500);
+    assert(!clock.Update(GABE_SEASON_CYCLE, 3000, 1000, 0));
+    assert(clock.Remaining() == 2500);
+    // A nearly complete year can wrap back to the starting season.
+    assert(!clock.Update(GABE_SEASON_CYCLE, 3000, 1000, 7990));
+    assert(clock.Current() == GABE_SEASON_SUMMER && clock.Remaining() == 2510);
 
-    assert(clock.Update(GABE_SEASON_AUTUMN, 600, 10000));
-    assert(clock.Current() == GABE_SEASON_AUTUMN);
-    assert(clock.Remaining() == 0);
-    assert(!clock.Update(GABE_SEASON_AUTUMN, 600, 10000));
-    assert(clock.Update(GABE_SEASON_CYCLE, 600, 0));
-    assert(clock.Current() == GABE_SEASON_AUTUMN);
-    assert(clock.Remaining() == 600);
-    assert(clock.Update(GABE_SEASON_CUSTOM, 600, 10000));
-    assert(clock.Current() == GABE_SEASON_CUSTOM);
-    assert(clock.Remaining() == 0);
-    assert(clock.Update(GABE_SEASON_CYCLE, 1, 0));
-    assert(clock.Current() == GABE_SEASON_WINTER);
-    assert(clock.Remaining() == 60);
-    assert(!clock.Update(GABE_SEASON_CYCLE, 100000, 0));
+    assert(clock.Update(GABE_SEASON_AUTUMN, 1500, 1000, 10000));
+    assert(clock.Current() == GABE_SEASON_AUTUMN && clock.Remaining() == 0);
+    assert(!clock.Update(GABE_SEASON_AUTUMN, 1500, 1000, 10000));
+    assert(clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 0));
+    assert(clock.Current() == GABE_SEASON_AUTUMN && clock.Remaining() == 1000);
+    assert(!clock.Update(GABE_SEASON_CYCLE, 1500, 1000, 250));
+    assert(!clock.Update(GABE_SEASON_CYCLE, 1500, 2000, 0));
+    assert(clock.Remaining() == 1500);
+    assert(clock.Update(GABE_SEASON_CUSTOM, 1500, 1000, 10000));
+    assert(clock.Current() == GABE_SEASON_CUSTOM && clock.Remaining() == 0);
+    assert(clock.Update(GABE_SEASON_CYCLE, 1, 1, 0));
+    assert(clock.Current() == GABE_SEASON_WINTER && clock.Remaining() == 60);
+    assert(!clock.Update(GABE_SEASON_CYCLE, 100000, 100000, 0));
     assert(clock.Remaining() == 3600);
 
     const GabeSeasonProfile spring = Gabe_SeasonProfile(GABE_SEASON_SPRING, 0);

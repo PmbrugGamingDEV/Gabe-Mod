@@ -6,6 +6,7 @@
 #include "tier1/convar.h"
 #include "mathlib/vector.h"
 #include "gabe_weather_seasons.h"
+#include "gabe_weather_types.h"
 
 // A bounded authoritative set of deformations shared by clients and server.
 enum { GABE_SNOW_PAGE_STAMPS = 256, GABE_SNOW_PAGES = 2,
@@ -16,9 +17,8 @@ extern ConVar gabe_snow_fallspeed, gabe_snow_windspeed, gabe_snow_winddir;
 extern ConVar gabe_snow_tracks, gabe_snow_physics, gabe_snow_footsteps, gabe_snow_refill;
 extern ConVar gabe_snow_melt_when_off;
 
-enum GabeWeatherMode { GABE_WEATHER_LEGACY=-1, GABE_WEATHER_CLEAR=0, GABE_WEATHER_RAIN=1, GABE_WEATHER_SNOW=2, GABE_WEATHER_HAIL=3 };
 extern ConVar gabe_weather_mode, gabe_weather_intensity, gabe_weather_rain_speed;
-extern ConVar gabe_weather_season, gabe_weather_season_length;
+extern ConVar gabe_weather_season, gabe_weather_season_length, gabe_weather_season_shoulder_length;
 extern ConVar gabe_weather_season_current, gabe_weather_season_eta;
 extern ConVar gabe_weather_hail_speed, gabe_weather_hail_size, gabe_weather_gust;
 extern ConVar gabe_weather_gust_period, gabe_weather_wind_physics;
@@ -32,7 +32,8 @@ extern ConVar gabe_weather_puddle_rate, gabe_weather_puddle_evap, gabe_weather_p
 enum { GABE_SURFACE_MAX = 128, GABE_SURFACE_TILE = 64 };
 enum GabeSurfaceKind { GABE_SURFACE_NONE=0, GABE_SURFACE_PUDDLE=1,
     GABE_SURFACE_SLUSH=2, GABE_SURFACE_PUDDLE_ICE=3, GABE_SURFACE_WATER_ICE=4 };
-extern ConVar gabe_weather_cloud_render, gabe_weather_cloud_height;
+extern ConVar gabe_weather_cloud_render, gabe_weather_cloud_height, gabe_weather_cloud_type;
+extern ConVar gabe_weather_forecast_kind, gabe_weather_forecast_cloud;
 extern ConVar gabe_weather_hail_vphysics, gabe_weather_surface_physics;
 extern ConVar gabe_weather_slush_amount, gabe_weather_ice_amount, gabe_weather_puddle_ice;
 extern ConVar gabe_weather_freeze_rate, gabe_weather_thaw_rate, gabe_weather_slush_drag;

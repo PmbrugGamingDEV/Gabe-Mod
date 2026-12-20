@@ -1005,8 +1005,32 @@ namespace
     static float s_cloudSky=-1.0f,s_cloudDeck=-1.0f,s_cloudTarget=-1.0f;
     static float s_cloudProbe=0,s_cloudLastSky=-100,s_cloudTime=0,s_cloudSetting=-1;
     static Vector s_cloudDrift(0,0,0);
+    static GabeCloudProfile s_cloudVisual;
+    static bool s_cloudVisualReady=false;
+    static int CurrentCloudType()
+    {
+        const int overrideType=gabe_weather_cloud_type.GetInt();
+        if(overrideType>=0)return overrideType;
+        const int mode=Gabe_IsSnowing()?GABE_WEATHER_SNOW:Gabe_WeatherMode();
+        return Gabe_ChooseCloud(mode,gabe_weather_thunderstorm.GetBool(),gabe_weather_clouds.GetFloat(),
+            mode==GABE_WEATHER_SNOW?gabe_snow_intensity.GetFloat():gabe_weather_intensity.GetFloat(),
+            gabe_weather_humidity.GetFloat());
+    }
+    static void BlendCloudProfile(const GabeCloudProfile &target,float dt)
+    {
+        if(!s_cloudVisualReady){s_cloudVisual=target;s_cloudVisualReady=true;return;}
+        const float t=MIN(dt*0.65f,1.0f);
+        s_cloudVisual.tile+=(target.tile-s_cloudVisual.tile)*t;
+        s_cloudVisual.width+=(target.width-s_cloudVisual.width)*t;
+        s_cloudVisual.height+=(target.height-s_cloudVisual.height)*t;
+        s_cloudVisual.altitude+=(target.altitude-s_cloudVisual.altitude)*t;
+        s_cloudVisual.separation+=(target.separation-s_cloudVisual.separation)*t;
+        s_cloudVisual.opacity+=(target.opacity-s_cloudVisual.opacity)*t;
+        s_cloudVisual.tint+=(target.tint-s_cloudVisual.tint)*t;
+        s_cloudVisual.drift+=(target.drift-s_cloudVisual.drift)*t;
+    }
     static void ResetClouds()
-    {s_cloudSky=-1;s_cloudDeck=s_cloudTarget=-1;s_cloudProbe=0;s_cloudLastSky=-100;s_cloudTime=0;s_cloudSetting=-1;s_cloudDrift.Init();}
+    {s_cloudSky=-1;s_cloudDeck=s_cloudTarget=-1;s_cloudProbe=0;s_cloudLastSky=-100;s_cloudTime=0;s_cloudSetting=-1;s_cloudDrift.Init();s_cloudVisualReady=false;}
     static float CloudHash(int x,int y,int layer)
     {
         unsigned int n=(unsigned int)x*73856093u^(unsigned int)y*19349663u^(unsigned int)layer*83492791u;
@@ -1041,7 +1065,9 @@ namespace
             }
         }
         float dt=clamp(now-s_cloudTime,0.0f,0.15f);s_cloudTime=now;
-        s_cloudDrift+=Gabe_WeatherWind(now)*dt*0.4f;
+        BlendCloudProfile(Gabe_CloudProfile(CurrentCloudType()),dt);
+        const GabeCloudProfile &profile=s_cloudVisual;
+        s_cloudDrift+=Gabe_WeatherWind(now)*dt*0.4f*profile.drift;
         s_cloudDeck+=(s_cloudTarget-s_cloudDeck)*MIN(dt*0.5f,1.0f);
         if(now-s_cloudLastSky>12||s_cloudSky<eye.z+20)return;
         float coverage=clamp(gabe_weather_clouds.GetFloat()*0.01f,0.0f,1.0f);
@@ -1050,7 +1076,7 @@ namespace
         if(!mat||mat->IsErrorMaterial())return;
         CUtlVector<CloudCard> cards;
         const float tile=640.0f;
-        float z=MIN(s_cloudSky-8,s_cloudDeck);
+        float z=MIN(s_cloudSky-8,s_cloudDeck+(profile.altitude-1.0f)*gabe_weather_cloud_height.GetFloat());
         if(z<eye.z+12)return;
         for(int layer=1;layer>=0;--layer)
         {
@@ -1065,10 +1091,10 @@ namespace
                 if(alpha<0.015f)continue;
                 CloudCard c;
                 c.center.Init((x+0.5f)*tile+drift.x,(y+0.5f)*tile+drift.y,
-                    z-(layer?0:MIN(100.0f,(z-eye.z)*0.22f)));
-                c.width=tile*(0.85f+CloudHash(x,y,layer+3)*0.55f);
-                c.height=tile*(0.75f+CloudHash(x,y,layer+5)*0.48f);
-                c.alpha=(int)(alpha*(layer?135:170));
+                    z-(layer?0:MIN(360.0f,(z-eye.z)*profile.separation)));
+                c.width=profile.tile*profile.width*(0.85f+CloudHash(x,y,layer+3)*0.55f);
+                c.height=profile.tile*profile.height*(0.75f+CloudHash(x,y,layer+5)*0.48f);
+                c.alpha=(int)MIN(255.0f,alpha*profile.opacity*(layer?135:170));
                 cards.AddToTail(c);
             }
         }
@@ -1078,7 +1104,7 @@ namespace
         IMesh *mesh=context->GetDynamicMesh(true,NULL,NULL,mat);
         if(mesh)
         {
-            int tint=(int)(245-coverage*65-(gabe_weather_thunderstorm.GetBool()?35:0));
+            int tint=(int)clamp(249.0f-coverage*28-profile.tint,75.0f,255.0f);
             CMeshBuilder mb;mb.Begin(mesh,MATERIAL_QUADS,cards.Count());
             for(int i=0;i<cards.Count();++i)
             {
@@ -1402,17 +1428,6 @@ bool Gabe_SnowHitsCover(const Vector& oldPos, const Vector& newPos)
 // layout or custom resource file; the host can open it from any map.
 extern ConVar gabe_weather_audio, gabe_weather_volume, gabe_weather_indoor_volume;
 // Live local report reads the same replicated values that drive the weather.
-static const char* Gabe_WeatherName(int mode, bool storm, float temp)
-{
-    if (storm)return mode == GABE_WEATHER_HAIL ? "Severe hailstorm" : "Thunderstorm";
-    switch (mode)
-    {
-    case GABE_WEATHER_RAIN:return "Rain";
-    case GABE_WEATHER_SNOW:return temp < -8 ? "Snow / freezing conditions" : "Snow";
-    case GABE_WEATHER_HAIL:return "Hail";
-    default:return "Clear / dry";
-    }
-}
 class CGabeWeatherReport :public vgui::Frame
 {
     DECLARE_CLASS_SIMPLE(CGabeWeatherReport, vgui::Frame);
@@ -1451,19 +1466,20 @@ private:
         if (mode < 0)mode = Gabe_IsSnowing() ? GABE_WEATHER_SNOW : 0;
         float temp = gabe_snow_temperature.GetFloat();
         bool storm = gabe_weather_thunderstorm.GetBool();
-        Q_snprintf(text, sizeof(text), "Current: %s   |   %s", Gabe_WeatherName(mode, storm, temp), gabe_weather_auto.GetBool() ? "Automatic" : "Manual");
+        const float intensity = mode == GABE_WEATHER_SNOW ? gabe_snow_intensity.GetFloat() :
+            (mode == GABE_WEATHER_CLEAR ? 0 : gabe_weather_intensity.GetFloat());
+        const int kind=Gabe_WeatherKind(mode,storm,intensity,gabe_weather_clouds.GetFloat(),gabe_snow_windspeed.GetFloat());
+        Q_snprintf(text, sizeof(text), "Current: %s   |   %s", Gabe_WeatherKindName(kind), gabe_weather_auto.GetBool() ? "Automatic" : "Manual");
         m_rows[0]->SetText(text);
         Q_snprintf(text, sizeof(text), "Temperature: %.1f C / %.1f F", temp, temp * 1.8f + 32);
         m_rows[1]->SetText(text);
         Q_snprintf(text, sizeof(text), "Humidity: %.0f%%   |   Pressure: %.0f hPa", gabe_weather_humidity.GetFloat(), gabe_weather_pressure.GetFloat());
         m_rows[2]->SetText(text);
-        Q_snprintf(text, sizeof(text), "Cloud coverage: %.0f%%", gabe_weather_clouds.GetFloat());
+        Q_snprintf(text, sizeof(text), "Clouds: %s | %.0f%%", gabe_weather_clouds.GetFloat()<1.0f?"None":Gabe_CloudProfile(CurrentCloudType()).name, gabe_weather_clouds.GetFloat());
         m_rows[3]->SetText(text);
         // Approximate mph conversion for Source inches/second.
         Q_snprintf(text, sizeof(text), "Wind: %.1f mph  |  Direction: %.0f deg", Gabe_WeatherWind(gpGlobals->curtime).Length() / 17.6f, gabe_snow_winddir.GetFloat());
         m_rows[4]->SetText(text);
-        float intensity = mode == GABE_WEATHER_SNOW ? gabe_snow_intensity.GetFloat() :
-            (mode == 0 ? 0 : gabe_weather_intensity.GetFloat());
         Q_snprintf(text, sizeof(text), "Precipitation multiplier: %.2f", intensity);
         m_rows[5]->SetText(text);
         Q_snprintf(text, sizeof(text), "Snow depth: %.2f units  |  Puddles: %.0f%%", gabe_snow_depth.GetFloat(), gabe_weather_puddle_amount.GetFloat() * 100);
@@ -1483,7 +1499,8 @@ private:
         m_rows[10]->SetText(text);
         if (gabe_weather_auto.GetBool())
         {
-            Q_snprintf(text, sizeof(text), "Forecast: %s", Gabe_WeatherName(gabe_weather_forecast.GetInt(), gabe_weather_forecast_storm.GetBool(), temp));
+            const int cloud=gabe_weather_cloud_type.GetInt()>=0?gabe_weather_cloud_type.GetInt():gabe_weather_forecast_cloud.GetInt();
+            Q_snprintf(text, sizeof(text), "Forecast: %s | %s", Gabe_WeatherKindName(gabe_weather_forecast_kind.GetInt()),Gabe_CloudProfile(cloud).name);
             m_rows[7]->SetText(text);
             Q_snprintf(text, sizeof(text), "Expected conditions in: %.0f sec", gabe_weather_forecast_eta.GetFloat());
             m_rows[8]->SetText(text);
@@ -1518,7 +1535,7 @@ public:
     {
         SetParent(enginevgui->GetPanel(PANEL_CLIENTDLL));
         SetTitle("Gabe-Mod | Dynamic Weather", true);
-        SetSize(870, 706);
+        SetSize(870, 720);
         SetSizeable(false);
         SetDeleteSelfOnClose(false);
         SetMoveable(true);
@@ -1588,19 +1605,23 @@ public:
         AddCheck("Solid frozen water",&gabe_weather_ice_collision,true,590,498);
         AddCheck("Native VPhysics hail spheres",&gabe_weather_hail_vphysics,true,14,521);
         AddSlider("Cloud coverage",&gabe_weather_clouds,0,100,1,true,302,521);
-        AddLabel("Seasons and climate", 14, 547, 260, 20);
+        AddSlider("Cloud type", &gabe_weather_cloud_type, -1, 6, 1, true, 14, 547);
         AddSlider("Season", &gabe_weather_season, -1, 4, 1, true, 14, 573);
         AddLabel("-1 custom / 0 spring / 1 summer", 302, 547, 280, 24);
         AddLabel("2 autumn / 3 winter / 4 cycle", 302, 573, 280, 24);
-        AddSlider("Season length (s)", &gabe_weather_season_length, 60, 3600, 1, true, 590, 547);
-        AddSlider("Custom temp (C)", &gabe_weather_season_temperature, -35, 48, 1, true, 590, 573);
-        m_pDepth = AddLabel("", 14, 608, 740, 22);
-        m_pStatus = AddLabel("Server changes require host or RCON.", 14, 635, 740, 20);
-        AddButton("Refresh", "SnowRefresh", 14, 670, 90);
-        AddButton("Clear snow", "SnowClear", 110, 670, 100);
-        AddButton("Weather report", "WeatherReport", 218, 670, 125);
-        AddButton("Apply", "SnowApply", 690, 670, 80);
-        AddButton("Close", "SnowClose", 778, 670, 80);
+        AddSlider("Summer/winter s", &gabe_weather_season_length, 60, 3600, 1, true, 590, 547);
+        AddSlider("Spring/autumn s", &gabe_weather_season_shoulder_length, 60, 3600, 1, true, 590, 573);
+        AddSlider("Custom temp (C)", &gabe_weather_season_temperature, -35, 48, 1, true, 590, 600);
+        AddLabel("Cloud -1 auto, 0 cirrus, 1 cumulus", 14, 603, 280, 20);
+        AddLabel("2 altocumulus, 3 stratocumulus", 302, 603, 280, 20);
+        AddLabel("4 stratus, 5 nimbo, 6 cumulonimbus", 302, 623, 280, 20);
+        m_pDepth = AddLabel("", 14, 642, 740, 22);
+        m_pStatus = AddLabel("Server changes require host or RCON.", 14, 665, 740, 20);
+        AddButton("Refresh", "SnowRefresh", 14, 690, 90);
+        AddButton("Clear snow", "SnowClear", 110, 690, 100);
+        AddButton("Weather report", "WeatherReport", 218, 690, 125);
+        AddButton("Apply", "SnowApply", 690, 690, 80);
+        AddButton("Close", "SnowClose", 778, 690, 80);
         LoadValues();
     }
 
@@ -1630,6 +1651,8 @@ public:
         {
             Q_snprintf(text, sizeof(text), m_sliders[i].scale >= 1000 ? "%.3f" : "%.2f",
                 float(m_sliders[i].slider->GetValue()) / m_sliders[i].scale);
+            if (m_sliders[i].var == &gabe_weather_cloud_type)
+                Q_snprintf(text, sizeof(text), "%d", m_sliders[i].slider->GetValue());
             m_sliders[i].value->SetText(text);
         }
     }

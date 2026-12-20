@@ -55,19 +55,18 @@ class GabeSeasonClock
 {
 public:
     GabeSeasonClock() : m_mode(-2), m_current(GABE_SEASON_WINTER), m_elapsed(0.0),
-        m_length(600.0) {}
+        m_length(1500.0), m_long(1500.0), m_short(1000.0) {}
 
-    bool Update(int mode, double length, double simulatedSeconds)
+    bool Update(int mode, double longLength, double shortLength, double simulatedSeconds)
     {
         if (mode < GABE_SEASON_CUSTOM) mode = GABE_SEASON_CUSTOM;
         if (mode > GABE_SEASON_CYCLE) mode = GABE_SEASON_CYCLE;
-        if (!(length >= 60.0)) length = 60.0;
-        if (length > 3600.0) length = 3600.0;
         const int oldMode = m_mode, oldSeason = m_current;
-
-        // Preserve the fractional position if the administrator changes length.
-        m_elapsed *= length / m_length;
-        m_length = length;
+        m_long = BoundLength(longLength);
+        m_short = BoundLength(shortLength);
+        const double newLength = Length(m_current);
+        m_elapsed *= newLength / m_length;
+        m_length = newLength;
         if (mode != m_mode)
         {
             m_mode = mode;
@@ -75,19 +74,22 @@ public:
             if (mode != GABE_SEASON_CYCLE) m_current = mode;
             else if (m_current < GABE_SEASON_SPRING || m_current > GABE_SEASON_WINTER)
                 m_current = GABE_SEASON_WINTER;
+            m_length = Length(m_current);
         }
-
         if (m_mode == GABE_SEASON_CYCLE && simulatedSeconds > 0.0)
         {
-            // Reduce by a whole year first, avoiding unbounded loops at high time scales.
-            const double period = 4.0 * m_length;
-            double remainder = fmod(simulatedSeconds, period);
+            const double period = 2.0 * (m_long + m_short);
+            const double remainder = fmod(simulatedSeconds, period);
             if (remainder >= 0.0 && remainder < period)
             {
-                const double total = m_elapsed + remainder;
-                const int steps = (int)(total / m_length);
-                m_current = (m_current + steps) % 4;
-                m_elapsed = total - steps * m_length;
+                m_elapsed += remainder;
+                // Less than one year of new time: at most four rollovers.
+                for (int i = 0; i < 4 && m_elapsed >= m_length; ++i)
+                {
+                    m_elapsed -= m_length;
+                    m_current = (m_current + 1) % 4;
+                    m_length = Length(m_current);
+                }
             }
         }
         return oldMode != m_mode || oldSeason != m_current;
@@ -98,7 +100,17 @@ public:
 
 private:
     int m_mode, m_current;
-    double m_elapsed, m_length;
+    double m_elapsed, m_length, m_long, m_short;
+    static double BoundLength(double seconds)
+    {
+        if (!(seconds >= 60.0)) return 60.0;
+        return seconds > 3600.0 ? 3600.0 : seconds;
+    }
+    double Length(int season) const
+    {
+        return season == GABE_SEASON_SPRING || season == GABE_SEASON_AUTUMN
+            ? m_short : m_long;
+    }
 };
 
 #endif
