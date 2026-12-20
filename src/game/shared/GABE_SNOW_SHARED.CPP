@@ -6,6 +6,7 @@
 #ifndef CLIENT_DLL
 #include "entitylist.h"
 #include "player.h"
+#include "gabe_achievements.h"
 #include "engine/IEngineTrace.h"
 #include "engine/IEngineSound.h"
 #include "recipientfilter.h"
@@ -766,7 +767,14 @@ CON_COMMAND_F(gabe_snow_set,"Set a server snow parameter (admin only).",FCVAR_GA
     double value=strtod(args[2],&end);
     if(end==args[2]||*end||value!=value||value<-100000||value>100000)return;
     for(int i=0;i<ARRAYSIZE(vars);++i)
-      if(!Q_stricmp(args[1],vars[i]->GetName())){vars[i]->SetValue((float)value);return;}
+      if(!Q_stricmp(args[1],vars[i]->GetName()))
+      {
+          const bool wasSnowing = Gabe_IsSnowing();
+          vars[i]->SetValue((float)value);
+          if (!wasSnowing && Gabe_IsSnowing())
+              GabeAchievementProgress(UTIL_GetCommandClient(), GABE_ENABLE_SNOW);
+          return;
+      }
 }
 CON_COMMAND_F(gabe_snow_clear,"Clear snow and all tracks (admin only).",FCVAR_GAMEDLL)
 {

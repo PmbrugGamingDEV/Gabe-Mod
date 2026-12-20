@@ -57,4 +57,7 @@ void RegisterUserMessages( void )
 	RegisterHapticMessages();
 #endif
 	RegisterScriptMessages();
+#ifdef HL2MP
+	usermessages->Register( "GabeAchievement", 4 );
+#endif
 }

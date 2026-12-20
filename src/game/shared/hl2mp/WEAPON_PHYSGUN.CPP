@@ -7,6 +7,9 @@
 
 #include "cbase.h"
 #include "gabe_permissions.h"
+#ifndef CLIENT_DLL
+#include "gabe_achievements.h"
+#endif
 #include "beam_shared.h"
 #ifndef CLIENT_DLL
 #include "player.h"
@@ -1488,6 +1491,8 @@ void CWeaponGravityGun::AttachObject(
 
 #ifndef CLIENT_DLL
 	Pickup_OnPhysGunPickup(pObject, pOwner);
+	if (!Q_strnicmp(pObject->GetClassname(), "prop_physics", 12))
+		GabeAchievementProgress(pOwner, GABE_USE_PHYSGUN);
 #endif
 
 #ifndef CLIENT_DLL

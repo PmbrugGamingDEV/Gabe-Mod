@@ -6,6 +6,7 @@
 //=========================================================
 
 #include "cbase.h"
+#include "gabe_achievements.h"
 #include "hud.h"
 #include "hudelement.h"
 #include "hud_macros.h"
@@ -1040,6 +1041,15 @@ void GabeNotification(
             type,
             duration);
     }
+}
+
+// Use the existing gold achievement notification style and its sound settings.
+void GabeAchievementNotify(const char *title)
+{
+    char text[160];
+    Q_snprintf(text, sizeof(text), "Achievement unlocked: %s", title);
+    GabeNotification(text, GABE_NOTIFY_ACHIEVEMENT, 7.0f);
+    Msg("%s\n", text);
 }
 
 void GabeUndoNotification(const char* name)

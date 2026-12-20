@@ -6,6 +6,7 @@
 //=============================================================================
 
 #include "cbase.h"
+#include "gabe_achievements.h"
 #include "weapon_camera.h"
 #include "hl2mp_player.h"
 #include "util.h"
@@ -194,6 +195,7 @@ void CWeaponCamera::TakeScreenshot(void)
     std::string screenshotCommand = "jpeg " + screenshotname;
 
     engine->ClientCommand(pPlayer->edict(), screenshotCommand.c_str());
+    GabeAchievementProgress(pPlayer, GABE_TAKE_PHOTO);
 
     // Construct the message with the filename
     std::string message = "Screenshot saved: " + screenshotFilename;
