@@ -30,6 +30,8 @@ STUB_WEAPON_CLASS(weapon_fuelcan, WeaponFuelCan, C_BaseCombatWeapon);
 
 STUB_WEAPON_CLASS(weapon_flechettegun, WeaponFlechetteGun, C_BaseHLCombatWeapon);
 
+STUB_WEAPON_CLASS(weapon_wemultitool, WeaponWEMultiTool, C_BaseCombatWeapon);
+
 // Half-Life 1
 
 // Row 0

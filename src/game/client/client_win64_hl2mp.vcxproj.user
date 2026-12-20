@@ -3,14 +3,14 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
     <LocalDebuggerCommand>C:\GabeMod\game\mod_hl2mp_win64.exe</LocalDebuggerCommand>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
-    <LocalDebuggerCommandArguments>-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1920 -h 1080 -windowed</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1920 -h 1080 -fullscreen</LocalDebuggerCommandArguments>
     <LocalDebuggerWorkingDirectory>C:\GabeMod\game</LocalDebuggerWorkingDirectory>
-    <LocalDebuggerCommandArgumentsHistory>-game "C:\GabeMod\game\hl2mp" -dev -w 1920 -h 1080 -windowed|-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1920 -h 1080 -windowed|</LocalDebuggerCommandArgumentsHistory>
+    <LocalDebuggerCommandArgumentsHistory>-game "C:\GabeMod\game\hl2mp" -dev -w 1920 -h 1080 -windowed|-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1920 -h 1080 -windowed|-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1024 -h 768 -fullscreen|-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1920 -h 1080 -fullscreen|</LocalDebuggerCommandArgumentsHistory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
     <LocalDebuggerCommand>C:\GabeMod\game\mod_hl2mp_win64.exe</LocalDebuggerCommand>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
-    <LocalDebuggerCommandArguments>-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1920 -h 1080 -windowed</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>-game "C:\GabeMod\game\mod_hl2mp" -dev -w 1024 -h 768 -fullscreen</LocalDebuggerCommandArguments>
     <LocalDebuggerWorkingDirectory>C:\GabeMod\game</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
 </Project>

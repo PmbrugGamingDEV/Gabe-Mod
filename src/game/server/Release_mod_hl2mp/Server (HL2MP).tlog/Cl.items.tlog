@@ -1,6 +1,7 @@
 C:\GabeMod\src\game\shared\gabe_permissions.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_permissions.obj
 C:\GabeMod\src\game\shared\gabe_sents.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_sents.obj
 C:\GabeMod\src\game\shared\gabe_shared.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_shared.obj
+C:\GabeMod\src\game\shared\gabe_snow_shared.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_snow_shared.obj
 C:\GabeMod\src\game\shared\gabe_sweps.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_sweps.obj
 C:\GabeMod\src\game\shared\gabe_tree.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_tree.obj
 C:\GabeMod\src\game\shared\hl1\hl1_baseweapon_shared.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\hl1_baseweapon_shared.obj
@@ -499,6 +500,7 @@ C:\GabeMod\src\game\server\weapon_stickylauncher.cpp;C:\GabeMod\src\game\server\
 C:\GabeMod\src\game\server\weapon_supergun.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\weapon_supergun.obj
 C:\GabeMod\src\game\server\weapon_thrower.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\weapon_thrower.obj
 C:\GabeMod\src\game\server\weight_button.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\weight_button.obj
+C:\GabeMod\src\game\server\wemtool.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\wemtool.obj
 C:\GabeMod\src\game\server\world.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\world.obj
 C:\GabeMod\src\game\server\hl2\ai_allymanager.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\ai_allymanager.obj
 C:\GabeMod\src\game\server\hl2\ai_behavior_actbusy.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\ai_behavior_actbusy.obj

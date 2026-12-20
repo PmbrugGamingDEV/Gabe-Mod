@@ -2217,6 +2217,12 @@
     <ClInclude Include="..\shared\gabe_tree_shared.h">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\shared\gabe_snow_shared.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_snow_math.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="gamedll_replay.cpp">
@@ -4457,6 +4463,12 @@
     </ClCompile>
     <ClCompile Include="melonracer.cpp">
       <Filter>Source Files\Gabe Mod Files\Gamemodes</Filter>
+    </ClCompile>
+    <ClCompile Include="wemtool.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_snow_shared.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup />

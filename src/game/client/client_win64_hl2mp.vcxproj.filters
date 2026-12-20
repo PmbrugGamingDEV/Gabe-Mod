@@ -2075,6 +2075,12 @@
     <ClInclude Include="mapload_background.h">
       <Filter>Source Files\Gabe Mod Files\HTML</Filter>
     </ClInclude>
+    <ClInclude Include="..\shared\gabe_snow_shared.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_snow_math.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="mp3player.cpp">
@@ -3849,6 +3855,12 @@
     </ClCompile>
     <ClCompile Include="cl_melonracer.cpp">
       <Filter>Source Files\Gabe Mod Files\Gamemodes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_snow_shared.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="c_gabe_snow.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup />

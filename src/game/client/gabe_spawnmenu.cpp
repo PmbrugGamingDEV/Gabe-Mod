@@ -1072,7 +1072,7 @@ public:
         }
         else if (!Q_stricmp(mode, "balloon")) AddSlider("balloon_lift", "Lift", 100, 1000, 300, true);
         else if (!Q_stricmp(mode, "weight")) AddSlider("weight", "Mass (kg)", 1, 5000, 50, true);
-        else if (!Q_stricmp(mode, "scale")) AddSlider("scale", "Model + physics scale (x)", 0.1f, 5.0f, 1.0f);
+        else if (!Q_stricmp(mode, "scale")) AddSlider("scale", "Model + physics scale (x)", 0.1f, 20.0f, 1.0f);
         else if (!Q_stricmp(mode, "stacker")) { AddSlider("stack_count", "Copies", 1, 12, 4, true); AddSlider("stack_gap", "Spacing", 1, 128, 2, true); }
         else if (!Q_stricmp(mode, "physicalproperties")) AddSlider("damping", "Damping", 0, 20, 0.5f);
         else if (!Q_stricmp(mode, "elastic") || !Q_stricmp(mode, "hydraulic") || !Q_stricmp(mode, "muscle") || !Q_stricmp(mode, "winch") || !Q_stricmp(mode, "motor") || !Q_stricmp(mode, "hoverball") || !Q_stricmp(mode, "buoyancy") || !Q_stricmp(mode, "keepupright") || !Q_stricmp(mode, "magnetise")) {
@@ -2858,7 +2858,7 @@ public:
         SetSize(SPAWNMENU_W, SPAWNMENU_H);
         SetCloseButtonVisible(true);
         SetMouseInputEnabled(true);
-        SetKeyBoardInputEnabled(true);
+        SetKeyBoardInputEnabled(false);
         SetVisible(false);
         m_iActiveTab = -1;
         m_iSpawnCount = 0;
@@ -3445,9 +3445,9 @@ public:
         if (!GabeMenuAllowed(sbox_spawnmenu, "Spawn menu")) return;
         if (gabe_spawnmenu_debug.GetBool())
             Msg("GabeSpawnMenu: opening; loaded %d tabs\n", m_Tabs.Count());
-        ResizeToScreen(); SetVisible(true); MakePopup(); MoveToFront();
+        ResizeToScreen(); SetVisible(true); MakePopup(false, false); MoveToFront();
         m_iFontRefreshTicks = 2;
-        SetMouseInputEnabled(true); SetKeyBoardInputEnabled(true);
+        SetMouseInputEnabled(true); SetKeyBoardInputEnabled(false);
         g_bSpawnMenuOpen = true;
     }
     void Close()
@@ -3560,7 +3560,7 @@ public:
         m_pToolSettings->ShowTool(name, value);
         if (!Q_stricmp(value, "mtool_mode faceposer")) { m_bFaceFocus = true; ResizeToScreen(); }
     }
-    void BringToFront() { MakePopup(); MoveToFront(); }
+    void BringToFront() { MakePopup(false, false); MoveToFront(); SetMouseInputEnabled(true); SetKeyBoardInputEnabled(false); }
     int GetTabCount() { return m_Tabs.Count(); }
     void SetActiveTab(int index)
     {
@@ -3977,10 +3977,6 @@ static void Script_SpawnMenuClearHistory()
     if (g_pSpawnMenu)
         g_pSpawnMenu->ClearHistory();
 }
-
-// ============================================================
-// COMMAND
-// ============================================================
 
 CON_COMMAND(gabe_spawnmenu, "Toggle the spawn menu")
 {

@@ -22,8 +22,11 @@
 #include "collisionutils.h"
 #include "tier0/vprof.h"
 #include "viewrender.h"
+#include "gabe_snow_shared.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+#include "engine/IEngineSound.h"
+#include "c_recipientfilter.h"
 #include "tier0/memdbgon.h"
 
 ConVar	cl_winddir			( "cl_winddir", "0", FCVAR_CHEAT, "Weather effects wind direction angle" );
@@ -46,6 +49,12 @@ float MIN_SCREENSPACE_RAIN_WIDTH = 1;
 
 #ifndef _XBOX
 ConVar r_RainHack( "r_RainHack", "0", FCVAR_CHEAT );
+static ConVar gabe_precipitation( "gabe_precipitation", "0", FCVAR_ARCHIVE,
+    "0 = off, 1 = rain, 2 = snow", true, 0, true, 2 );
+static ConVar gabe_precipitation_intensity( "gabe_precipitation_intensity", "1", FCVAR_ARCHIVE,
+    "Global precipitation density multiplier", true, 0, true, 3 );
+static ConVar gabe_snow_speed( "gabe_snow_speed", "80", FCVAR_ARCHIVE,
+    "Global snow fall speed", true, 10, true, 300 );
 ConVar r_RainRadius( "r_RainRadius", "1500", FCVAR_CHEAT );
 ConVar r_RainSideVel( "r_RainSideVel", "130", FCVAR_CHEAT, "How much sideways velocity rain gets." );
 
@@ -123,6 +132,9 @@ public:
 	virtual void Precache( );
 
 	void Render();
+    void InitGlobalWeather( PrecipitationType_t type, bool hail );
+    void UpdateGlobalWeather( float dt ) { Simulate( dt ); }
+
 
 private:
 
@@ -159,6 +171,7 @@ private:
 	// simulation methods
 	bool SimulateRain( CPrecipitationParticle* pParticle, float dt );
 	bool SimulateSnow( CPrecipitationParticle* pParticle, float dt );
+    bool SimulateHail( CPrecipitationParticle* pParticle, float dt );
 
 	void CreateAshParticle( void );
 	void CreateRainOrSnowParticle( Vector vSpawnPosition, Vector vVelocity );
@@ -176,6 +189,8 @@ private:
 	float			m_flHalfScreenWidth;	// Precalculated each frame.
 
 	float			m_flDensity;
+    bool m_bGlobalWeather;
+    bool m_bHail;
 
 	// Some state used in rendering and simulation
 	// Used to modify the rain density and wind from the console
@@ -231,6 +246,7 @@ static ConVar r_SnowRayEnable( "r_SnowRayEnable", "1", FCVAR_CHEAT, "Snow." );
 
 void DrawPrecipitation()
 {
+    Gabe_DrawSnowAccumulation();
 	for ( int i=0; i < g_Precipitations.Count(); i++ )
 	{
 		g_Precipitations[i]->Render();
@@ -283,6 +299,9 @@ void CClient_Precipitation::OnDataChanged( DataUpdateType_t updateType )
 
 void CClient_Precipitation::ClientThink()
 {
+    // Global weather is already updated by CPrecipHack.
+    if ( m_bGlobalWeather )
+        return;
 	Simulate( gpGlobals->frametime );
 }
 
@@ -303,6 +322,18 @@ inline bool CClient_Precipitation::SimulateRain( CPrecipitationParticle* pPartic
 	VectorMA( pParticle->m_Pos, dt, pParticle->m_Velocity, 
 				pParticle->m_Pos );
 
+    if(m_bGlobalWeather)
+    {
+        if(Gabe_SnowHitsCover(vOldPos,pParticle->m_Pos)) return false;
+        trace_t solid;
+        UTIL_TraceLine(vOldPos,pParticle->m_Pos,MASK_SOLID,NULL,COLLISION_GROUP_NONE,&solid);
+        if(solid.startsolid || solid.fraction<1.0f)
+        {
+            if(!solid.startsolid&&!solid.allsolid&&solid.plane.normal.z>0.65f)
+                Gabe_RainImpact(solid.endpos);
+            return false;
+        }
+    }
 		// wind blows rain around
 	for ( int i = 0 ; i < 2 ; i++ )
 		{
@@ -352,11 +383,20 @@ inline bool CClient_Precipitation::SimulateRain( CPrecipitationParticle* pPartic
 
 inline bool CClient_Precipitation::SimulateSnow( CPrecipitationParticle* pParticle, float dt )
 {
+    if ( m_bGlobalWeather && GetRemainingLifetime( pParticle ) <= 0.0f )
+        return false;
 	if ( IsInAir( pParticle->m_Pos ) )
 	{
+        const Vector oldPos = pParticle->m_Pos;
 		// Update position
-		VectorMA( pParticle->m_Pos, dt, pParticle->m_Velocity, 
+		VectorMA( pParticle->m_Pos, dt, pParticle->m_Velocity,
 					pParticle->m_Pos );
+        if ( m_bGlobalWeather )
+        {
+            if ( Gabe_SnowHitsCover( oldPos, pParticle->m_Pos ) ||
+                 !IsInAir( pParticle->m_Pos ) )
+                return false;
+        }
 
 		// wind blows rain around
 		for ( int i = 0 ; i < 2 ; i++ )
@@ -394,6 +434,28 @@ inline bool CClient_Precipitation::SimulateSnow( CPrecipitationParticle* pPartic
 }
 
 
+bool CClient_Precipitation::SimulateHail(CPrecipitationParticle *p,float dt)
+{
+    if(GetRemainingLifetime(p)<=0) return false;
+    p->m_Velocity.z=MAX(-gabe_weather_hail_speed.GetFloat(),p->m_Velocity.z-800.0f*dt);
+    for(int i=0;i<2;++i) p->m_Velocity[i]+=(s_WindVector[i]-p->m_Velocity[i])*MIN(dt*2.0f,1.0f);
+    Vector end=p->m_Pos+p->m_Velocity*dt;
+    if(Gabe_SnowHitsCover(p->m_Pos,end)) return false;
+    trace_t tr;
+    UTIL_TraceLine(p->m_Pos,end,MASK_SOLID,NULL,COLLISION_GROUP_NONE,&tr);
+    if(tr.startsolid || tr.allsolid) return false;
+    if(tr.fraction<1.0f)
+    {
+        if(tr.surface.flags&(SURF_SKY|SURF_SKY2D)) return false;
+        float into=DotProduct(p->m_Velocity,tr.plane.normal);
+        if(into>=0 || p->m_Velocity.LengthSqr()<1600.0f) return false;
+        p->m_Velocity=(p->m_Velocity-tr.plane.normal*(1.45f*into))*0.65f;
+        p->m_Pos=tr.endpos+tr.plane.normal*1.0f;
+    }
+    else p->m_Pos=end;
+    return true;
+}
+
 void CClient_Precipitation::Simulate( float dt )
 {
 	// NOTE: When client-side prechaching works, we need to remove this
@@ -405,6 +467,8 @@ void CClient_Precipitation::Simulate( float dt )
 	if ( dt )
 	{
 		ComputeWindVector( );
+        if ( m_bGlobalWeather && (Gabe_WeatherMode()!=GABE_WEATHER_LEGACY || Gabe_IsSnowing()) )
+            s_WindVector=Gabe_WeatherWind(gpGlobals->curtime);
 	}
 
 	if ( m_nPrecipType == PRECIPITATION_TYPE_ASH )
@@ -419,8 +483,8 @@ void CClient_Precipitation::Simulate( float dt )
 
 	// calculate the max amount of time it will take this flake to fall.
 	// This works if we assume the wind doesn't have a z component
-	if ( r_RainHack.GetInt() )
-		m_Lifetime = (GetClientWorldEntity()->m_WorldMaxs[2] - GetClientWorldEntity()->m_WorldMins[2]) / m_Speed;
+	if ( m_bGlobalWeather )
+        m_Lifetime = 8.0f;
 	else
 		m_Lifetime = (WorldAlignMaxs()[2] - WorldAlignMins()[2]) / m_Speed;
 
@@ -450,7 +514,7 @@ void CClient_Precipitation::Simulate( float dt )
 		for ( int i=m_Particles.Head(); i != m_Particles.InvalidIndex(); i=iNext )
 		{
 			iNext = m_Particles.Next( i );
-			if ( !SimulateSnow( &m_Particles[i], dt ) )
+			if ( !(m_bHail ? SimulateHail(&m_Particles[i],dt) : SimulateSnow(&m_Particles[i],dt)) )
 				m_Particles.Remove( i );
 		}
 	}
@@ -494,7 +558,7 @@ inline void CClient_Precipitation::RenderParticle( CPrecipitationParticle* pPart
 	Vector3DMultiply( CurrentWorldToViewMatrix(), pParticle->m_Velocity, delta );
 
 	// give a spiraling pattern to snow particles
-	if ( m_nPrecipType == PRECIPITATION_TYPE_SNOW )
+	if ( m_nPrecipType == PRECIPITATION_TYPE_SNOW && !m_bHail )
 	{
 		Vector spiral, camSpiral;
 		float s, c;
@@ -505,8 +569,9 @@ inline void CClient_Precipitation::RenderParticle( CPrecipitationParticle* pPart
 					pParticle->m_Mass * 5.0f, &s , &c );
 
 			// only spiral particles with a mass > 1, so some fall straight down
-			spiral[0] = 28 * c;
-			spiral[1] = 28 * s;
+			const float spiralRadius = m_bGlobalWeather ? 3.5f : 28.0f;
+            spiral[0] = spiralRadius * c;
+            spiral[1] = spiralRadius * s;
 			spiral[2] = 0.0f;
 
 			Vector3DMultiply( CurrentWorldToViewMatrix(), spiral, camSpiral );
@@ -520,12 +585,20 @@ inline void CClient_Precipitation::RenderParticle( CPrecipitationParticle* pPart
 		pParticle->m_Ramp = 0.3f;
 	}
 
-	delta[0] *= scale;
+	if(m_bHail)
+    {
+        // Short camera-space tracer using the existing snow particle texture.
+        delta.Init(0,gabe_weather_hail_size.GetFloat(),0);
+        scale=1.0f;
+    }
+    delta[0] *= scale;
 	delta[1] *= scale;
 	delta[2] *= scale;
 
 	// See c_tracer.* for this method
 	float flAlpha = r_rainalpha.GetFloat();
+    if(m_bGlobalWeather && m_nPrecipType == PRECIPITATION_TYPE_SNOW)
+        flAlpha = MAX(flAlpha,0.65f);
 	float flWidth = GetWidth();
 
 	float flScreenSpaceWidth = flWidth * m_flHalfScreenWidth / -start.z;
@@ -559,6 +632,8 @@ void CClient_Precipitation::CreateWaterSplashes()
 
 void CClient_Precipitation::Render()
 {
+    if ( !m_MatHandle || !m_Particles.Count() )
+        return;
 	if ( !r_DrawRain.GetInt() )
 		return;
 
@@ -632,6 +707,14 @@ CClient_Precipitation::CClient_Precipitation() : m_Remainder(0.0f)
 	m_nPrecipType = PRECIPITATION_TYPE_RAIN;
 	m_MatHandle = INVALID_MATERIAL_HANDLE;
 	m_flHalfScreenWidth = 1;
+    m_Color[0] = m_Color[1] = m_Color[2] = m_Color[3] = 1.0f;
+    m_bGlobalWeather = false;
+    m_bHail = false;
+    m_flDensity = 0.001f;
+    m_Speed = 425.0f;
+    m_Lifetime = 0.0f;
+    m_InitialRamp = 1.0f;
+    m_Width = 0.35f;
 	
 	g_Precipitations.AddToTail( this );
 }
@@ -639,7 +722,8 @@ CClient_Precipitation::CClient_Precipitation() : m_Remainder(0.0f)
 CClient_Precipitation::~CClient_Precipitation()
 {
 	g_Precipitations.FindAndRemove( this );
-	SnowFallManagerDestroy();
+	if ( m_nPrecipType == PRECIPITATION_TYPE_SNOWFALL )
+        SnowFallManagerDestroy();
 }
 
 //-----------------------------------------------------------------------------
@@ -694,18 +778,27 @@ void CClient_Precipitation::Precache( )
 
 inline float CClient_Precipitation::GetWidth() const
 {
+    if(m_bHail) return gabe_weather_hail_size.GetFloat();
+    if ( m_bGlobalWeather && m_nPrecipType == PRECIPITATION_TYPE_SNOW )
+        return 0.9f;
 //	return m_Width;
 	return s_rainwidth.GetFloat();
 }
 
 inline float CClient_Precipitation::GetLength() const
 {
+    if ( m_bGlobalWeather && m_nPrecipType == PRECIPITATION_TYPE_SNOW )
+        return 0.025f;
 //	return m_Length;
 	return s_rainlength.GetFloat();
 }
 
 inline float CClient_Precipitation::GetSpeed() const
 {
+    if(m_bHail) return gabe_weather_hail_speed.GetFloat();
+    if(m_bGlobalWeather && Gabe_WeatherMode()==GABE_WEATHER_RAIN) return gabe_weather_rain_speed.GetFloat();
+    if ( m_bGlobalWeather && m_nPrecipType == PRECIPITATION_TYPE_SNOW )
+        return Gabe_IsSnowing() ? gabe_snow_fallspeed.GetFloat() : gabe_snow_speed.GetFloat();
 //	return m_Speed;
 	return s_rainspeed.GetFloat();
 }
@@ -748,8 +841,10 @@ bool CClient_Precipitation::ComputeEmissionArea( Vector& origin, Vector2D& size 
 
 	Vector vMins = WorldAlignMins();
 	Vector vMaxs = WorldAlignMaxs();
-	if ( r_RainHack.GetInt() )
-	{
+	if ( m_bGlobalWeather )
+    {
+        if ( !GetClientWorldEntity() )
+            return false;
 		vMins = GetClientWorldEntity()->m_WorldMins;
 		vMaxs = GetClientWorldEntity()->m_WorldMaxs;
 	}
@@ -761,7 +856,10 @@ bool CClient_Precipitation::ComputeEmissionArea( Vector& origin, Vector2D& size 
 		return false;
 
 	// Determine how much time it'll take a falling particle to hit the player
-	float emissionHeight = MIN( vMaxs[2], pPlayer->GetAbsOrigin()[2] + 512 );
+	float height = 512.0f;
+    if ( m_bGlobalWeather && m_nPrecipType == PRECIPITATION_TYPE_SNOW && !m_bHail )
+        height = MIN( height, GetSpeed() * 5.0f );
+    float emissionHeight = MIN( vMaxs[2], pPlayer->GetAbsOrigin()[2] + height );
 	float distToFall = emissionHeight - pPlayer->GetAbsOrigin()[2];
 	float fallTime = distToFall / GetSpeed();
 	
@@ -1021,8 +1119,10 @@ void CClient_Precipitation::CreateRainOrSnowParticle( Vector vSpawnPosition, Vec
 	VectorCopy( vVelocity, p->m_Velocity );
 	p->m_Pos = vSpawnPosition;
 
-	p->m_Velocity[ 0 ] += random->RandomFloat(-r_RainSideVel.GetInt(), r_RainSideVel.GetInt());
-	p->m_Velocity[ 1 ] += random->RandomFloat(-r_RainSideVel.GetInt(), r_RainSideVel.GetInt());
+    const float side = (m_bGlobalWeather && m_nPrecipType == PRECIPITATION_TYPE_SNOW)
+        ? 18.0f : r_RainSideVel.GetFloat();
+    p->m_Velocity[0] += random->RandomFloat( -side, side );
+    p->m_Velocity[1] += random->RandomFloat( -side, side );
 
 	p->m_Mass = random->RandomFloat( 0.5, 1.5 );
 }
@@ -1051,6 +1151,18 @@ void CClient_Precipitation::EmitParticles( float fTimeDelta )
 
 		// FIXME: Compute the precipitation density based on computational power
 	float density = m_flDensity;
+    if ( m_bGlobalWeather )
+    {
+        density = MAX( 0.0f, s_raindensity.GetFloat() ) * gabe_precipitation_intensity.GetFloat();
+        if(m_bHail) density *= 0.22f*gabe_weather_intensity.GetFloat();
+        else if(Gabe_WeatherMode()==GABE_WEATHER_RAIN) density *= gabe_weather_intensity.GetFloat();
+        else if ( m_nPrecipType == PRECIPITATION_TYPE_SNOW )
+        {
+            density *= 0.35f;
+            if ( Gabe_IsSnowing() )
+                density *= gabe_snow_intensity.GetFloat();
+        }
+    }
 
 		if (density > 0.01f) 
 			density = 0.01f;
@@ -1058,7 +1170,9 @@ void CClient_Precipitation::EmitParticles( float fTimeDelta )
 		// Compute number of particles to emit based on precip density and emission area and dt
 		float fParticles = size[0] * size[1] * density * fTimeDelta + m_Remainder; 
 		int cParticles = (int)fParticles;
-		m_Remainder = fParticles - cParticles;
+        if ( m_bGlobalWeather )
+            cParticles = MIN( cParticles, MAX( 0, 4096 - m_Particles.Count() ) );
+		m_Remainder = fParticles - (int)fParticles;
 
 		// calculate the max amount of time it will take this flake to fall.
 		// This works if we assume the wind doesn't have a z component
@@ -1082,7 +1196,7 @@ void CClient_Precipitation::EmitParticles( float fTimeDelta )
 			if ( trace.fraction < 1 )
 			{
 				// If we hit a brush, then don't spawn the particle.
-				if ( trace.surface.flags & SURF_SKY )
+				if ( trace.surface.flags & (SURF_SKY | SURF_SKY2D) )
 				{
 					vParticlePos = trace.endpos;
 				}
@@ -1092,6 +1206,18 @@ void CClient_Precipitation::EmitParticles( float fTimeDelta )
 				}
 			}
 
+            if ( m_bGlobalWeather )
+            {
+                // Require open sky above the candidate, not merely empty air.
+                trace_t skyTrace;
+                UTIL_TraceLine( vPlayerHeight, vPlayerHeight + Vector( 0, 0, MAX_TRACE_LENGTH ),
+                    MASK_SOLID_BRUSHONLY, NULL, COLLISION_GROUP_NONE, &skyTrace );
+                if ( skyTrace.startsolid || !( skyTrace.surface.flags & (SURF_SKY | SURF_SKY2D) ) )
+                    continue;
+                vParticlePos.z = MIN( vParticlePos.z, skyTrace.endpos.z - 2.0f );
+                if ( !IsInAir( vParticlePos ) )
+                    continue;
+            }
 		CreateRainOrSnowParticle( vParticlePos, vel );
 	}
 }
@@ -1115,49 +1241,136 @@ void CClient_Precipitation::ComputeWindVector( )
 }
 
 
+void CClient_Precipitation::InitGlobalWeather( PrecipitationType_t type, bool hail )
+{
+    m_bGlobalWeather = true;
+    m_bHail = hail;
+    m_nPrecipType = type;
+    Precache();
+}
+
+// Local weather audio: independent loops, smooth fades, sky exposure.
+ConVar gabe_weather_audio("gabe_weather_audio","1",FCVAR_ARCHIVE,"Weather ambience.");
+ConVar gabe_weather_volume("gabe_weather_volume","0.7",FCVAR_ARCHIVE,"Weather ambience volume.",true,0,true,1);
+ConVar gabe_weather_indoor_volume("gabe_weather_indoor_volume","0.25",FCVAR_ARCHIVE,"Indoor precipitation volume multiplier.",true,0,true,1);
+static const char *const s_weatherLoops[]={"gabe/weather/rain_loop.wav","gabe/weather/snow_loop.wav","gabe/weather/hail_loop.wav","gabe/weather/wind_loop.wav"};
+class CGabeWeatherAudio
+{
+public:
+    CGabeWeatherAudio():m_ent(-1),m_nextTrace(0),m_exposure(1) { for(int i=0;i<4;++i)m_volume[i]=0; }
+    void Stop()
+    {
+        for(int i=0;i<4;++i) { if(m_ent>=0&&m_volume[i]>0) enginesound->StopSound(m_ent,CHAN_STATIC,s_weatherLoops[i]); m_volume[i]=0; }
+        m_ent=-1;m_nextTrace=0;m_exposure=1;
+    }
+    void Precache() { for(int i=0;i<4;++i) enginesound->PrecacheSound(s_weatherLoops[i],true); }
+    void Update(int mode,float dt)
+    {
+        C_BasePlayer *player=C_BasePlayer::GetLocalPlayer();
+        if(!player||!gabe_weather_audio.GetBool()){Stop();return;}
+        if(m_ent!=player->entindex()){Stop();m_ent=player->entindex();}
+        if(gpGlobals->curtime>=m_nextTrace)
+        {
+            m_nextTrace=gpGlobals->curtime+0.25f;
+            Vector eye=player->EyePosition();int open=0;
+            const Vector offsets[5]={Vector(0,0,0),Vector(96,0,0),Vector(-96,0,0),Vector(0,96,0),Vector(0,-96,0)};
+            CTraceFilterWorldOnly filter;
+            for(int i=0;i<5;++i){trace_t tr;Ray_t ray;Vector start=eye+offsets[i];ray.Init(start,start+Vector(0,0,MAX_TRACE_LENGTH));enginetrace->TraceRay(ray,MASK_SOLID_BRUSHONLY,&filter,&tr);if(!tr.startsolid&&tr.fraction<1&&(tr.surface.flags&(SURF_SKY|SURF_SKY2D)))++open;}
+            m_exposure=float(open)/5.0f;
+        }
+        float indoor=Lerp(m_exposure,gabe_weather_indoor_volume.GetFloat(),1.0f);
+        float master=gabe_weather_volume.GetFloat();
+        float intensity=clamp(gabe_weather_intensity.GetFloat()/1.5f,0.0f,1.0f);
+        if(Gabe_WeatherMode()==GABE_WEATHER_LEGACY&&!Gabe_IsSnowing())intensity=clamp(gabe_precipitation_intensity.GetFloat()/1.5f,0.0f,1.0f);
+        float target[4]={mode==1?intensity*0.8f:0,mode==2?clamp(gabe_snow_intensity.GetFloat()/1.5f,0.0f,1.0f)*0.42f:0,mode==3?intensity*0.85f:0,clamp(Gabe_WeatherWind(gpGlobals->curtime).Length()/150.0f,0.0f,1.0f)*0.85f};
+        CLocalPlayerFilter filter;
+        for(int i=0;i<4;++i)
+        {
+            float goal=target[i]*master*indoor;
+            float old=m_volume[i];float next=Approach(goal,old,MAX(0.0f,dt)*0.7f);
+            if(next<0.002f&&goal<0.002f){if(old>0)enginesound->StopSound(m_ent,CHAN_STATIC,s_weatherLoops[i]);m_volume[i]=0;continue;}
+            if(old==0||fabsf(next-old)>=0.005f||next==goal&&next!=old)
+            {
+                enginesound->EmitSound(filter,m_ent,CHAN_STATIC,s_weatherLoops[i],next,SNDLVL_NONE,old>0?SND_CHANGE_VOL:0,PITCH_NORM);
+                m_volume[i]=next;
+            }
+        }
+    }
+private:int m_ent;float m_nextTrace,m_exposure,m_volume[4];
+};
+static CGabeWeatherAudio s_weatherAudio;
+
 CHandle<CClient_Precipitation> g_pPrecipHackEnt;
 
 class CPrecipHack : public CAutoGameSystemPerFrame
 {
 public:
-	CPrecipHack( char const *name ) : CAutoGameSystemPerFrame( name )
-	{
-		m_bLevelInitted = false;
-	}
+    CPrecipHack( const char *name ) : CAutoGameSystemPerFrame( name ),
+        m_bLevelInitted( false ), m_nMode( 0 ) {}
 
-	virtual void LevelInitPostEntity()
-	{
-		if ( r_RainHack.GetInt() )
-		{
-			CClient_Precipitation *pPrecipHackEnt = new CClient_Precipitation;
-			pPrecipHackEnt->InitializeAsClientEntity( NULL, RENDER_GROUP_TRANSLUCENT_ENTITY );
-			g_pPrecipHackEnt = pPrecipHackEnt;
-		}
-		m_bLevelInitted = true;
-	}
-	
-	virtual void LevelShutdownPreEntity()
-	{
-		if ( r_RainHack.GetInt() && g_pPrecipHackEnt )
-		{
-			g_pPrecipHackEnt->Release();
-		}
-		m_bLevelInitted = false;
-	}
+    void RemoveWeather()
+    {
+        if ( g_pPrecipHackEnt.Get() )
+            g_pPrecipHackEnt->Release();
+        g_pPrecipHackEnt = NULL;
+        m_nMode = 0;
+    }
 
-	virtual void Update( float frametime )
-	{
-		// Handle changes to the cvar at runtime.
-		if ( m_bLevelInitted )
-		{
-			if ( r_RainHack.GetInt() && !g_pPrecipHackEnt )
-				LevelInitPostEntity();
-			else if ( !r_RainHack.GetInt() && g_pPrecipHackEnt )
-				LevelShutdownPreEntity();
-		}
-	}
+    virtual void LevelInitPostEntity()
+    {
+        Gabe_ResetSnowAccumulation();
+        s_weatherAudio.Precache();
+        m_bLevelInitted = true;
+    }
 
-	bool m_bLevelInitted;
+    virtual void LevelShutdownPreEntity()
+    {
+        m_bLevelInitted = false;
+        s_weatherAudio.Stop();
+        RemoveWeather();
+        Gabe_ResetSnowAccumulation();
+    }
+
+    virtual void Update( float frametime )
+    {
+        if ( !m_bLevelInitted )
+            return;
+
+        // Server-controlled snow takes priority over the local rain/snow preview.
+        int mode=Gabe_WeatherMode();
+        if(mode==GABE_WEATHER_LEGACY)
+        {
+            mode=Gabe_IsSnowing()?2:gabe_precipitation.GetInt();
+            if(!mode && r_RainHack.GetBool()) mode=1;
+        }
+        s_weatherAudio.Update(mode,frametime);
+        // Server-simulated hail is rendered by Gabe_DrawSnowAccumulation.
+        if(mode==GABE_WEATHER_HAIL&&gabe_weather_hail_physics.GetBool())mode=GABE_WEATHER_CLEAR;
+        if ( mode != m_nMode )
+            RemoveWeather();
+        if ( !mode || !C_BasePlayer::GetLocalPlayer() || !GetClientWorldEntity() )
+            return;
+
+        if ( !g_pPrecipHackEnt.Get() )
+        {
+            CClient_Precipitation *pEnt = new CClient_Precipitation;
+            if ( !pEnt->InitializeAsClientEntity( NULL, RENDER_GROUP_TRANSLUCENT_ENTITY ) )
+            {
+                pEnt->Release();
+                return;
+            }
+            pEnt->InitGlobalWeather( mode == 2 || mode == 3 ? PRECIPITATION_TYPE_SNOW : PRECIPITATION_TYPE_RAIN, mode == 3 );
+            g_pPrecipHackEnt = pEnt;
+            m_nMode = mode;
+        }
+        // Client-only entity: simulate explicitly, without network OnDataChanged.
+        if ( frametime > 0.0f )
+            g_pPrecipHackEnt->UpdateGlobalWeather( MIN( frametime, 0.075f ) );
+    }
+
+private:
+    bool m_bLevelInitted;
+    int m_nMode;
 };
 CPrecipHack g_PrecipHack( "CPrecipHack" );
 

@@ -11,6 +11,7 @@ C:\GabeMod\src\game\server\hl1\HL1_WEAPON_SHOTGUN.CPP;C:\GabeMod\src\game\client
 C:\GabeMod\src\game\shared\gabe_permissions.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_permissions.obj
 C:\GabeMod\src\game\shared\gabe_sents.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_sents.obj
 C:\GabeMod\src\game\shared\gabe_shared.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_shared.obj
+C:\GabeMod\src\game\shared\gabe_snow_shared.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_snow_shared.obj
 C:\GabeMod\src\game\shared\gabe_sweps.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_sweps.obj
 C:\GabeMod\src\game\shared\hl1\hl1_baseweapon_shared.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\hl1_baseweapon_shared.obj
 C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP;C:\GabeMod\src\game\client\Release_mod_hl2mp\WEAPON_PHYSGUN.obj
@@ -27,6 +28,7 @@ C:\GabeMod\src\game\client\contextmenu.cpp;C:\GabeMod\src\game\client\Release_mo
 C:\GabeMod\src\game\client\c_bemod_physgun.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_bemod_physgun.obj
 C:\GabeMod\src\game\client\c_envnightfog.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_envnightfog.obj
 C:\GabeMod\src\game\client\c_env_godrays.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_env_godrays.obj
+C:\GabeMod\src\game\client\c_gabe_snow.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_gabe_snow.obj
 C:\GabeMod\src\game\client\c_gabe_vscript.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_gabe_vscript.obj
 C:\GabeMod\src\game\client\c_vehicle_apc.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_vehicle_apc.obj
 C:\GabeMod\src\game\client\c_weapon_jb_physgun.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_weapon_jb_physgun.obj

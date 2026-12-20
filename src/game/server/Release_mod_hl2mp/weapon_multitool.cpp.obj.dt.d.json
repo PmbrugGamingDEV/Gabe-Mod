@@ -475,6 +475,7 @@
             "c:\\gabemod\\src\\public\\ifilelist.h",
             "c:\\gabemod\\src\\game\\server\\gabe_undo.h",
             "c:\\gabemod\\src\\game\\server\\gabe_limits.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
             "c:\\gabemod\\src\\public\\filesystem.h",
             "c:\\gabemod\\src\\public\\tier1\\checksum_md5.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h",

@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+    "$basetexture" "gabe/weather/snow_cover"
+    "$vertexcolor" "1"
+    "$nocull" "1"
+}

@@ -521,6 +521,8 @@ exit 1
     <ClInclude Include="..\shared\basegrenade_shared.h" />
     <ClInclude Include="..\shared\gabe_permissions.h" />
     <ClInclude Include="..\shared\gabe_shared.h" />
+    <ClInclude Include="..\shared\gabe_snow_math.h" />
+    <ClInclude Include="..\shared\gabe_snow_shared.h" />
     <ClInclude Include="..\shared\gabe_vscript_shared.h" />
     <ClInclude Include="..\shared\hl1\hl1_baseweapon_shared.h" />
     <ClInclude Include="..\shared\hl2\basehlcombatweapon_shared.h" />
@@ -1163,6 +1165,7 @@ exit 1
     <ClCompile Include="..\shared\gabe_permissions.cpp" />
     <ClCompile Include="..\shared\gabe_sents.cpp" />
     <ClCompile Include="..\shared\gabe_shared.cpp" />
+    <ClCompile Include="..\shared\gabe_snow_shared.cpp" />
     <ClCompile Include="..\shared\gabe_sweps.cpp" />
     <ClCompile Include="..\shared\hl1\hl1_baseweapon_shared.cpp" />
     <ClCompile Include="..\shared\hl2mp\WEAPON_PHYSGUN.CPP" />
@@ -1179,6 +1182,7 @@ exit 1
     <ClCompile Include="c_bemod_physgun.cpp" />
     <ClCompile Include="c_envnightfog.cpp" />
     <ClCompile Include="c_env_godrays.cpp" />
+    <ClCompile Include="c_gabe_snow.cpp" />
     <ClCompile Include="c_gabe_vscript.cpp" />
     <ClCompile Include="c_vehicle_apc.cpp" />
     <ClCompile Include="c_weapon_jb_physgun.cpp" />

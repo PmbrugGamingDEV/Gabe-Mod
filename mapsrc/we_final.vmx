@@ -1,8 +1,8 @@
 versioninfo
 {
 	"editorversion" "400"
-	"editorbuild" "4715"
-	"mapversion" "9"
+	"editorbuild" "11009"
+	"mapversion" "12"
 	"formatversion" "100"
 	"prefab" "0"
 }
@@ -20,7 +20,7 @@ viewsettings
 world
 {
 	"id" "1"
-	"mapversion" "9"
+	"mapversion" "12"
 	"classname" "worldspawn"
 	"comment" "Decompiled by BSPSource v1.4.1 from we_final"
 	"detailmaterial" "detail/detailsprites"
@@ -4577,7 +4577,7 @@ entity
 	"wait" "3"
 	connections
 	{
-		"OnPressed" "spawnr,ForceSpawn,,0,-1"
+		"OnPressed" "spawnrForceSpawn0-1"
 	}
 	solid
 	{
@@ -4886,7 +4886,7 @@ entity
 	"wait" "3"
 	connections
 	{
-		"OnPressed" "spawnp,ForceSpawn,,0,-1"
+		"OnPressed" "spawnpForceSpawn0-1"
 	}
 	solid
 	{
@@ -5712,7 +5712,7 @@ entity
 	"wait" "3"
 	connections
 	{
-		"OnPressed" "physspawn2,ForceSpawn,,0,-1"
+		"OnPressed" "physspawn2ForceSpawn0-1"
 	}
 	solid
 	{
@@ -5811,7 +5811,7 @@ entity
 	"wait" "3"
 	connections
 	{
-		"OnPressed" "physspawn1,ForceSpawn,,0,-1"
+		"OnPressed" "physspawn1ForceSpawn0-1"
 	}
 	solid
 	{
@@ -5921,7 +5921,7 @@ entity
 	"wait" "3"
 	connections
 	{
-		"OnPressed" "physspawn3,ForceSpawn,,0,-1"
+		"OnPressed" "physspawn3ForceSpawn0-1"
 	}
 	solid
 	{
@@ -6020,7 +6020,7 @@ entity
 	"wait" "3"
 	connections
 	{
-		"OnPressed" "physspawn4,ForceSpawn,,0,-1"
+		"OnPressed" "physspawn4ForceSpawn0-1"
 	}
 	solid
 	{
@@ -7683,7 +7683,7 @@ entity
 	"origin" "-1126.32 -109.482 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -6268]"
@@ -7697,7 +7697,7 @@ entity
 	"origin" "-1131.7 -65.4586 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -5768]"
@@ -7711,7 +7711,7 @@ entity
 	"origin" "-1131.45 -7.31642 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -5268]"
@@ -7725,7 +7725,7 @@ entity
 	"origin" "-1141.19 31.1325 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -4768]"
@@ -7739,7 +7739,7 @@ entity
 	"origin" "-1140.98 92.1686 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -4268]"
@@ -7753,7 +7753,7 @@ entity
 	"origin" "-1152.98 152.184 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -3768]"
@@ -7767,7 +7767,7 @@ entity
 	"origin" "-1147.6 187.468 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -3268]"
@@ -7781,7 +7781,7 @@ entity
 	"origin" "-1134.29 228.599 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -2768]"
@@ -7795,7 +7795,7 @@ entity
 	"origin" "-1060.84 203.828 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -2268]"
@@ -7809,7 +7809,7 @@ entity
 	"origin" "-1053.11 138.447 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -1768]"
@@ -7823,7 +7823,7 @@ entity
 	"origin" "-1059.66 107.371 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -1268]"
@@ -7837,7 +7837,7 @@ entity
 	"origin" "-1075.2 67.0709 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[500 -768]"
@@ -7851,7 +7851,7 @@ entity
 	"origin" "-1062.99 12.0352 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[1000 0]"
@@ -7865,7 +7865,7 @@ entity
 	"origin" "-1053.29 -45.5349 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[1000 500]"
@@ -7879,7 +7879,7 @@ entity
 	"origin" "-1057.11 -96.3629 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[1000 1000]"
@@ -7893,7 +7893,7 @@ entity
 	"origin" "-1090.28 -144.904 65"
 	editor
 	{
-		"color" "220 30 220"
+		"color" "0 255 0"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[1000 1500]"
@@ -7922,7 +7922,7 @@ entity
 	"fogcolor" "255 255 255"
 	"fogcolor2" "255 255 255"
 	"fogdir" "1 0 0"
-	"fogenable" "1"
+	"fogenable" "0"
 	"fogend" "2000.0"
 	"fogstart" "500.0"
 	"scale" "16"
@@ -8258,6 +8258,8 @@ entity
 	"angles" "0 0 0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"lightmapresolutionx" "32"
+	"lightmapresolutiony" "32"
 	"solid" "6"
 	"origin" "2590.17 1656.89 180.883"
 	editor
@@ -8271,15 +8273,34 @@ entity
 entity
 {
 	"id" "3584"
-	"classname" "prop_static"
+	"classname" "prop_dynamic"
 	"angles" "0 0 0"
+	"DisableBoneFollowers" "0"
+	"disablereceiveshadows" "0"
+	"ExplodeDamage" "0"
+	"ExplodeRadius" "0"
 	"fademindist" "-1"
 	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"MinAnimTime" "5"
+	"model" "models/props_buildings/row_res_2_fullscale.mdl"
+	"modelscale" "0.5"
+	"PerformanceMode" "0"
+	"pressuredelay" "0"
+	"RandomAnimation" "0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"renderfx" "0"
+	"rendermode" "0"
+	"SetBodyGroup" "0"
+	"skin" "0"
 	"solid" "6"
-	"origin" "2611.79 1719.45 180.883"
+	"spawnflags" "0"
+	"StartDisabled" "0"
+	"origin" "2940 1664 268"
 	editor
 	{
-		"color" "255 255 0"
+		"color" "220 30 220"
 		"visgroupshown" "1"
 		"visgroupautoshown" "1"
 		"logicalpos" "[0 9000]"
@@ -8295,6 +8316,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8318,10 +8340,12 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
 	"solid" "6"
+	"spawnflags" "0"
 	"origin" "2636 1736 172"
 	editor
 	{
@@ -8341,6 +8365,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8364,6 +8389,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8387,6 +8413,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8410,6 +8437,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8433,6 +8461,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8456,6 +8485,7 @@ entity
 	"MaxAnimTime" "10"
 	"MinAnimTime" "5"
 	"model" "models/props_foliage/tree_deciduous_card_01_skybox.mdl"
+	"modelscale" "1.0"
 	"renderamt" "255"
 	"rendercolor" "255 255 255"
 	"skin" "0"
@@ -8474,8 +8504,8 @@ cameras
 	"activecamera" "0"
 	camera
 	{
-		"position" "[2785.38 1654.27 247.411]"
-		"look" "[2618.32 1839.82 154.557]"
+		"position" "[1871.05 3298.81 785.197]"
+		"look" "[1983.95 3071.37 704.648]"
 	}
 }
 cordon

@@ -1282,7 +1282,7 @@ static bool GabeScaleProp(CBaseAnimating *ent, float scale)
     return true;
 }
 
-ConVar mtool_scale("mtool_scale", "1", FCVAR_ARCHIVE, "Prop model and VPhysics scale", true, 0.1f, true, 5.0f);
+ConVar mtool_scale("mtool_scale", "1", FCVAR_ARCHIVE, "Prop model and VPhysics scale", true, 0.1f, true, 20.0f);
 ConVar mtool_weight("mtool_weight", "50", FCVAR_ARCHIVE, "Mass in kg", true, 1, true, 5000);
 ConVar mtool_gravity("mtool_gravity", "1", FCVAR_ARCHIVE, "Gravity for physical properties tool");
 ConVar mtool_damping("mtool_damping", "0.5", FCVAR_ARCHIVE, "Linear/angular damping", true, 0, true, 20);
@@ -3593,9 +3593,9 @@ void CWeaponMultitool::FinishScaleGesture(bool apply)
     // Restore the original visual size before attempting the physical rebuild.
     anim->SetModelScale(m_flScaleStart, 0.0f);
     if (!apply) return;
-    float desired = clamp(m_flScalePreview, 0.1f, 5.0f);
+    float desired = clamp(m_flScalePreview, 0.1f, 20.0f);
     // Quantize final sizes to reduce collision cache churn.
-    desired = clamp(floorf(desired * 20.0f + 0.5f) / 20.0f, 0.1f, 5.0f);
+    desired = clamp(floorf(desired * 20.0f + 0.5f) / 20.0f, 0.1f, 20.0f);
     CBasePlayer *player = ToBasePlayer(GetOwner());
     if (!GabeScaleProp(anim, desired))
     {
@@ -3623,7 +3623,7 @@ void CWeaponMultitool::UpdateScaleGesture(CBasePlayer *player)
         if (gpGlobals->curtime - m_flScaleStarted < 0.2f) return;
         float dt = clamp(gpGlobals->curtime - m_flScaleLast, 0.0f, 0.1f);
         m_flScaleLast = gpGlobals->curtime;
-        m_flScalePreview = clamp(m_flScalePreview * powf(2.0f, m_nScaleButton == IN_ATTACK ? dt : -dt), 0.1f, 5.0f);
+        m_flScalePreview = clamp(m_flScalePreview * powf(2.0f, m_nScaleButton == IN_ATTACK ? dt : -dt), 0.1f, 20.0f);
         anim->SetModelScale(m_flScalePreview, 0.0f);
         return;
     }
@@ -3958,7 +3958,7 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 		if (end == value || *end || !(number >= -1000000.0 && number <= 1000000.0)) return false;
 		if (!Q_stricmp(property, "scale"))
 		{
-			if (number < 0.1 || number > 5.0) return false;
+			if (number < 0.1 || number > 20.0) return false;
 			m_flScaleSetting = (float)number;
 		}
 		else if (!Q_stricmp(property, "weight"))
