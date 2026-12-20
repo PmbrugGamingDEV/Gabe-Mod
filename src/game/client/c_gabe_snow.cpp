@@ -1421,11 +1421,11 @@ public:
     {
         SetParent(enginevgui->GetPanel(PANEL_CLIENTDLL));
         SetTitle("Gabe-Mod | Weather report", true);
-        SetSize(430, 320); SetSizeable(false); SetMoveable(true); SetDeleteSelfOnClose(false);
-        for (int i = 0; i < 10; ++i)
+        SetSize(465, 350); SetSizeable(false); SetMoveable(true); SetDeleteSelfOnClose(false);
+        for (int i = 0; i < 11; ++i)
         {
             m_rows[i] = new vgui::Label(this, "ReportLine", "");
-            m_rows[i]->SetBounds(14, 32 + 25 * i, 400, 24);
+            m_rows[i]->SetBounds(14, 32 + 25 * i, 435, 24);
         }
         SetVisible(false);
     }
@@ -1443,7 +1443,7 @@ public:
         if (IsVisible())UpdateReport();
     }
 private:
-    vgui::Label* m_rows[10];
+    vgui::Label* m_rows[11];
     void UpdateReport()
     {
         char text[192];
@@ -1471,6 +1471,16 @@ private:
         Q_snprintf(text,sizeof(text),"Slush: %.0f%%  |  Water ice: %.0f%%  |  Puddle ice: %.0f%%",
             gabe_weather_slush_amount.GetFloat()*100,gabe_weather_ice_amount.GetFloat()*100,gabe_weather_puddle_ice.GetFloat()*100);
         m_rows[9]->SetText(text);
+        const int currentSeason = gabe_weather_season_current.GetInt();
+        if (gabe_weather_season.GetInt() == GABE_SEASON_CYCLE)
+        {
+            if (gabe_weather_auto.GetBool())
+                Q_snprintf(text, sizeof(text), "Season: %s | Next: %s in %d s", Gabe_SeasonName(currentSeason),
+                    Gabe_SeasonName((currentSeason + 1) % 4), gabe_weather_season_eta.GetInt());
+            else Q_snprintf(text, sizeof(text), "Season: %s | Cycle paused", Gabe_SeasonName(currentSeason));
+        }
+        else Q_snprintf(text, sizeof(text), "Season: %s | Fixed climate", Gabe_SeasonName(currentSeason));
+        m_rows[10]->SetText(text);
         if (gabe_weather_auto.GetBool())
         {
             Q_snprintf(text, sizeof(text), "Forecast: %s", Gabe_WeatherName(gabe_weather_forecast.GetInt(), gabe_weather_forecast_storm.GetBool(), temp));
@@ -1508,7 +1518,7 @@ public:
     {
         SetParent(enginevgui->GetPanel(PANEL_CLIENTDLL));
         SetTitle("Gabe-Mod | Dynamic Weather", true);
-        SetSize(870, 635);
+        SetSize(870, 706);
         SetSizeable(false);
         SetDeleteSelfOnClose(false);
         SetMoveable(true);
@@ -1578,13 +1588,19 @@ public:
         AddCheck("Solid frozen water",&gabe_weather_ice_collision,true,590,498);
         AddCheck("Native VPhysics hail spheres",&gabe_weather_hail_vphysics,true,14,521);
         AddSlider("Cloud coverage",&gabe_weather_clouds,0,100,1,true,302,521);
-        m_pDepth = AddLabel("", 14, 547, 560, 22);
-        m_pStatus = AddLabel("Server changes require host or RCON.", 14, 569, 740, 20);
-        AddButton("Refresh", "SnowRefresh", 14, 600, 90);
-        AddButton("Clear snow", "SnowClear", 110, 600, 100);
-        AddButton("Weather report", "WeatherReport", 218, 600, 125);
-        AddButton("Apply", "SnowApply", 690, 600, 80);
-        AddButton("Close", "SnowClose", 778, 600, 80);
+        AddLabel("Seasons and climate", 14, 547, 260, 20);
+        AddSlider("Season", &gabe_weather_season, -1, 4, 1, true, 14, 573);
+        AddLabel("-1 custom / 0 spring / 1 summer", 302, 547, 280, 24);
+        AddLabel("2 autumn / 3 winter / 4 cycle", 302, 573, 280, 24);
+        AddSlider("Season length (s)", &gabe_weather_season_length, 60, 3600, 1, true, 590, 547);
+        AddSlider("Custom temp (C)", &gabe_weather_season_temperature, -35, 48, 1, true, 590, 573);
+        m_pDepth = AddLabel("", 14, 608, 740, 22);
+        m_pStatus = AddLabel("Server changes require host or RCON.", 14, 635, 740, 20);
+        AddButton("Refresh", "SnowRefresh", 14, 670, 90);
+        AddButton("Clear snow", "SnowClear", 110, 670, 100);
+        AddButton("Weather report", "WeatherReport", 218, 670, 125);
+        AddButton("Apply", "SnowApply", 690, 670, 80);
+        AddButton("Close", "SnowClose", 778, 670, 80);
         LoadValues();
     }
 

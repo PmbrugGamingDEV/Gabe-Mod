@@ -5,6 +5,7 @@
 #endif
 #include "tier1/convar.h"
 #include "mathlib/vector.h"
+#include "gabe_weather_seasons.h"
 
 // A bounded authoritative set of deformations shared by clients and server.
 enum { GABE_SNOW_PAGE_STAMPS = 256, GABE_SNOW_PAGES = 2,
@@ -17,6 +18,8 @@ extern ConVar gabe_snow_melt_when_off;
 
 enum GabeWeatherMode { GABE_WEATHER_LEGACY=-1, GABE_WEATHER_CLEAR=0, GABE_WEATHER_RAIN=1, GABE_WEATHER_SNOW=2, GABE_WEATHER_HAIL=3 };
 extern ConVar gabe_weather_mode, gabe_weather_intensity, gabe_weather_rain_speed;
+extern ConVar gabe_weather_season, gabe_weather_season_length;
+extern ConVar gabe_weather_season_current, gabe_weather_season_eta;
 extern ConVar gabe_weather_hail_speed, gabe_weather_hail_size, gabe_weather_gust;
 extern ConVar gabe_weather_gust_period, gabe_weather_wind_physics;
 enum { GABE_HAIL_MAX = 128 };
