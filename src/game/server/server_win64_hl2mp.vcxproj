@@ -496,6 +496,8 @@ exit 1
     <ClInclude Include="..\..\public\mysticlight\IMysticLight.h" />
     <ClInclude Include="..\shared\ammodef.h" />
     <ClInclude Include="..\shared\base_playeranimstate.h" />
+    <ClInclude Include="..\shared\gabe_multitool_registry.h" />
+    <ClInclude Include="..\shared\gabe_nextbot_def.h" />
     <ClInclude Include="..\shared\gabe_permissions.h" />
     <ClInclude Include="..\shared\gabe_shared.h" />
     <ClInclude Include="..\shared\gabe_snow_math.h" />
@@ -570,6 +572,8 @@ exit 1
     <ClInclude Include="..\shared\gamerules_register.h" />
     <ClInclude Include="..\..\public\gametrace.h" />
     <ClInclude Include="gabe_limits.h" />
+    <ClInclude Include="gabe_nextbot.h" />
+    <ClInclude Include="gabe_nextbot_motion.h" />
     <ClInclude Include="gabe_undo.h" />
     <ClInclude Include="globals.h" />
     <ClInclude Include="..\..\public\globalvars_base.h" />
@@ -1222,6 +1226,7 @@ exit 1
     <ClCompile Include="gabe_cmds.cpp" />
     <ClCompile Include="gabe_lua.cpp" />
     <ClCompile Include="gabe_limits.cpp" />
+    <ClCompile Include="gabe_nextbot.cpp" />
     <ClCompile Include="gabe_objects.cpp" />
     <ClCompile Include="gabe_spmenuspawn.cpp" />
     <ClCompile Include="gabe_undo.cpp" />

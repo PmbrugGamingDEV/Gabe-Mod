@@ -412,6 +412,7 @@
             "c:\\gabemod\\src\\public\\tier1\\utlqueue.h",
             "c:\\gabemod\\src\\public\\vgui\\ilocalize.h",
             "c:\\gabemod\\src\\public\\tier1\\ilocalize.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_multitool_registry.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

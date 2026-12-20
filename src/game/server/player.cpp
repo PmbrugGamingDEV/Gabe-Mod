@@ -706,6 +706,10 @@ void CBasePlayer::SetupVisibility( CBaseEntity *pViewEntity, unsigned char *pvs,
 	if ( pViewEntity )
 		return;
 
+	// Keep the body PVS as well while moving under a remote camera.
+	if (pViewEntity && !FClassnameIs(pViewEntity, "gabe_remote_camera"))
+	return;
+
 	Vector org;
 	org = EyePosition();
 

@@ -519,6 +519,8 @@ exit 1
     <ClInclude Include="..\shared\base_playeranimstate.h" />
     <ClInclude Include="..\shared\baseentity_shared.h" />
     <ClInclude Include="..\shared\basegrenade_shared.h" />
+    <ClInclude Include="..\shared\gabe_multitool_registry.h" />
+    <ClInclude Include="..\shared\gabe_nextbot_def.h" />
     <ClInclude Include="..\shared\gabe_permissions.h" />
     <ClInclude Include="..\shared\gabe_shared.h" />
     <ClInclude Include="..\shared\gabe_snow_math.h" />

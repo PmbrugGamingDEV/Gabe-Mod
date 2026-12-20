@@ -481,6 +481,11 @@
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgoff.h",
             "c:\\gabemod\\src\\public\\filesystem_passthru.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_multitool_registry.h",
+            "c:\\gabemod\\src\\game\\server\\gabe_nextbot.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_nextbot_def.h",
+            "c:\\gabemod\\src\\public\\tier1\\utlbuffer.h",
+            "c:\\gabemod\\src\\public\\tier1\\byteswap.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

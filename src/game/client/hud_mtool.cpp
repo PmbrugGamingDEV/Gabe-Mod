@@ -12,6 +12,7 @@
 #include "vgui/ISurface.h"
 #include "vgui_controls/Panel.h"
 #include "vgui/ILocalize.h"
+#include "gabe_multitool_registry.h"
 
 #include "tier0/memdbgon.h"
 
@@ -22,56 +23,6 @@ extern IClientMode* g_pClientMode;
 //=========================================================
 // MODE ENUM (must match server order)
 //=========================================================
-
-enum
-{
-    MODE_REMOVE = 0,
-    MODE_DISTANCE,
-    MODE_COLOR,
-    MODE_CONSTRAINT,
-    MODE_IGNITE,
-    MODE_DUPLICATE,
-    MODE_EXPLODE,
-    MODE_POINTMESSAGE,
-    MODE_LIGHT_WATERMELON,
-    MODE_DECAL,
-    MODE_MATERIAL,
-    MODE_FACEPOSER,
-    MODE_BALLOON,
-    MODE_THRUSTER,
-    MODE_ELASTIC,
-    MODE_HYDRAULIC,
-    MODE_MUSCLE,
-    MODE_WINCH,
-    MODE_MOTOR,
-    MODE_BUOYANCY,
-    MODE_HOVERBALL,
-    MODE_UPRIGHT,
-    MODE_MAGNET,
-    MODE_WEIGHT,
-    MODE_PHYSICAL,
-    MODE_STACKER,
-    MODE_EMITTER,
-    MODE_LAMP,
-    MODE_BUTTON,
-    MODE_DOOR,
-    MODE_FREEZE,
-    MODE_GRAVITY,
-    MODE_BRAKE,
-    MODE_LAUNCH,
-    MODE_ALIGN,
-    MODE_OPACITY,
-    MODE_DRAG,
-    MODE_SPIN,
-    MODE_WHEEL,
-    MODE_NOCOLLIDE,
-    MODE_SUSPENSION,
-    MODE_PRECISION,
-    MODE_COPYPROPERTIES,
-    MODE_PROXIMITY,
-    MODE_TIMER,
-    MODE_MAX
-};
 
 //=========================================================
 
@@ -229,54 +180,11 @@ void CHudMultitool::Paint(void)
         return;
 
     struct ToolInfo { const wchar_t* title; const wchar_t* description; };
-    static const ToolInfo tools[] =
-    {
-        { L"Remove", L"Remove objects from the world." },
-        { L"Distance", L"Measure distances between points." },
-        { L"Color", L"Change the color of objects." },
-        { L"Constraint", L"Connect objects using physics constraints." },
-        { L"Ignite", L"Set objects on fire." },
-        { L"Duplicator", L"Duplicate objects." },
-        { L"Explode", L"Create explosions." },
-        { L"Point Message", L"Place messages in the world." },
-        { L"Light Watermelon", L"Create a colored watermelon light." },
-        { L"Decal", L"Apply decals to surfaces." },
-        { L"Render FX", L"Change the rendering effect of objects." },
-        { L"Faceposer", L"Change facial expressions." },
-        { L"Balloon", L"Create balloons with adjustable lift." },
-        { L"Thruster", L"Left: mount thruster. Right: toggle thruster." },
-        { L"Elastic", L"Left: select two props. Right: remove link." },
-        { L"Hydraulics", L"Left: select two props. Right: extend or retract." },
-        { L"Muscle", L"Left: select two props. Right: remove link." },
-        { L"Winch", L"Left: select two props. Right: reel in or out." },
-        { L"Motor", L"Left: spin prop around its local Z axis. Right: remove." },
-        { L"Buoyancy", L"Left: add lift in water. Right: remove." },
-        { L"Hover-Ball", L"Left: create/update hoverball. Right: remove." },
-        { L"Keep Upright", L"Left: stabilize orientation. Right: remove." },
-        { L"Magnetise", L"Left: attract nearby physics props. Right: remove." },
-        { L"Weight", L"Left: set mass. Right: read mass." },
-        { L"Physical Properties", L"Left: set gravity and damping. Right: toggle gravity." },
-        { L"Stacker", L"Left: stack copies above a physics prop." },
-        { L"Emitter", L"Left: place selected emitter. Right: remove." },
-        { L"Lamp", L"Left: place spotlight. Right: remove. Undo supported." },
-        { L"Buttons", L"Left: press an existing map button." },
-        { L"Door", L"Left: toggle an existing map door." },
-        { L"Freeze", L"Left: freeze prop. Right: unfreeze." },
-        { L"Gravity", L"Left: disable gravity. Right: enable gravity." },
-        { L"Brake", L"Left: stop linear and angular motion." },
-        { L"Launcher", L"Left: launch prop. Right: stop motion." },
-        { L"Align", L"Left: level and snap yaw. Right: reset angles." },
-        { L"Opacity", L"Left: apply alpha. Right: restore opacity." },
-        { L"Air Drag", L"Left: enable drag. Right: disable drag." },
-        { L"Spin", L"Left: spin prop. Right: stop rotation." },
-        { L"Wheel", L"Left: mount wheel. Right: reverse existing wheel." },
-        { L"No Collide", L"Left: select two props. Right: restore collisions." },
-        { L"Suspension", L"Left: select two props. Right: remove suspension." },
-        { L"Precision Placement", L"Left: select prop, then destination. Right: cancel." },
-        { L"Property Copier", L"Right: copy properties. Left: apply properties." },
-        { L"Proximity Switch", L"Left: attach sensor. Right: remove sensor." },
-        { L"Timer", L"Left: attach timer. Right: remove timer." }
-    };
+#define GABE_MTOOL_WIDE(s) L##s
+#define GABE_MTOOL_HUD(id,key,title,help,category,primary,secondary,flags,range) {GABE_MTOOL_WIDE(title), GABE_MTOOL_WIDE(help)},
+    static const ToolInfo tools[] = { GABE_MULTITOOL_MODES(GABE_MTOOL_HUD) };
+#undef GABE_MTOOL_HUD
+#undef GABE_MTOOL_WIDE
 
     if (m_iMode < 0 || m_iMode >= ARRAYSIZE(tools))
         return;
@@ -357,6 +265,25 @@ void CHudMultitool::Paint(void)
     wchar_t details[160] = { 0 };
     switch (m_iMode)
     {
+    case MODE_SCALE:
+        { int size = m_Data[0] + 256 * m_Data[1]; _snwprintf(details, ARRAYSIZE(details), L"Tap scale: %d.%02dx", size / 100, size % 100); }
+        break;
+    case MODE_REMOTE_CAMERA:
+        if (m_Data[0]) _snwprintf(details, ARRAYSIZE(details), L"Keypad %d | FOV %d | Track %ls", m_Data[0] % 10, m_Data[1], m_Data[2] ? L"On" : L"Off");
+        else _snwprintf(details, ARRAYSIZE(details), L"Choose a camera key in Tools.");
+        break;
+    case MODE_NEXTBOT_BEHAVIOR:
+        { static const wchar_t* names[] = { L"Chase", L"Follow owner", L"Wander", L"Idle", L"Hide", L"Ambush" }; _snwprintf(details, ARRAYSIZE(details), L"Behavior: %ls", names[clamp(m_Data[0],0,5)]); } break;
+    case MODE_NEXTBOT_SPEED: _snwprintf(details, ARRAYSIZE(details), L"Speed: %d", m_Data[0]+256*m_Data[1]); break;
+    case MODE_NEXTBOT_HEALTH: _snwprintf(details, ARRAYSIZE(details), L"Health: %d", m_Data[0]+256*m_Data[1]); break;
+    case MODE_NEXTBOT_DAMAGE: _snwprintf(details, ARRAYSIZE(details), L"Damage: %d", m_Data[0]+256*m_Data[1]); break;
+    case MODE_NEXTBOT_VOLUME: _snwprintf(details, ARRAYSIZE(details), L"Volume: %d%%", m_Data[0]+256*m_Data[1]); break;
+    case MODE_NEXTBOT_SIZE: _snwprintf(details, ARRAYSIZE(details), L"Sprite Size: %d%%", m_Data[0]+256*m_Data[1]); break;
+    case MODE_MEASURE:
+        _snwprintf(details, ARRAYSIZE(details), m_Data[0] ? L"Origin set. Select another point." : L"Select first point.");
+        break;
+    case MODE_BODYGROUP:
+        _snwprintf(details, ARRAYSIZE(details), L"Selected bodygroup: %d", m_Data[0]); break;
     case MODE_COLOR:
     case MODE_LIGHT_WATERMELON:
         if (m_Data[1])

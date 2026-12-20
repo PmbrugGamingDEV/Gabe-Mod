@@ -25,6 +25,8 @@ ConVar nb_update_frequency( "nb_update_frequency", ".1", FCVAR_CHEAT );
 ConVar nb_update_framelimit( "nb_update_framelimit", ( IsDebug() ) ? "30" : "15", FCVAR_CHEAT );
 ConVar nb_update_maxslide( "nb_update_maxslide", "2", FCVAR_CHEAT );
 ConVar nb_update_debug( "nb_update_debug", "0", FCVAR_CHEAT );
+// Scripted GabeMod NextBots need tick-rate movement, without retiming other bots.
+ConVar gabe_nextbot_tick_movement( "gabe_nextbot_tick_movement", "1", FCVAR_ARCHIVE, "Update GabeMod NextBots once per server tick." );
 
 //---------------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------------
@@ -415,6 +417,12 @@ void NextBotManager::Update( void )
 //---------------------------------------------------------------------------------------------
 bool NextBotManager::ShouldUpdate( INextBot *bot )
 {
+	if (gabe_nextbot_tick_movement.GetBool() && bot->GetEntity() && FClassnameIs(bot->GetEntity(), "gabe_nextbot"))
+	{
+		bot->FlagForUpdate(false);
+		return bot->GetTickLastUpdate() != gpGlobals->tickcount;
+	}
+
 	if ( m_iUpdateTickrate < 1 )
 	{
 		return true;

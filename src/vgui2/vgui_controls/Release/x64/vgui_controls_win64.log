@@ -1,4 +1,5 @@
-﻿  AnalogBar.cpp
+﻿  A subdirectory or file ..\..\lib\public\x64 already exists.
+  AnalogBar.cpp
   AnimatingImagePanel.cpp
   AnimationController.cpp
   BitmapImagePanel.cpp
@@ -9,6 +10,7 @@
   CheckButton.cpp
   CheckButtonList.cpp
   CircularProgressBar.cpp
+  CodeEditor.cpp
   ComboBox.cpp
   consoledialog.cpp
   ControllerMap.cpp

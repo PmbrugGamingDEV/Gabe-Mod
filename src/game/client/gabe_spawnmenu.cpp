@@ -5,6 +5,9 @@
 #include "c_baseplayer.h"
 #include "studio.h"
 #include "gabe_permissions.h"
+#include "gabe_multitool_registry.h"
+#include "gabe_nextbot_def.h"
+#include "igamesystem.h"
 #include <math.h>
 #include "tier0/platform.h"
 #include <vgui/IVGui.h>
@@ -44,6 +47,26 @@ extern IVEngineClient* engine;
 #include "tier0/memdbgon.h"
 
 using namespace vgui;
+class CGabeNextBotClientAssets : public CAutoGameSystem
+{
+public:
+    CGabeNextBotClientAssets() : CAutoGameSystem("GabeNextBotClientAssets") {}
+    virtual void LevelInitPreEntity()
+    {
+        FileFindHandle_t h;
+        const char *file=filesystem->FindFirstEx("settings/nextbots/*.txt","MOD",&h);
+        if (!file) return;
+        int count=0;
+        while (file && count<128)
+        {
+            GabeNextBotDef d;
+            if (!filesystem->FindIsDirectory(h) && GabeNextBotLoad(file,d,true)) ++count;
+            file=filesystem->FindNext(h);
+        }
+        filesystem->FindClose(h);
+    }
+};
+static CGabeNextBotClientAssets g_GabeNextBotClientAssets;
 // Key bindings execute a client command, which explicitly forwards to the server.
 // Avoid relying on the engine's implicit forwarding of a server-only command.
 static const char* const g_GabeDeviceKeyNames[] = {
@@ -148,6 +171,10 @@ CON_COMMAND(gabe_device_key, "Forward a keypad device toggle to the game server"
     if (end == args[1] || *end || key < 1 || key>10) return;
     char cmd[64]; Q_snprintf(cmd, sizeof(cmd), "gabe_device_toggle %d", (int)key);
     engine->ServerCmd(cmd, true);
+}
+CON_COMMAND(gabe_camera_exit, "Return to your normal player view")
+{
+    if (engine->IsInGame()) engine->ServerCmd("gabe_camera_leave", true);
 }
 CON_COMMAND(gabe_bind_device_keys, "Bind keypad 0-9 to GabeMod device groups (replaces existing keypad binds)")
 {
@@ -260,6 +287,11 @@ static bool RunSpawnMenuUtility(const char* value)
         {"viewmodel_on", "r_drawviewmodel", 1}, {"viewmodel_off", "r_drawviewmodel", 0},
         {"fps_on", "cl_showfps", 1}, {"fps_off", "cl_showfps", 0},
         {"net_on", "net_graph", 1}, {"net_off", "net_graph", 0},
+        {"spin_on", "gabe_spawnicon_spin", 1}, {"spin_off", "gabe_spawnicon_spin", 0},
+        {"animation_on", "gabe_spawnicon_animation", 1}, {"animation_off", "gabe_spawnicon_animation", 0},
+        {"tooltips_on", "gabe_spawnicon_tooltips", 1}, {"tooltips_off", "gabe_spawnicon_tooltips", 0},
+        {"dragselect_on", "gabe_tool_dragselect", 1}, {"dragselect_off", "gabe_tool_dragselect", 0},
+        {"position_on", "cl_showpos", 1}, {"position_off", "cl_showpos", 0},
         {"zoom_small", "gabe_spawnicon_zoom", 1.0f},
         {"zoom_normal", "gabe_spawnicon_zoom", 1.35f},
         {"zoom_large", "gabe_spawnicon_zoom", 2.0f}
@@ -378,6 +410,7 @@ static const char* const g_GabeNPCModels[][2] = {
     { "npc_headcrab", "models/headcrabclassic.mdl" },
     { "npc_headcrab_fast", "models/headcrab.mdl" },
     { "npc_headcrab_black", "models/headcrabblack.mdl" },
+    { "npc_headcrab_poison", "models/headcrabblack.mdl" },
     { "npc_citizen", "models/humans/group03/male_07.mdl" },
     { "npc_alyx", "models/alyx.mdl" },
     { "npc_barney", "models/barney.mdl" },
@@ -398,6 +431,7 @@ static const char* const g_GabeNPCModels[][2] = {
     { "npc_fisherman", "models/fisherman.mdl" },
     { "npc_sniper", "models/combine_soldier.mdl" },
     { "npc_hopper", "models/props_combine/combine_mine01.mdl" },
+    { "combine_mine", "models/props_combine/combine_mine01.mdl" },
     { "npc_combine_camera", "models/props_combine/combinecamera001.mdl" },
     { "npc_ichthyosaur", "models/ichthyosaur.mdl" },
 };
@@ -405,6 +439,7 @@ static const char* GabeNPCModel(const char* name, const char* value)
 {
     const char* cls = value;
     if (!Q_strnicmp(cls, "npc_create ", 11) || !Q_strnicmp(cls, "ent_create ", 11)) cls += 11;
+    else if (!Q_strnicmp(cls, "give ", 5)) cls += 5;
     char token[128]; int n = 0;
     while (cls[n] && cls[n] != ' ' && cls[n] != '\t' && n < 127) { token[n] = cls[n]; ++n; }
     token[n] = 0;
@@ -421,13 +456,122 @@ static const char* GabeNPCModel(const char* name, const char* value)
         if (!Q_stricmp(token, g_GabeNPCModels[i][0])) return g_GabeNPCModels[i][1];
     return NULL;
 }
-// Recognize equipment rows in the existing spawnlist, preserving their exact commands.
+// Read the existing spawnlist syntax (including legacy aliases).
+static const char* GabeNPCWeaponArgument(const char* value)
+{
+    if (!value) return NULL;
+    static const char* const prefixes[] = {
+        "npc_create_equipment ", "npc_weapon ", "gabe_npc_weapon "
+    };
+    for (int i = 0; i < ARRAYSIZE(prefixes); ++i)
+    {
+        int len = Q_strlen(prefixes[i]);
+        if (!Q_strnicmp(value, prefixes[i], len)) return value + len;
+    }
+    return NULL;
+}
+
 static bool GabeNPCWeaponEntry(const char* value)
 {
-    return !Q_strnicmp(value, "npc_create_equipment ", 21) ||
-        !Q_strnicmp(value, "npc_weapon ", 11) ||
-        !Q_strnicmp(value, "gabe_npc_weapon ", 16);
+    return GabeNPCWeaponArgument(value) != NULL;
 }
+
+static bool GabeParseNPCWeapon(const char* command, char* weapon, int size)
+{
+    weapon[0] = 0;
+    const char* arg = GabeNPCWeaponArgument(command);
+    if (!arg) return false;
+    while (*arg == ' ' || *arg == '\t') ++arg;
+    int len = Q_strlen(arg);
+    while (len > 0 && (arg[len - 1] == ' ' || arg[len - 1] == '\t')) --len;
+    if (len <= 0 || len >= size) return false;
+    Q_strncpy(weapon, arg, len + 1);
+    if (!Q_stricmp(weapon, "none") || !Q_stricmp(weapon, "weapon_none") ||
+        !Q_stricmp(weapon, "0"))
+    {
+        Q_strncpy(weapon, "0", size);
+        return true;
+    }
+    if (Q_strnicmp(weapon, "weapon_", 7) || !weapon[7]) return false;
+    for (const char* p = weapon; *p; ++p)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+              (*p >= '0' && *p <= '9') || *p == '_')) return false;
+    return true;
+}
+
+static bool GabeNPCWeaponCompatible(const char* classname)
+{
+    // These NPCs accept additional equipment in their Source spawn keyvalues.
+    // Leave creatures, vehicles, story-specific NPCs and built-in weapons alone.
+    static const char* const classes[] = {
+        "npc_citizen", "npc_combine_s", "npc_metropolice",
+        "npc_barney", "npc_monk"
+    };
+    for (int i = 0; i < ARRAYSIZE(classes); ++i)
+        if (!Q_stricmp(classname, classes[i])) return true;
+    return false;
+}
+
+// Existing GabeMod spawnlists already use ent_create with additionalequipment
+// for rebels, medics and Combine variants. Apply the override in that same
+// request, retaining every other key/value. Do not mutate global server state.
+static bool GabeBuildNPCSpawnCommand(const char* value, const char* weapon,
+    char* out, int outSize)
+{
+    if (!value || !weapon || !weapon[0] || !out || outSize <= 0) return false;
+    if (strpbrk(value, "\";\r\n\\") || Q_strlen(value) >= 256) return false;
+
+    char input[256];
+    Q_strncpy(input, value, sizeof(input));
+    char* tokens[64];
+    int count = 0;
+    char* p = input;
+    while (*p)
+    {
+        while (*p == ' ' || *p == '\t') ++p;
+        if (!*p) break;
+        if (count >= ARRAYSIZE(tokens)) return false;
+        tokens[count++] = p;
+        while (*p && *p != ' ' && *p != '\t') ++p;
+        if (*p) *p++ = 0;
+    }
+    if (!count) return false;
+
+    int cls = 0;
+    if (!Q_stricmp(tokens[0], "npc_create") || !Q_stricmp(tokens[0], "ent_create"))
+        cls = 1;
+    else if (count != 1)
+        return false; // Do not rewrite give/other unrelated command syntax.
+    if (count <= cls || !GabeNPCWeaponCompatible(tokens[cls])) return false;
+    if ((count - cls - 1) % 2) return false;
+
+    // Also validate the selected equipment token at the point of use.
+    char check[128], safeWeapon[64];
+    if (Q_strlen(weapon) >= sizeof(safeWeapon)) return false;
+    Q_snprintf(check, sizeof(check), "npc_create_equipment %s", weapon);
+    if (!GabeParseNPCWeapon(check, safeWeapon, sizeof(safeWeapon))) return false;
+
+    char result[384];
+    Q_snprintf(result, sizeof(result), "ent_create %s", tokens[cls]);
+    for (int i = cls + 1; i + 1 < count; i += 2)
+    {
+        if (!Q_stricmp(tokens[i], "additionalequipment")) continue;
+        if (Q_strlen(result) + Q_strlen(tokens[i]) + Q_strlen(tokens[i + 1]) + 2 >= sizeof(result))
+            return false;
+        Q_strncat(result, " ", sizeof(result));
+        Q_strncat(result, tokens[i], sizeof(result));
+        Q_strncat(result, " ", sizeof(result));
+        Q_strncat(result, tokens[i + 1], sizeof(result));
+    }
+    if (Q_strlen(result) + Q_strlen(" additionalequipment ") + Q_strlen(safeWeapon) >= sizeof(result))
+        return false;
+    Q_strncat(result, " additionalequipment ", sizeof(result));
+    Q_strncat(result, safeWeapon, sizeof(result));
+    if (Q_strlen(result) >= outSize) return false;
+    Q_strncpy(out, result, outSize);
+    return true;
+}
+
 
 class CSpawnFlatButton : public Button
 {
@@ -439,6 +583,7 @@ public:
         : BaseClass(parent, name, text), m_bTab(tab), m_bSelected(false), m_pTarget(target), m_bTile(false), m_pModel(NULL), m_bModelTried(false), m_pAuthor(NULL), m_bCategoryRow(false), m_bListRow(false), m_iStripe(0)
     {
         m_szModel[0] = 0;
+        m_szNextBotIcon[0] = 0;
         m_iNPCTexture = -1; m_bNPCTile = false; m_szNPCName[0] = 0;
         m_flModelYaw = 35.0f;
         m_flSpinVelocity = 0.0f;
@@ -517,6 +662,7 @@ public:
         SetTextInset(3, 0);
         // Retain the label for fallback tiles; model tiles use the path tooltip.
         if (m_pModel || m_iNPCTexture >= 0) SetText("");
+        if (m_szNextBotIcon[0]) SetContentAlignment(Label::a_south);
     }
 
     bool IsCursorOverEntry()
@@ -538,6 +684,20 @@ public:
         m_bTile = true;
         UpdateTileAlignment();
         InvalidateLayout(false, true);
+        if (value && !Q_strnicmp(value,"sprites/gabe_nextbots/",22))
+        {
+            char id[64]; char file[80];
+            Q_strncpy(file,value+22,sizeof(file));
+            int len=Q_strlen(file);
+            if (len>4 && !Q_stricmp(file+len-4,".vmt"))
+            {
+                file[len-4]=0;
+                if (GabeNextBotID(file,id,sizeof(id)))
+                    Q_snprintf(m_szNextBotIcon,sizeof(m_szNextBotIcon),"vgui/gabe_nextbots/%s",id);
+            }
+            UpdateTileAlignment();
+            return;
+        }
         Q_strncpy(m_szModel, value ? value : "", sizeof(m_szModel));
         for (char* c = m_szModel; *c; ++c)
             if (*c == '\\') *c = '/';
@@ -870,6 +1030,11 @@ public:
                     surface()->DrawSetColor(v, v, v, 255);
                     surface()->DrawFilledRect(1, y, w - 1, y + 1);
                 }
+            if (m_szNextBotIcon[0])
+            {
+                int size=MAX(1,MIN(w-8,h-22));
+                DrawIconMaterial(m_szNextBotIcon,(w-size)/2,3,size,size);
+            }
             surface()->DrawSetColor(48, 48, 48, 255);
             surface()->DrawOutlinedRect(0, 0, w, h);
             surface()->DrawSetColor(200, 200, 200, 180);
@@ -923,6 +1088,7 @@ private:
     CMDLPanel* m_pModel;
     bool m_bModelTried;
     char m_szModel[256];
+    char m_szNextBotIcon[128];
     Label* m_pAuthor;
     bool m_bCategoryRow, m_bListRow;
     int m_iStripe;
@@ -964,6 +1130,17 @@ class CGabeToolControls : public vgui::Panel
         Choice a = {}; Q_strncpy(a.property, property, sizeof(a.property)); Q_strncpy(a.label, label, sizeof(a.label));
         a.names = names; a.count = count; const char* v = SavedValue(property);
         a.selected = v ? clamp(atoi(v), 0, count - 1) : 0; m_Choices.AddToTail(a);
+    }
+    struct Check { char property[32], label[64]; bool checked; };
+    CUtlVector<Check> m_Checks;
+    int CheckHeight() const { return m_Checks.Count() * 26; }
+    void AddCheck(const char* property, const char* label, bool checked = false)
+    {
+        Check a = {}; Q_strncpy(a.property, property, sizeof(a.property));
+        Q_strncpy(a.label, label, sizeof(a.label));
+        const char* v = SavedValue(property);
+        a.checked = v ? atoi(v) != 0 : checked;
+        m_Checks.AddToTail(a);
     }
     struct Saved { char property[32]; char value[32]; };
     CUtlVector<Saved> m_Saved;
@@ -1051,7 +1228,7 @@ public:
     void Configure(const char* cmd)
     {
         if (m_Drag != -1) { m_Drag = -1; vgui::input()->SetMouseCapture(0); }
-        m_Rope = false; m_RopeMaterial = 0; m_Rows.RemoveAll(); m_Choices.RemoveAll(); m_RGBProperty[0] = m_KeyProperty[0] = 0; m_Hue = 0; m_Saturation = 1; m_Value = 1; m_Key = 0;
+        m_Rope = false; m_RopeMaterial = 0; m_Rows.RemoveAll(); m_Choices.RemoveAll(); m_Checks.RemoveAll(); m_RGBProperty[0] = m_KeyProperty[0] = 0; m_Hue = 0; m_Saturation = 1; m_Value = 1; m_Key = 0;
         if (Q_strnicmp(cmd, "mtool_mode ", 11)) { SetVisible(false); return; }
         const char* mode = cmd + 11;
         if (!Q_stricmp(mode, "rope")) {
@@ -1070,7 +1247,14 @@ public:
             AddChoice("thruster_direction", "Thrust direction", directions, ARRAYSIZE(directions));
             Q_strncpy(m_KeyProperty, "thruster_key", sizeof(m_KeyProperty)); AddSlider("thruster_force", "Force", 100, 40000, 5000, true);
         }
+        else if (!Q_stricmp(mode, "remote_camera")) { Q_strncpy(m_KeyProperty, "camera_key", sizeof(m_KeyProperty)); AddSlider("camera_fov", "Camera FOV", 25, 120, 90, true); AddCheck("camera_track_player", "Track player", false); }
         else if (!Q_stricmp(mode, "balloon")) AddSlider("balloon_lift", "Lift", 100, 1000, 300, true);
+        else if (!Q_stricmp(mode, "nextbot_speed")) AddSlider("nextbot_speed", "Movement speed", 20, 1000, 280, true);
+        else if (!Q_stricmp(mode, "nextbot_health")) AddSlider("nextbot_health", "Maximum health", 1, 10000, 100, true);
+        else if (!Q_stricmp(mode, "nextbot_behavior")) { static const char* const names[] = { "Chase","Follow owner","Wander","Idle","Hide","Ambush" }; AddChoice("nextbot_behavior", "Behavior", names, ARRAYSIZE(names)); }
+        else if (!Q_stricmp(mode, "nextbot_damage")) AddSlider("nextbot_damage", "Attack damage", 0, 200, 25, true);
+        else if (!Q_stricmp(mode, "nextbot_volume")) AddSlider("nextbot_volume", "Audio volume (%)", 0, 100, 65, true);
+        else if (!Q_stricmp(mode, "nextbot_size")) AddSlider("nextbot_size", "Sprite scale (%)", 10, 400, 50, true);
         else if (!Q_stricmp(mode, "weight")) AddSlider("weight", "Mass (kg)", 1, 5000, 50, true);
         else if (!Q_stricmp(mode, "scale")) AddSlider("scale", "Model + physics scale (x)", 0.1f, 20.0f, 1.0f);
         else if (!Q_stricmp(mode, "stacker")) { AddSlider("stack_count", "Copies", 1, 12, 4, true); AddSlider("stack_gap", "Spacing", 1, 128, 2, true); }
@@ -1102,7 +1286,7 @@ public:
         if (m_KeyProperty[0]) { const char* v = SavedValue(m_KeyProperty); if (v)m_Key = atoi(v); }
         SetVisible(DesiredHeight() > 0); Repaint();
     }
-    int DesiredHeight() const { return WheelHeight() + KeyHeight() + MaterialHeight() + ChoiceHeight() + m_Rows.Count() * 38; }
+    int DesiredHeight() const { return WheelHeight() + KeyHeight() + MaterialHeight() + ChoiceHeight() + CheckHeight() + m_Rows.Count() * 38; }
     virtual void Paint()
     {
         using namespace vgui;
@@ -1137,7 +1321,7 @@ public:
             for (int i = 0; i < 11; ++i) {
                 int w = MAX(1, (GetWide() - 16) / 3), x = 8 + (i % 3) * w, y = top + 18 + (i / 3) * 24;
                 if (m_Key == keys[i])surface()->DrawSetColor(90, 163, 201, 255); else surface()->DrawSetColor(90, 90, 90, 255);
-                surface()->DrawFilledRect(x, y, x + w - 2, y + 22); char txt[16]; if (!keys[i])Q_strncpy(txt, !Q_stricmp(m_KeyProperty, "logic_key") ? "None" : "Always", sizeof(txt)); else Q_snprintf(txt, sizeof(txt), "%d", keys[i] % 10); Text(x + 4, y + 3, txt);
+                surface()->DrawFilledRect(x, y, x + w - 2, y + 22); char txt[16]; if (!keys[i])Q_strncpy(txt, (!Q_stricmp(m_KeyProperty, "logic_key") || !Q_stricmp(m_KeyProperty, "camera_key")) ? "None" : "Always", sizeof(txt)); else Q_snprintf(txt, sizeof(txt), "%d", keys[i] % 10); Text(x + 4, y + 3, txt);
             }
         }
         top += KeyHeight();
@@ -1161,6 +1345,20 @@ public:
             Text(13, y + 19, "<"); Text(GetWide() - 21, y + 19, ">"); Text(34, y + 19, a.names[a.selected]);
         }
         top += ChoiceHeight();
+        for (int i = 0; i < m_Checks.Count(); ++i) {
+            const Check& a = m_Checks[i]; int y = top + i * 26;
+            Section(y, 26); Rect(8, y + 5, 16, 16, 45, 45, 45);
+            surface()->DrawSetColor(190, 190, 190, 255);
+            surface()->DrawOutlinedRect(8, y + 5, 24, y + 21);
+            if (a.checked) {
+                Rect(10, y + 7, 12, 12, 48, 119, 170);
+                surface()->DrawSetColor(255, 255, 255, 255);
+                surface()->DrawLine(12, y + 13, 15, y + 16);
+                surface()->DrawLine(15, y + 16, 21, y + 9);
+            }
+            Text(30, y + 5, a.label);
+        }
+        top += CheckHeight();
         for (int i = 0; i < m_Rows.Count(); ++i) {
             Row& a = m_Rows[i]; int y = top + i * 38; char txt[96]; Section(y, 38); Text(6, y + 2, a.label);
             Rect(8, y + 21, TrackWidth(), 11, 48, 48, 48); Rect(8, y + 21, TrackWidth(), 1, 32, 32, 32);
@@ -1195,7 +1393,15 @@ public:
                 }
                 return;
             }
-            yy -= ChoiceHeight(); if (yy < 0 || yy / 38 >= m_Rows.Count())return; m_Drag = yy / 38;
+            yy -= ChoiceHeight();
+            if (yy >= 0 && yy < CheckHeight()) {
+                if (x >= 6 && x < GetWide()-6) {
+                    Check& a = m_Checks[yy/26]; a.checked = !a.checked;
+                    Send(a.property, a.checked ? "1" : "0"); Repaint();
+                }
+                return;
+            }
+            yy -= CheckHeight(); if (yy < 0 || yy / 38 >= m_Rows.Count())return; m_Drag = yy / 38;
         }
         vgui::input()->SetMouseCapture(GetVPanel()); UpdateDrag(x, y);
     }
@@ -1295,7 +1501,9 @@ public:
         if (toolCommand && toolCommand[0])
         {
             char cmd[192];
-            Q_snprintf(cmd, sizeof(cmd), "gabe_spawn command \"%s\"", toolCommand);
+            if (!Q_strnicmp(toolCommand, "mtool_mode ", 11))
+                Q_snprintf(cmd, sizeof(cmd), "gabe_mtool_mode %s", toolCommand + 11);
+            else Q_snprintf(cmd, sizeof(cmd), "gabe_spawn command \"%s\"", toolCommand);
             AddSetting("Select Tool", cmd);
         }
         AddSetting("Undo Last", "gabe_undo");
@@ -1313,7 +1521,11 @@ public:
         if (!Q_strnicmp(m_szToolCommand, "mtool_mode ", 11))
         {
             const char* mode = m_szToolCommand + 11;
+            const MultitoolMode_t registered = GabeMToolFindMode(mode);
+            if (registered != MODE_MAX) desc = g_GabeMToolInfo[registered].help;
             AddCommonToolButtons(m_szToolCommand);
+            AddSetting("Cancel Selection", "gabe_mtool_setting action cancel");
+            if (!Q_stricmp(mode, "duplicate")) AddSetting("Clear Clipboard", "gabe_mtool_setting action clearclipboard");
             if (!Q_stricmp(mode, "wheel") || !Q_stricmp(mode, "thruster")) AddSetting("Bind all numpad keys", "gabe_bind_device_keys");
             if (!Q_stricmp(mode, "remove"))
             {
@@ -1581,7 +1793,7 @@ public:
             }
             else
             {
-                desc = "This tool currently has no extra panel settings.";
+                if (registered == MODE_MAX) desc = "This tool currently has no extra panel settings.";
             }
         }
         else if (!Q_strnicmp(m_szToolCommand, "gabe_glow_color ", 16))
@@ -1665,7 +1877,8 @@ public:
                 {
                     char full[160];
                     Q_snprintf(full, sizeof(full), "%s\n", exec);
-                    if (!Q_strnicmp(exec, "gabe_mtool_setting ", Q_strlen("gabe_mtool_setting ")) || !Q_stricmp(exec, "gabe_undo"))
+                    if (!Q_strnicmp(exec, "gabe_mtool_setting ", Q_strlen("gabe_mtool_setting ")) ||
+                        !Q_strnicmp(exec, "gabe_mtool_mode ", Q_strlen("gabe_mtool_mode ")) || !Q_stricmp(exec, "gabe_undo"))
                     {
                         if (engine->IsInGame()) engine->ServerCmd(exec, true);
                     }
@@ -1802,7 +2015,7 @@ struct SpawnEntry_t
 // Per-tab content. ~Label entries begin a fresh column.
 // Standalone search dialog; the spawn menu retains normal hold-to-open behavior.
 static bool g_bPropSearchPopupOpen = false;
-static void GabeApplyPropSearch(const char* text);
+static void GabeApplyTabSearch(const char* tab, const char* text);
 class CGabePropSearchDialog : public Frame
 {
     DECLARE_CLASS_SIMPLE(CGabePropSearchDialog, Frame);
@@ -1824,14 +2037,17 @@ class CGabePropSearchDialog : public Frame
     CEntry* m_pEntry;
     bool m_bWaitingForRelease;
 public:
-    CGabePropSearchDialog(VPANEL parent, const char* current) : BaseClass(NULL, "PropSearchDialog")
+    char m_szTab[64];
+    CGabePropSearchDialog(VPANEL parent, const char* tab, const char* current) : BaseClass(NULL, "PropSearchDialog")
     {
         SetParent(parent);
-        SetTitle("Search Models", true);
+        Q_strncpy(m_szTab, tab, sizeof(m_szTab));
+        char title[96]; Q_snprintf(title, sizeof(title), "Search %s", tab);
+        SetTitle(title, true);
         SetSize(420, 140);
         SetSizeable(false);
         SetDeleteSelfOnClose(true);
-        Label* prompt = new Label(this, "Prompt", "Search all prop categories by name or model path:");
+        Label* prompt = new Label(this, "Prompt", "Search all categories by name or spawn command:");
         prompt->SetBounds(12, 32, 396, 20);
         m_pEntry = new CEntry(this);
         m_pEntry->SetBounds(12, 55, 396, 24);
@@ -1870,12 +2086,32 @@ public:
         {
             if (m_bWaitingForRelease) return;
             char text[256]; m_pEntry->GetText(text, sizeof(text));
-            GabeApplyPropSearch(text);
+            GabeApplyTabSearch(m_szTab, text);
             Close(); return;
         }
         BaseClass::OnCommand(cmd);
     }
 };
+// The NPC list scrolls under its fixed equipment/search controls, not over them.
+class CSpawnNPCViewport : public Panel
+{
+    DECLARE_CLASS_SIMPLE(CSpawnNPCViewport, Panel);
+public:
+    CSpawnNPCViewport(Panel* parent) : BaseClass(parent, "NPCViewport"), m_pOwner(parent)
+    {
+        SetPaintBackgroundEnabled(false);
+        SetPaintBorderEnabled(false);
+        SetMouseInputEnabled(true);
+        SetKeyBoardInputEnabled(false);
+    }
+    virtual void OnMouseWheeled(int delta)
+    {
+        if (m_pOwner) m_pOwner->OnMouseWheeled(delta);
+    }
+private:
+    Panel* m_pOwner;
+};
+
 class CSpawnButtonColumns : public Panel
 {
     DECLARE_CLASS_SIMPLE(CSpawnButtonColumns, Panel);
@@ -1886,14 +2122,15 @@ public:
         m_iGroup = -1; m_iScroll = 0; m_iCategoryScroll = 0; m_iButtonWide = 64; m_iButtonTall = 64; m_iColumnSpacing = 2;
         m_bTools = tools;
         m_bNPCGrid = false;
-        m_bPropSearch = false;
+        m_pNPCViewport = new CSpawnNPCViewport(this); m_pNPCViewport->SetVisible(false);
+        m_bPropSearch = false; m_szSearchTab[0] = 0;
         m_pSearch = new CSpawnFlatButton(this, "PropSearch", "Search Models...", this, "search_edit"); m_pSearch->SetVisible(false);
         m_pSearchClear = new CSpawnFlatButton(this, "SearchClear", "X", this, "search_clear"); m_pSearchClear->SetVisible(false);
         m_pSearchLabel = new Label(this, "SearchLabel", "Search models:"); m_pSearchLabel->SetVisible(false);
         m_pNPCWeapons = new ComboBox(this, "NPCWeapons", 8, false); m_pNPCWeapons->SetVisible(false);
         m_pNPCWeaponLabel = new Label(this, "NPCWeaponLabel", "NPC weapon:"); m_pNPCWeaponLabel->SetVisible(false);
-        m_pNPCWeapons->AddItem("Keep current weapon", NULL); m_pNPCWeapons->ActivateItemByRow(0);
-        m_iNPCWeaponRow = 0;
+        m_pNPCWeapons->AddItem("Default / preset weapon", NULL);
+        m_pNPCWeapons->SilentActivateItemByRow(0);
         m_bToolDragging = false;
         m_iDragLast = -1;
         m_iLastSelectedIndex = -1;
@@ -1922,6 +2159,13 @@ public:
     const SpawnEntry_t* GetHoveredEntry()
     {
         if (m_bTools || !ipanel()->IsFullyVisible(GetVPanel())) return NULL;
+        if (m_bNPCGrid)
+        {
+            if (m_pNPCWeapons->IsDropdownVisible()) return NULL;
+            int x, y; input()->GetCursorPos(x, y); m_pNPCViewport->ScreenToLocal(x, y);
+            if (x < 0 || y < 0 || x >= m_pNPCViewport->GetWide() || y >= m_pNPCViewport->GetTall())
+                return NULL;
+        }
         for (int i = 0; i < m_Entries.Count(); ++i)
         {
             const SpawnEntry_t& e = m_Entries[i];
@@ -1929,21 +2173,59 @@ public:
         }
         return NULL;
     }
-    void SetNPCGrid(bool enabled) { m_bNPCGrid = enabled; m_pNPCWeapons->SetVisible(enabled); m_pNPCWeaponLabel->SetVisible(enabled); InvalidateLayout(); }
-    void SetPropSearch(bool enabled) { m_bPropSearch = enabled; m_pSearch->SetVisible(enabled); m_pSearchClear->SetVisible(enabled); m_pSearchLabel->SetVisible(enabled); InvalidateLayout(); }
+    void SetNPCGrid(bool enabled) { m_bNPCGrid = enabled; m_pNPCViewport->SetVisible(enabled); m_pNPCWeapons->SetVisible(enabled); m_pNPCWeaponLabel->SetVisible(enabled); InvalidateLayout(); }
+    void SetPropSearch(const char* tab) {
+        m_bPropSearch = tab && *tab;
+        Q_strncpy(m_szSearchTab, m_bPropSearch ? tab : "", sizeof(m_szSearchTab));
+        m_pSearch->SetText("Search...");
+        m_pSearchLabel->SetText("Search:");
+        m_pSearch->SetVisible(m_bPropSearch);
+        m_pSearchClear->SetVisible(m_bPropSearch);
+        m_pSearchLabel->SetVisible(m_bPropSearch);
+        InvalidateLayout();
+    }
+    void HideWeaponDropdown() { if (m_bNPCGrid && m_pNPCWeapons->IsDropdownVisible()) m_pNPCWeapons->HideMenu(); }
+    const char* GetNPCWeaponChoice() {
+        KeyValues* data = m_pNPCWeapons->GetActiveItemUserData();
+        return data ? data->GetString("weapon", "") : "";
+    }
+    void SelectNPCWeaponChoice(const char* weapon) {
+        for (int row = 0; row < m_pNPCWeapons->GetItemCount(); ++row) {
+            int id = m_pNPCWeapons->GetItemIDFromRow(row);
+            KeyValues* data = m_pNPCWeapons->GetItemUserData(id);
+            if (!Q_stricmp(data ? data->GetString("weapon", "") : "", weapon ? weapon : "")) {
+                m_pNPCWeapons->SilentActivateItem(id); return;
+            }
+        }
+        m_pNPCWeapons->SilentActivateItemByRow(0);
+    }
     void EnsureNPCWeapons() {
-        if (m_pNPCWeapons->GetItemCount() > 1) return;
         static const char* const options[][2] = {
-            { "None", "npc_create_equipment none" }, { "Pistol", "npc_create_equipment weapon_pistol" },
+            { "None (unarmed)", "npc_create_equipment weapon_none" }, { "Pistol", "npc_create_equipment weapon_pistol" },
             { "SMG1", "npc_create_equipment weapon_smg1" }, { "AR2", "npc_create_equipment weapon_ar2" },
             { "Shotgun", "npc_create_equipment weapon_shotgun" }, { "Stunstick", "npc_create_equipment weapon_stunstick" },
-            { "Crowbar", "npc_create_equipment weapon_crowbar" }, { "RPG", "npc_create_equipment weapon_rpg" }
+            { "Crowbar", "npc_create_equipment weapon_crowbar" }, { "RPG", "npc_create_equipment weapon_rpg" },
+            { "Suitcase", "npc_create_equipment weapon_citizensuitcase" },
+            { "Package", "npc_create_equipment weapon_citizenpackage" }
         };
         for (int i = 0; i < ARRAYSIZE(options); ++i) AddNPCWeapon(options[i][0], options[i][1], "command");
     }
-    void AddNPCWeapon(const char* name, const char* command, const char* type) {
-        KeyValues* data = new KeyValues("NPCWeapon", "command", command); data->SetString("type", type);
-        m_pNPCWeapons->AddItem(name, data); data->deleteThis();
+    void AddNPCWeapon(const char* name, const char* command, const char* /*type*/) {
+        char weapon[64];
+        if (!GabeParseNPCWeapon(command, weapon, sizeof(weapon))) return;
+        for (int row = 0; row < m_pNPCWeapons->GetItemCount(); ++row) {
+            KeyValues* data = m_pNPCWeapons->GetItemUserData(m_pNPCWeapons->GetItemIDFromRow(row));
+            if (data && !Q_stricmp(data->GetString("weapon", ""), weapon)) return;
+        }
+        KeyValues* data = new KeyValues("NPCWeapon", "weapon", weapon);
+        m_pNPCWeapons->AddItem(!Q_stricmp(weapon, "0") ? "None (unarmed)" : name, data);
+        data->deleteThis();
+    }
+    bool HasSpawnValue(const char* value) const {
+        for (int i = 0; i < m_Entries.Count(); ++i)
+            if (m_Entries[i].type == ENTRY_BUTTON && m_Entries[i].button &&
+                !Q_stricmp(m_Entries[i].value, value)) return true;
+        return false;
     }
     bool IsTools() const { return m_bTools; }
     bool IsLocalMenu() const { return !Q_stricmp(m_szSpawnType, "localmenu"); }
@@ -2046,7 +2328,7 @@ public:
         {
             e.type = ENTRY_LABEL; Q_snprintf(cmd, sizeof(cmd), "group_%d", i);
             if (m_bTools || m_bNPCGrid)
-                e.label = new CSpawnToolHeading(this, id, name + 1);
+                e.label = new CSpawnToolHeading(m_bNPCGrid ? (Panel*)m_pNPCViewport : this, id, name + 1);
             else
             {
                 e.button = new CSpawnFlatButton(this, id, name + 1, this, cmd);
@@ -2056,7 +2338,7 @@ public:
         else
         {
             e.type = ENTRY_BUTTON; Q_snprintf(cmd, sizeof(cmd), "spawn_%d", i);
-            e.button = new CSpawnFlatButton(this, id, name, this, cmd);
+            e.button = new CSpawnFlatButton(m_bNPCGrid ? (Panel*)m_pNPCViewport : this, id, name, this, cmd);
             if (CanDragTool(e))
             {
                 Q_snprintf(cmd, sizeof(cmd), "dragtool_%d", i);
@@ -2085,7 +2367,7 @@ public:
                 if (root)
                 {
                     engine->ClientCmd_Unrestricted("gabe_forceclosespmenu\n");
-                    new CGabePropSearchDialog(root, m_szSearch);
+                    new CGabePropSearchDialog(root, m_szSearchTab, m_szSearch);
                 }
             }
             return;
@@ -2110,7 +2392,10 @@ public:
         if (!Q_strnicmp(cmd, "group_", 6))
         {
             if (m_bTools) return;
-            int group = atoi(cmd + 6); m_iGroup = group; m_iScroll = 0; ApplyFilter(); return;
+            int group = atoi(cmd + 6);
+            if (group < 0 || group >= m_Entries.Count() || m_Entries[group].type != ENTRY_LABEL) return;
+            m_iGroup = (m_iGroup == group && !m_szSearch[0]) ? -1 : group;
+            SetSearchText(""); return;
         }
         if (!Q_stricmp(cmd, "catprev")) { m_iCategoryScroll = MAX(0, m_iCategoryScroll - 1); InvalidateLayout(true); return; }
         if (!Q_stricmp(cmd, "catnext")) { ++m_iCategoryScroll; InvalidateLayout(true); return; }
@@ -2120,7 +2405,7 @@ public:
         {
             int index = atoi(cmd + 6);
             if (index >= 0 && index < m_Entries.Count() &&
-                m_Entries[index].type == ENTRY_BUTTON)
+                m_Entries[index].type == ENTRY_BUTTON && m_Entries[index].button)
             {
                 char normalized[256];
                 Q_strncpy(normalized, m_Entries[index].value, sizeof(normalized));
@@ -2156,13 +2441,31 @@ public:
                     surface()->PlaySound("ui/buttonclickrelease.wav");
                     return;
                 }
-                if (!Q_stricmp(spawnType, "sent") || !Q_stricmp(spawnType, "swep"))
+                if (!Q_stricmp(spawnType, "sent") || !Q_stricmp(spawnType, "swep") || !Q_stricmp(spawnType, "nextbot"))
                 {
                     char sentCommand[300];
-                    Q_snprintf(sentCommand, sizeof(sentCommand), "%s \"%s\"", !Q_stricmp(spawnType, "swep") ? "gabe_swep_spawn" : "gabe_sent_spawn", value);
+                    Q_snprintf(sentCommand, sizeof(sentCommand), "%s \"%s\"", !Q_stricmp(spawnType, "nextbot") ? "gabe_nextbot_spawn" : !Q_stricmp(spawnType, "swep") ? "gabe_swep_spawn" : "gabe_sent_spawn", value);
                     if (engine->IsInGame()) engine->ServerCmd(sentCommand, true);
                     surface()->PlaySound("ui/buttonclickrelease.wav");
                     return;
+                }
+                if (m_bTools && !IsLocalMenu() && !Q_strnicmp(value, "mtool_mode ", 11))
+                {
+                    const char* key = value + 11;
+                    // Registry keys and constraint aliases contain no whitespace.
+                    if (!*key || strpbrk(key, " \t\r\n\";\\")) return;
+                    char select[128]; Q_snprintf(select, sizeof(select), "gabe_mtool_mode %s", key);
+                    if (engine->IsInGame()) engine->ServerCmd(select, true);
+                    surface()->PlaySound("ui/buttonclickrelease.wav");
+                    m_iLastSelectedIndex = index; InvalidateLayout(true);
+                    if (GetParent()) GetParent()->OnCommand("toolpick");
+                    return;
+                }
+                char npcCommand[384];
+                if (m_bNPCGrid && GabeBuildNPCSpawnCommand(value, GetNPCWeaponChoice(), npcCommand, sizeof(npcCommand)))
+                {
+                    value = npcCommand;
+                    spawnType = "command";
                 }
                 char command[512];
                 Q_snprintf(command, sizeof(command), "gabe_spawn %s \"%s\"\n", spawnType, value);
@@ -2187,19 +2490,6 @@ public:
     {
         BaseClass::OnThink();
         bool changed = false;
-        if (m_bNPCGrid && ipanel()->IsFullyVisible(GetVPanel())) {
-            int row = m_pNPCWeapons->GetActiveItem();
-            if (row != m_iNPCWeaponRow) {
-                m_iNPCWeaponRow = row;
-                KeyValues* data = m_pNPCWeapons->GetActiveItemUserData();
-                if (data && engine->IsInGame()) {
-                    const char* value = data->GetString("command"); const char* type = data->GetString("type", "command");
-                    if (GabeNPCWeaponEntry(value) && !strpbrk(value, "\";\r\n\\") && !strpbrk(type, "\";\r\n\\")) {
-                        char cmd[512]; Q_snprintf(cmd, sizeof(cmd), "gabe_spawn %s \"%s\"\n", type, value); engine->ClientCmd_Unrestricted(cmd);
-                    }
-                }
-            }
-        }
         if (m_pCategoryScrollBar->IsVisible() && m_pCategoryScrollBar->GetValue() != m_iCategoryScroll)
         {
             m_iCategoryScroll = m_pCategoryScrollBar->GetValue();
@@ -2222,6 +2512,17 @@ public:
         if (!m_bTools && !m_bWeaponList && hasGroups && y < MIN(240, GetTall() * 30 / 100)) m_iCategoryScroll = MAX(0, m_iCategoryScroll - delta);
         else m_iScroll = MAX(0, m_iScroll - delta);
         InvalidateLayout(true);
+    }
+    int LayoutSearchRow(int w, int top)
+    {
+        if (!m_bPropSearch) return top;
+        const bool compact = w < 240;
+        m_pSearchLabel->SetVisible(!compact);
+        m_pSearchLabel->SetBounds(5, top, 55, 22);
+        const int x = compact ? 4 : 61;
+        m_pSearch->SetBounds(x, top, MAX(1, w - x - 33), 22);
+        m_pSearchClear->SetBounds(w - 29, top, 24, 22);
+        return top + 27;
     }
     virtual void PerformLayout()
     {
@@ -2258,7 +2559,7 @@ public:
                 e.button->SetListStyle(groups, true);
                 e.button->SetCategoryCount(count);
                 int row = groups++ - m_iCategoryScroll;
-                e.button->SetSelected(m_iGroup == i);
+                e.button->SetSelected(!m_szSearch[0] && m_iGroup == i);
                 if (row >= 0 && row < categoryRows)
                 {
                     e.button->SetBounds(3, 19 + row * 15, categoryWidth, 15);
@@ -2267,20 +2568,15 @@ public:
             }
         }
         int top = (!m_bTools && groups) ? categoryH + 7 : 3;
-        if (m_bPropSearch) {
-            m_pSearchLabel->SetBounds(5, top, 100, 22);
-            m_pSearch->SetBounds(105, top, MAX(1, w - 138), 22);
-            m_pSearchClear->SetBounds(w - 29, top, 24, 22);
-            top += 27;
-        }
+        top = LayoutSearchRow(w, top);
         if (m_bWeaponList)
         {
             int split = (w - 8) * 65 / 100;
-            m_pWeaponName->SetBounds(9, 4, MAX(1, split - 5), 22);
-            m_pWeaponAuthor->SetBounds(10 + split, 4, MAX(1, w - split - 14), 22);
+            m_pWeaponName->SetBounds(9, top, MAX(1, split - 5), 22);
+            m_pWeaponAuthor->SetBounds(10 + split, top, MAX(1, w - split - 14), 22);
             m_pWeaponName->SetFgColor(Color(255, 255, 255, 255));
             m_pWeaponAuthor->SetFgColor(Color(255, 255, 255, 255));
-            top = 28;
+            top += 25;
         }
         int cellW = (m_bTools || m_bWeaponList) ? toolW - 6 : MAX(40, m_iButtonWide);
         int cellH = m_bTools ? 16 : m_bWeaponList ? 20 : MAX(40, m_iButtonTall);
@@ -2326,19 +2622,25 @@ public:
         if (m_bTools)
             for (int i = 0; i < m_Entries.Count(); ++i)
                 if (m_Entries[i].type == ENTRY_LABEL && Matches(m_Entries[i])) --itemCount;
-        char text[80]; Q_snprintf(text, sizeof(text), "%d items", itemCount); m_pPage->SetText(text);
+        char text[80];
+        Q_snprintf(text, sizeof(text), m_szSearch[0] ? "%d matches" : "%d items", itemCount);
+        m_pPage->SetVisible(true); m_pPage->SetText(text);
     }
     void LayoutNPCGrid(int w, int h)
     {
         m_pCategoryName->SetVisible(false); m_pCategoryCount->SetVisible(false);
         m_pCategoryScrollBar->SetVisible(false);
-        m_pPrev->SetVisible(false); m_pNext->SetVisible(false); m_pPage->SetVisible(false);
-        const int cell = MAX(80, m_iButtonWide), tall = MAX(80, m_iButtonTall), gap = 3;
+        m_pPrev->SetVisible(false); m_pNext->SetVisible(false); m_pPage->SetVisible(true);
+        const int cell = MIN(MAX(80, m_iButtonWide), MAX(1, w - 24)), tall = MAX(80, m_iButtonTall), gap = 3;
         const int cols = MAX(1, (w - 24 + gap) / (cell + gap));
         CUtlVector<int> positions;
-        const int header = 32;
+        const int header = LayoutSearchRow(w, 32);
+        const int bottom = MAX(header + 1, h - 25);
+        const int viewportHeight = MAX(1, bottom - header);
+        m_pNPCViewport->SetBounds(0, header, MAX(1, w - 20), viewportHeight);
         m_pNPCWeaponLabel->SetBounds(4, 4, 95, 22);
         m_pNPCWeapons->SetBounds(100, 4, MAX(1, w - 105), 22);
+        int itemCount = 0;
         int y = 3, col = 0;
         for (int i = 0; i < m_Entries.Count(); ++i)
         {
@@ -2357,20 +2659,25 @@ public:
             }
             else if (Matches(e))
             {
+                ++itemCount;
                 positions[i] = y;
                 e.button->SetBounds(3 + col * (cell + gap), y, cell, tall);
                 if (++col == cols) { col = 0; y += tall + gap; }
             }
         }
         if (col) y += tall + gap;
-        LayoutSpawnScrollBar(m_pItemScrollBar, y + 3, MAX(1, h - header), m_iScroll, w - 18, header, h - header);
+        LayoutSpawnScrollBar(m_pItemScrollBar, y + 3, viewportHeight, m_iScroll,
+            w - 18, header, viewportHeight);
+        m_pPage->SetBounds(5, h - 23, MAX(1, w - 10), 19);
+        char countText[80]; Q_snprintf(countText, sizeof(countText), m_szSearch[0] ? "%d NPC matches" : "%d NPCs", itemCount);
+        m_pPage->SetText(countText);
         m_pItemScrollBar->SetButtonPressedScrollValue(24);
         for (int i = 0; i < m_Entries.Count(); ++i)
         {
             if (positions[i] < 0) continue;
-            SpawnEntry_t& e = m_Entries[i]; int py = header + positions[i] - m_iScroll;
-            if (e.label) { e.label->SetBounds(3, py, MAX(1, w - 24), 20); e.label->SetVisible(py >= header && py < h); }
-            else if (e.button) { int bx, by; e.button->GetPos(bx, by); e.button->SetPos(bx, py); e.button->SetVisible(py >= header && py < h); }
+            SpawnEntry_t& e = m_Entries[i]; int py = positions[i] - m_iScroll;
+            if (e.label) { e.label->SetBounds(3, py, MAX(1, w - 24), 20); e.label->SetVisible(py + 20 > 0 && py < viewportHeight); }
+            else if (e.button) { int bx, by; e.button->GetPos(bx, by); e.button->SetPos(bx, py); e.button->SetVisible(py + tall > 0 && py < viewportHeight); }
         }
     }
     bool Matches(const SpawnEntry_t& e) const
@@ -2392,7 +2699,16 @@ public:
         return true;
     }
     void ApplyFilter() { InvalidateLayout(true); }
-    void SetSearchText(const char* s) { Q_strncpy(m_szSearch, s ? s : "", sizeof(m_szSearch)); if (m_bPropSearch) { char label[300]; Q_snprintf(label, sizeof(label), "Search: %s", m_szSearch[0] ? m_szSearch : "All models..."); m_pSearch->SetText(label); } m_iScroll = 0; m_pItemScrollBar->SetValue(0); ApplyFilter(); }
+    void SetSearchText(const char* s) {
+        Q_strncpy(m_szSearch, s ? s : "", sizeof(m_szSearch));
+        if (m_bPropSearch) {
+            char label[300];
+            Q_snprintf(label, sizeof(label), "%s", m_szSearch[0] ? m_szSearch : "Search all categories...");
+            m_pSearch->SetText(label);
+            m_pSearchClear->SetEnabled(m_szSearch[0] != 0);
+        }
+        m_iScroll = 0; m_pItemScrollBar->SetValue(0); ApplyFilter();
+    }
     void SetButtonSize(int w, int h) { m_iButtonWide = MAX(40, w); m_iButtonTall = MAX(40, h); InvalidateLayout(); }
     void SetColumnSpacing(int n) { m_iColumnSpacing = MAX(1, n); InvalidateLayout(); }
     bool RemoveItem(const char* name) { for (int i = 0; i < m_Entries.Count(); ++i)if (m_Entries[i].type == ENTRY_BUTTON && m_Entries[i].button && !Q_stricmp(m_Entries[i].name, name)) { m_Entries[i].button->SetVisible(false); m_Entries[i].button->MarkForDeletion(); m_Entries[i].button = NULL; InvalidateLayout(); return true; }return false; }
@@ -2409,15 +2725,15 @@ public:
     const char* GetSpawnType() const { return m_szSpawnType; }
 private:
     CUtlVector<SpawnEntry_t> m_Entries;
-    char m_szSpawnType[32], m_szSearch[256];
+    char m_szSpawnType[32], m_szSearch[256], m_szSearchTab[64];
     int m_iButtonWide, m_iButtonTall, m_iColumnSpacing, m_iGroup, m_iScroll, m_iCategoryScroll;
     bool m_bTools, m_bNPCGrid, m_bPropSearch;
     CSpawnFlatButton* m_pSearch;
     CSpawnFlatButton* m_pSearchClear;
     Label* m_pSearchLabel;
+    CSpawnNPCViewport* m_pNPCViewport;
     ComboBox* m_pNPCWeapons;
     Label* m_pNPCWeaponLabel;
-    int m_iNPCWeaponRow;
     bool m_bToolDragging;
     int m_iDragLast;
     bool m_bWeaponList;
@@ -2633,7 +2949,7 @@ static SpawnTabIcon_t SpawnMenuTabIconForName(const char* name)
     if (!name) return TABICON_NONE;
     if (!Q_stricmp(name, "Props")) return TABICON_PROPS;
     if (!Q_stricmp(name, "Browse")) return TABICON_PROPS;
-    if (!Q_stricmp(name, "NPCs")) return TABICON_NPCS;
+    if (!Q_stricmp(name, "NPCs") || !Q_stricmp(name, "NextBots")) return TABICON_NPCS;
     if (!Q_stricmp(name, "Weapons")) return TABICON_WEAPONS;
     if (!Q_stricmp(name, "Vehicles")) return TABICON_VEHICLES;
     if (!Q_stricmp(name, "Entities")) return TABICON_ENTITIES;
@@ -3076,7 +3392,7 @@ public:
         int w = GetWide(), h = GetTall(), left = 5, top = 2, tabH = 22;
         if (m_bFaceFocus || m_bBoneFocus) {
             m_pBoneOpen->SetVisible(false);
-            for (int i = 0; i < m_Tabs.Count(); ++i) { m_Tabs[i].button->SetVisible(false); m_Tabs[i].panel->SetVisible(false); }
+            for (int i = 0; i < m_Tabs.Count(); ++i) { m_Tabs[i].panel->HideWeaponDropdown(); m_Tabs[i].button->SetVisible(false); m_Tabs[i].panel->SetVisible(false); }
             m_pToolSettings->SetVisible(false); m_pToolTitle->SetVisible(false);
             m_pFaceEditor->SetBounds(4, 4, w - 8, h - 8); m_pFaceEditor->SetVisible(m_bFaceFocus); m_pBoneEditor->SetBounds(4, 4, w - 8, h - 8); m_pBoneEditor->SetVisible(m_bBoneFocus); return;
         }
@@ -3228,11 +3544,21 @@ public:
             utilities->AddItem("Hide FPS", "gabe_util fps_off");
             utilities->AddItem("Show Network Graph", "gabe_util net_on");
             utilities->AddItem("Hide Network Graph", "gabe_util net_off");
+            utilities->AddItem("Show Position and Angles", "gabe_util position_on");
+            utilities->AddItem("Hide Position and Angles", "gabe_util position_off");
             utilities->AddItem("~Spawnmenu", "");
             utilities->AddItem("Small Model Preview Zoom", "gabe_util zoom_small");
             utilities->AddItem("Normal Model Preview Zoom", "gabe_util zoom_normal");
             utilities->AddItem("Large Model Preview Zoom", "gabe_util zoom_large");
             utilities->AddItem("Reload Spawnlists", "gabe_util reload");
+            utilities->AddItem("Enable Model Icon Rotation", "gabe_util spin_on");
+            utilities->AddItem("Disable Model Icon Rotation", "gabe_util spin_off");
+            utilities->AddItem("Enable Click Animations", "gabe_util animation_on");
+            utilities->AddItem("Disable Click Animations", "gabe_util animation_off");
+            utilities->AddItem("Show Spawn Icon Tooltips", "gabe_util tooltips_on");
+            utilities->AddItem("Hide Spawn Icon Tooltips", "gabe_util tooltips_off");
+            utilities->AddItem("Enable Tool Drag Selection", "gabe_util dragselect_on");
+            utilities->AddItem("Disable Tool Drag Selection", "gabe_util dragselect_off");
             utilities->AddItem("~Applications", "");
             utilities->AddItem("CITY17 Web Browser", "gabe_util browser");
             utilities->AddItem("Friends List", "gabe_util friends");
@@ -3274,6 +3600,34 @@ public:
             file = filesystem->FindNext(handle);
         }
         filesystem->FindClose(handle);
+    }
+    void LoadScriptedNextBots()
+    {
+        CSpawnButtonColumns* panel=FindTab("NextBots");
+        if (!panel) return;
+        CUtlVector<GabeNextBotDef> defs;
+        FileFindHandle_t h;
+        const char* file=filesystem->FindFirstEx("settings/nextbots/*.txt","MOD",&h);
+        if (!file) return;
+        while (file && defs.Count()<128)
+        {
+            GabeNextBotDef d;
+            if (!filesystem->FindIsDirectory(h) && GabeNextBotLoad(file,d,true))
+                defs.AddToTail(d);
+            file=filesystem->FindNext(h);
+        }
+        filesystem->FindClose(h);
+        for (int group=0;group<2;++group)
+        {
+            bool heading=false;
+            for (int i=0;i<defs.Count();++i)
+            {
+                const GabeNextBotDef& d=defs[i];
+                if (d.is2D != (group==0)) continue;
+                if (!heading) { panel->AddItem(group==0 ? "~2D NextBots" : "~3D NextBots","","nextbot"); heading=true; }
+                panel->AddItem(d.name,d.id,"nextbot",d.is2D?d.sprite:d.model);
+            }
+        }
     }
     void LoadScriptedWeapons()
     {
@@ -3317,34 +3671,79 @@ public:
         if (Q_stristr(value, "citizen") || Q_stristr(value, "alyx") || Q_stristr(value, "barney") || Q_stristr(value, "eli") || Q_stristr(value, "kleiner") || Q_stristr(value, "mossman") || Q_stristr(value, "monk") || Q_stristr(value, "magnusson") || Q_stristr(value, "vortigaunt") || Q_stristr(value, "dog")) return 3;
         return 5;
     }
+    void PopulateExtraNPCs()
+    {
+        CSpawnButtonColumns* panel = FindTab("NPCs");
+        if (!panel) return;
+        static const char* const extras[][3] = {
+            {"Fast Zombie Torso", "npc_create npc_fastzombie_torso", "models/gibs/fast_zombie_torso.mdl"},
+            {"Zombine", "npc_create npc_zombine", "models/zombie/zombie_soldier.mdl"},
+            {"Hunter", "npc_create npc_hunter", "models/hunter.mdl"},
+            {"Ceiling Turret", "npc_create npc_turret_ceiling", "models/combine_turrets/ceiling_turret.mdl"},
+            {"Ground Turret", "npc_create npc_turret_ground", "models/combine_turrets/ground_turret.mdl"},
+            {"Magnusson", "npc_create npc_magnusson", "models/magnusson.mdl"},
+            {"Antlion Grub", "npc_create npc_antlion_grub", "models/antlion_grub.mdl"}
+        };
+        bool heading = false;
+        for (int i = 0; i < ARRAYSIZE(extras); ++i)
+        {
+            if (panel->HasSpawnValue(extras[i][1]) || !filesystem->FileExists(extras[i][2], "GAME"))
+                continue;
+            if (!heading) { panel->AddItem("~Additional NPCs", "", "command"); heading = true; }
+            panel->AddItem(extras[i][0], extras[i][1], "command");
+        }
+        panel->EnsureNPCWeapons();
+    }
     void PopulateNewTools()
     {
         CSpawnButtonColumns* panel = FindTab("Tools");
         if (!panel) return;
-        panel->AddItem("~Physics and appearance", "", "command");
-        panel->AddItem("Freeze", "mtool_mode freeze", "command");
-        panel->AddItem("Gravity", "mtool_mode gravity", "command");
-        panel->AddItem("Brake", "mtool_mode brake", "command");
-        panel->AddItem("Launcher", "mtool_mode launch", "command");
-        panel->AddItem("Align", "mtool_mode align", "command");
-        panel->AddItem("Opacity", "mtool_mode opacity", "command");
-        panel->AddItem("Air Drag", "mtool_mode drag", "command");
-        panel->AddItem("Spin", "mtool_mode spin", "command");
-        panel->AddItem("~Construction and automation", "", "command");
-        panel->AddItem("Wheel", "mtool_mode wheel", "command");
-        panel->AddItem("No Collide", "mtool_mode nocollide", "command");
-        panel->AddItem("Suspension", "mtool_mode suspension", "command");
-        panel->AddItem("Precision Placement", "mtool_mode precision", "command");
-        panel->AddItem("Property Copier", "mtool_mode copyproperties", "command");
-        panel->AddItem("Proximity Switch", "mtool_mode proximity", "command");
-        panel->AddItem("Timer", "mtool_mode timer", "command");
-
+        // Preserve the user's spawnlist order and custom labels.
+        // Add missing modes automatically from the shared registry.
+        static const char* const categories[] = { "General tools", "Physics and appearance", "Construction and automation", "Appearance", "Information", "NextBot Tools" };
+        for (int category = 0; category < ARRAYSIZE(categories); ++category)
+        {
+            bool heading = false;
+            for (int mode = 0; mode < MODE_MAX; ++mode)
+            {
+                const GabeMToolInfo& info = g_GabeMToolInfo[mode];
+                if (Q_stricmp(info.category, categories[category])) continue;
+                if (mode == MODE_CONSTRAINT)
+                {
+                    static const char* const labels[] = { "Ball Socket", "Weld", "Rope", "Slider", "Axis" };
+                    static const char* const keys[] = { "ballsocket", "weld", "rope", "slider", "hinge" };
+                    for (int i = 0; i < ARRAYSIZE(keys); ++i)
+                    {
+                        char value[128]; Q_snprintf(value, sizeof(value), "mtool_mode %s", keys[i]);
+                        if (panel->HasSpawnValue(value) || (i == 4 && panel->HasSpawnValue("mtool_mode axis"))) continue;
+                        if (!heading) { char label[128]; Q_snprintf(label, sizeof(label), "~%s", info.category); panel->AddItem(label, "", "command"); heading = true; }
+                        panel->AddItem(labels[i], value, "command");
+                    }
+                    continue;
+                }
+                char command[128]; Q_snprintf(command, sizeof(command), "mtool_mode %s", info.key);
+                if (panel->HasSpawnValue(command)) continue;
+                if (!heading) { char label[128]; Q_snprintf(label, sizeof(label), "~%s", info.category); panel->AddItem(label, "", "command"); heading = true; }
+                panel->AddItem(info.title, command, "command");
+            }
+        }
+        // New developer-defined categories also work without modifying the menu.
+        for (int mode = 0; mode < MODE_MAX; ++mode)
+        {
+            if (mode == MODE_CONSTRAINT) continue;
+            const GabeMToolInfo& info = g_GabeMToolInfo[mode];
+            char command[128]; Q_snprintf(command, sizeof(command), "mtool_mode %s", info.key);
+            if (panel->HasSpawnValue(command)) continue;
+            char label[128]; Q_snprintf(label, sizeof(label), "~%s", info.category);
+            panel->AddItem(label, "", "command"); panel->AddItem(info.title, command, "command");
+        }
     }
     void LoadData()
     {
         // Fixed GMod-style tabs; configuration sections become categories.
         AddTab("Props", "prop");
         AddTab("NPCs", "command");
+        AddTab("NextBots", "nextbot");
         AddTab("Weapons", "weapon");
         AddTab("Vehicles", "command");
         AddTab("Entities", "debug");
@@ -3357,7 +3756,7 @@ public:
         if (!kv->LoadFromFile(filesystem, "settings/spawnmenu.txt", "MOD"))
         {
             Warning("GabeSpawnMenu: failed to load settings/spawnmenu.txt\n");
-            kv->deleteThis(); PopulateNewTools(); LoadScriptedEntities(); LoadScriptedWeapons(); return;
+            kv->deleteThis(); PopulateExtraNPCs(); PopulateNewTools(); LoadScriptedEntities(); LoadScriptedWeapons(); LoadScriptedNextBots(); return;
         }
         for (KeyValues* section = kv->GetFirstTrueSubKey(); section;
             section = section->GetNextTrueSubKey())
@@ -3420,24 +3819,32 @@ public:
             }
         }
         kv->deleteThis();
-        if (FindTab("NPCs")) FindTab("NPCs")->EnsureNPCWeapons();
+        PopulateExtraNPCs();
         PopulateNewTools();
         LoadScriptedEntities();
         LoadScriptedWeapons();
+        LoadScriptedNextBots();
         LoadMountedGames();
         if (m_iActiveTab < 0) for (int i = 0; i < m_Tabs.Count(); ++i) if (!m_Tabs[i].panel->IsTools()) { SetActiveTab(i); break; }
     }
     void Reload()
     {
+        char equipment[64] = "";
+        CSpawnButtonColumns* npcs = FindTab("NPCs");
+        if (npcs) Q_strncpy(equipment, npcs->GetNPCWeaponChoice(), sizeof(equipment));
         for (int i = 0; i < m_Tabs.Count(); ++i)
         {
             m_Tabs[i].panel->CancelToolDrag();
+            m_Tabs[i].panel->HideWeaponDropdown();
             m_Tabs[i].panel->SetVisible(false); m_Tabs[i].panel->MarkForDeletion();
             m_Tabs[i].button->SetVisible(false); m_Tabs[i].button->MarkForDeletion();
         }
         m_Tabs.RemoveAll(); m_iActiveTab = -1; m_iActiveTool = -1; m_bFaceFocus = false; ResizeToScreen();
         if (m_pToolSettings) m_pToolSettings->ShowTool("Tool Settings", "");
-        LoadData(); InvalidateLayout(true);
+        LoadData();
+        npcs = FindTab("NPCs");
+        if (npcs) npcs->SelectNPCWeaponChoice(equipment);
+        InvalidateLayout(true);
     }
 
     void Open()
@@ -3452,7 +3859,7 @@ public:
     }
     void Close()
     {
-        for (int i = 0; i < m_Tabs.Count(); ++i) { m_Tabs[i].panel->CancelToolDrag(); }
+        for (int i = 0; i < m_Tabs.Count(); ++i) { m_Tabs[i].panel->CancelToolDrag(); m_Tabs[i].panel->HideWeaponDropdown(); }
         m_pModelTooltip->UpdateEntry(NULL, false);
         SetVisible(false); SetMouseInputEnabled(false);
         SetKeyBoardInputEnabled(false); g_bSpawnMenuOpen = false;
@@ -3569,7 +3976,7 @@ public:
         for (int i = 0; i < m_Tabs.Count(); ++i)
         {
             bool active = i == m_iActiveTab || i == m_iActiveTool;
-            if (!active) m_Tabs[i].panel->CancelToolDrag();
+            if (!active) { m_Tabs[i].panel->CancelToolDrag(); m_Tabs[i].panel->HideWeaponDropdown(); }
             m_Tabs[i].panel->SetVisible(active); m_Tabs[i].button->SetSelected(active);
         }
         UpdateToolSettingsFromActivePanel();
@@ -3594,7 +4001,7 @@ public:
         Q_snprintf(cmd, sizeof(cmd), "tab_%d", m_Tabs.Count());
         tab.panel = new CSpawnButtonColumns(this, type, !Q_stricmp(type, "localmenu") || !Q_stricmp(name, "Tools") || (!Q_stricmp(type, "command") && Q_stricmp(name, "NPCs") && Q_stricmp(name, "Vehicles") && Q_stricmp(name, "Entities")));
         tab.panel->SetNPCGrid(!Q_stricmp(name, "NPCs"));
-        tab.panel->SetPropSearch(!Q_stricmp(name, "Props"));
+        tab.panel->SetPropSearch(!tab.panel->IsTools() || !Q_stricmp(name, "Tools") ? name : NULL);
         tab.panel->SetButtonSize(m_iButtonWide, m_iButtonTall);
         tab.panel->SetColumnSpacing(m_iColumnSpacing);
         tab.panel->SetSearchText(m_szSearchText);
@@ -3612,6 +4019,7 @@ public:
             {
                 m_Tabs[i].button->SetVisible(false); m_Tabs[i].button->MarkForDeletion();
                 m_Tabs[i].panel->CancelToolDrag();
+                m_Tabs[i].panel->HideWeaponDropdown();
                 m_Tabs[i].panel->SetVisible(false); m_Tabs[i].panel->MarkForDeletion();
                 m_Tabs.Remove(i);
                 // Rebuild tab commands (indices change).
@@ -3660,11 +4068,11 @@ private:
 
 static CGabeSpawnMenu* g_pSpawnMenu = NULL;
 
-static void GabeApplyPropSearch(const char* text)
+static void GabeApplyTabSearch(const char* tab, const char* text)
 {
     if (!g_pSpawnMenu) return;
-    CSpawnButtonColumns* props = g_pSpawnMenu->FindTab("Props");
-    if (props) props->SetSearchText(text);
+    CSpawnButtonColumns* panel = g_pSpawnMenu->FindTab(tab);
+    if (panel) panel->SetSearchText(text);
 }
 
 CON_COMMAND(gabe_spawnmenu_refreshfonts, "Refresh spawnmenu fonts after a video mode change")

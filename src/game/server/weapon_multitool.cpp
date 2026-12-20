@@ -39,6 +39,8 @@
 #include "filesystem.h"
 #include "engine/IEngineSound.h"
 #include "recipientfilter.h"
+#include "gabe_multitool_registry.h"
+#include "gabe_nextbot.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "memdbgon.h"
@@ -751,6 +753,15 @@ DEFINE_FIELD(m_nPowerLevel, FIELD_INTEGER),
 DEFINE_THINKFUNC(ThrusterThink),
 END_DATADESC()
 
+struct MToolContext
+{
+	CBasePlayer* player;
+	CBaseEntity* target;
+	trace_t trace;
+	Vector forward;
+	bool secondary;
+};
+
 class CWeaponMultitool : public CBaseHL2MPCombatWeapon
 {
 public:
@@ -764,7 +775,9 @@ public:
 	virtual void PrimaryAttack();
 	virtual void SecondaryAttack();
 	virtual void ItemPostFrame();
-	virtual bool Reload() { return false; }
+	virtual bool Reload();
+	bool SelectMode(const char* mode, bool personal);
+	void SyncDefaultMode();
 	bool SetToolProperty(const char* property, const char* value);
 	void ClearToolConstraints();
 	void ClearPointMessages();
@@ -782,11 +795,62 @@ private:
 	float m_flScaleSetting;
 	CBaseEntity* FindEntityInFront();
 	void SendHudUpdate();
-	void ApplyToolAction(CBaseEntity* pEnt);
-	void ShowDistance(CBaseEntity* pEnt);
+	void RunTool(bool secondary);
+	void TraceTool(CBasePlayer* player, bool secondary, MToolContext& ctx);
+	void ToolFeedback(const MToolContext& ctx);
+	bool CanUseTool(CBasePlayer* player, bool notify = true);
+	void CancelToolSelection();
+	void PruneToolHandles();
+	bool GetDupePlacement(const trace_t& tr, Vector& spawnPos) const;
+	void ApplyDupeAppearance(CBaseEntity* entity);
+	bool m_bPersonalMode;
+	char m_szLastDefaultMode[64];
+	float m_flNextHandleSweep;
+	bool m_bMeasureMarked;
+	Vector m_vecMeasurePoint;
+	int m_nBodygroup;
+	EHANDLE m_hBodygroupTarget;
 	void ThrowLightWatermelon();
 	void CreateBalloon(CBaseEntity* pTarget);
-	void ApplyExtendedTool(CBaseEntity* pEnt, bool secondary);
+	void ToolBalloon(const MToolContext& ctx);
+	void ToolBodygroup(const MToolContext& ctx);
+	void ToolColor(const MToolContext& ctx);
+	void ToolConstraint(const MToolContext& ctx);
+	void ToolConstraintSecondary(const MToolContext& ctx);
+	void ToolDecal(const MToolContext& ctx);
+	void ToolDistance(const MToolContext& ctx);
+	void ToolDuplicate(const MToolContext& ctx);
+	void ToolDuplicateCopy(const MToolContext& ctx);
+	void ToolExplode(const MToolContext& ctx);
+	void ToolExtended(const MToolContext& ctx);
+	void ToolFaceposer(const MToolContext& ctx);
+	void ToolFaceposerSecondary(const MToolContext& ctx);
+	void ToolIgnite(const MToolContext& ctx);
+	void ToolInspect(const MToolContext& ctx);
+	void ToolLightWatermelon(const MToolContext& ctx);
+	void ToolMaterial(const MToolContext& ctx);
+	void ToolMeasure(const MToolContext& ctx);
+	void ToolNextBot(const MToolContext& ctx);
+	void ToolRemoteCamera(const MToolContext& ctx);
+	void ToolRepair(const MToolContext& ctx);
+	void ToolGhostProp(const MToolContext& ctx);
+	void ToolSleepWake(const MToolContext& ctx);
+	int m_nCameraKey;
+	float m_flCameraFOV;
+	bool m_bCameraTrackPlayer;
+	float m_flNextBotSpeed;
+	float m_flNextBotHealth;
+	float m_flNextBotBehavior;
+	float m_flNextBotDamage;
+	float m_flNextBotVolume;
+	float m_flNextBotSize;
+	void ToolNone(const MToolContext& ctx);
+	void ToolPointmessage(const MToolContext& ctx);
+	void ToolPointmessageSecondary(const MToolContext& ctx);
+	void ToolRemove(const MToolContext& ctx);
+	void ToolSkin(const MToolContext& ctx);
+	void ToolThruster(const MToolContext& ctx);
+	void ToolThrusterToggle(const MToolContext& ctx);
 
 	int m_nMultitoolMode;
 	int m_nColorIndex;
@@ -800,7 +864,6 @@ private:
 	float m_flEmitterRate, m_flLampLength, m_flLampWidth;
 	int m_iLampRGB;
 	Vector m_vecConstraintLocal1;
-	void SyncConstraintMode();
 	Vector m_vecConstraintPos1;
 
 	int m_nLightWatermelonColor;
@@ -829,6 +892,13 @@ private:
 		Vector   maxs;
 
 		float    mass;
+		float    scale;
+		float    linearDamping, angularDamping;
+		bool     motion, gravity, drag;
+		int      skin, renderMode, renderFx;
+		int      bodygroupCount;
+		int      bodygroups[32];
+		Vector   placementMins, placementMaxs;
 		bool     valid;
 
 		bool     isRagdoll;
@@ -903,6 +973,21 @@ DEFINE_FIELD(m_flLampWidth, FIELD_FLOAT),
 DEFINE_FIELD(m_iLampRGB, FIELD_INTEGER),
 DEFINE_FIELD(m_vecConstraintLocal1, FIELD_VECTOR),
 DEFINE_FIELD(m_nMultitoolMode, FIELD_INTEGER),
+DEFINE_FIELD(m_bPersonalMode, FIELD_BOOLEAN),
+DEFINE_FIELD(m_flScaleSetting, FIELD_FLOAT),
+DEFINE_FIELD(m_nCameraKey, FIELD_INTEGER),
+DEFINE_FIELD(m_flCameraFOV, FIELD_FLOAT),
+DEFINE_FIELD(m_bCameraTrackPlayer, FIELD_BOOLEAN),
+DEFINE_FIELD(m_flNextBotSpeed, FIELD_FLOAT),
+DEFINE_FIELD(m_flNextBotHealth, FIELD_FLOAT),
+DEFINE_FIELD(m_flNextBotBehavior, FIELD_FLOAT),
+DEFINE_FIELD(m_flNextBotDamage, FIELD_FLOAT),
+DEFINE_FIELD(m_flNextBotVolume, FIELD_FLOAT),
+DEFINE_FIELD(m_flNextBotSize, FIELD_FLOAT),
+DEFINE_FIELD(m_nMaterialIndex, FIELD_INTEGER),
+DEFINE_FIELD(m_nBalloonLiftIndex, FIELD_INTEGER),
+DEFINE_FIELD(m_nThrusterPower, FIELD_INTEGER),
+DEFINE_ARRAY(m_szPointMessageText, FIELD_CHARACTER, 256),
 DEFINE_FIELD(m_nLightWatermelonColor, FIELD_INTEGER),
 DEFINE_FIELD(m_nColorIndex, FIELD_INTEGER),
 DEFINE_FIELD(m_nDecalIndex, FIELD_INTEGER),
@@ -950,9 +1035,21 @@ CWeaponMultitool::CWeaponMultitool()
 {
 	m_hScaleTarget = NULL;
 	m_flScaleStart = m_flScalePreview = m_flScaleSetting = 1.0f;
+	m_nCameraKey = 0; m_flCameraFOV = 90.0f; m_bCameraTrackPlayer = false;
+	m_flNextBotSpeed = 280.0f;
+	m_flNextBotHealth = 100.0f;
+	m_flNextBotBehavior = 0.0f;
+	m_flNextBotDamage = 25.0f;
+	m_flNextBotVolume = 65.0f;
+	m_flNextBotSize = 50.0f;
 	m_flScaleStarted = m_flScaleLast = 0.0f;
 	m_nScaleButton = 0;
-	m_nMultitoolMode = 0;
+	m_nMultitoolMode = MODE_REMOVE;
+	m_bPersonalMode = false;
+	m_szLastDefaultMode[0] = 0;
+	m_flNextHandleSweep = 0;
+	m_bMeasureMarked = false; m_vecMeasurePoint.Init();
+	m_nBodygroup = 0; m_hBodygroupTarget = NULL;
 	m_nColorIndex = 0;
 	m_nDecalIndex = 0;
 	m_hConstraintTarget1 = NULL;
@@ -1002,131 +1099,60 @@ CWeaponMultitool::CWeaponMultitool()
 	m_nThrusterPower = 0; // Red / Low
 }
 
-enum MultitoolMode_t
-{
-	MODE_REMOVE = 0,
-	MODE_DISTANCE,
-	MODE_COLOR,
-	MODE_CONSTRAINT,
-	MODE_IGNITE,
-	MODE_DUPLICATE,
-	MODE_EXPLODE,
-	MODE_POINTMESSAGE,
-	MODE_LIGHT_WATERMELON,
-	MODE_DECAL,
-	MODE_MATERIAL,
-	MODE_FACEPOSER,
-	MODE_BALLOON,
-	MODE_THRUSTER,
-	MODE_ELASTIC,
-	MODE_HYDRAULIC,
-	MODE_MUSCLE,
-	MODE_WINCH,
-	MODE_MOTOR,
-	MODE_BUOYANCY,
-	MODE_HOVERBALL,
-	MODE_UPRIGHT,
-	MODE_MAGNET,
-	MODE_WEIGHT,
-	MODE_PHYSICAL,
-	MODE_STACKER,
-	MODE_EMITTER,
-	MODE_LAMP,
-	MODE_BUTTON,
-	MODE_DOOR,
-	MODE_SCALE,
-	MODE_FREEZE,
-	MODE_GRAVITY,
-	MODE_BRAKE,
-	MODE_LAUNCH,
-	MODE_ALIGN,
-	MODE_OPACITY,
-	MODE_DRAG,
-	MODE_SPIN,
-	MODE_WHEEL,
-	MODE_NOCOLLIDE,
-	MODE_SUSPENSION,
-	MODE_PRECISION,
-	MODE_COPYPROPERTIES,
-	MODE_PROXIMITY,
-	MODE_TIMER,
-	MODE_MAX
-};
-
 static const char* const g_ConstraintAliases[] = { "ballsocket", "weld", "rope", "slider", "hinge" };
 static const char* const g_RopeMaterials[] = { "cable/cable.vmt", "cable/rope.vmt", "cable/chain.vmt", "cable/redlaser.vmt", "cable/blue_elec.vmt", "cable/physbeam.vmt", "cable/xbeam.vmt" };
 static int ConstraintAlias(const char* mode)
 {
 	for (int i = 0; i < ARRAYSIZE(g_ConstraintAliases); ++i)
-		if (!Q_stricmp(mode, g_ConstraintAliases[i])) return i;
-	if (!Q_stricmp(mode, "axis")) return 4;
+		if (mode && !Q_stricmp(mode, g_ConstraintAliases[i])) return i;
+	if (mode && !Q_stricmp(mode, "axis")) return 4;
 	return -1;
-}
-void CWeaponMultitool::SyncConstraintMode()
-{
-	int type = ConstraintAlias(mtool_mode.GetString());
-	if (type < 0 || type == m_nConstraintType) return;
-	m_nConstraintType = type;
-	m_hConstraintTarget1 = NULL; m_hConstraintTarget2 = NULL;
-	SendHudUpdate();
 }
 MultitoolMode_t StringToMode(const char* psz)
 {
-	if (!psz || !*psz)
-		return MODE_MAX;
-
-	if (!Q_stricmp(psz, "remove")) return MODE_REMOVE;
-	if (!Q_stricmp(psz, "distance")) return MODE_DISTANCE;
-	if (!Q_stricmp(psz, "color")) return MODE_COLOR;
-	if (!Q_stricmp(psz, "constraint") || ConstraintAlias(psz) >= 0) return MODE_CONSTRAINT;
-	if (!Q_stricmp(psz, "ignite")) return MODE_IGNITE;
-	if (!Q_stricmp(psz, "duplicate")) return MODE_DUPLICATE;
-	if (!Q_stricmp(psz, "explode")) return MODE_EXPLODE;
-	if (!Q_stricmp(psz, "pointmessage")) return MODE_POINTMESSAGE;
-	if (!Q_stricmp(psz, "light_watermelon")) return MODE_LIGHT_WATERMELON;
-	if (!Q_stricmp(psz, "decal")) return MODE_DECAL;
-	if (!Q_stricmp(psz, "material")) return MODE_MATERIAL;
-	if (!Q_stricmp(psz, "faceposer")) return MODE_FACEPOSER;
-	if (!Q_stricmp(psz, "balloon")) return MODE_BALLOON;
-	if (!Q_stricmp(psz, "thruster")) return MODE_THRUSTER;
-
-	if (!Q_stricmp(psz, "elastic")) return MODE_ELASTIC;
-	if (!Q_stricmp(psz, "hydraulic")) return MODE_HYDRAULIC;
-	if (!Q_stricmp(psz, "muscle")) return MODE_MUSCLE;
-	if (!Q_stricmp(psz, "winch")) return MODE_WINCH;
-	if (!Q_stricmp(psz, "motor")) return MODE_MOTOR;
-	if (!Q_stricmp(psz, "buoyancy")) return MODE_BUOYANCY;
-	if (!Q_stricmp(psz, "hoverball")) return MODE_HOVERBALL;
-	if (!Q_stricmp(psz, "keepupright")) return MODE_UPRIGHT;
-	if (!Q_stricmp(psz, "magnetise")) return MODE_MAGNET;
-	if (!Q_stricmp(psz, "weight")) return MODE_WEIGHT;
-	if (!Q_stricmp(psz, "physicalproperties")) return MODE_PHYSICAL;
-	if (!Q_stricmp(psz, "stacker")) return MODE_STACKER;
-	if (!Q_stricmp(psz, "emitter")) return MODE_EMITTER;
-	if (!Q_stricmp(psz, "lamp")) return MODE_LAMP;
-	if (!Q_stricmp(psz, "button")) return MODE_BUTTON;
-	if (!Q_stricmp(psz, "door")) return MODE_DOOR;
-
-	if (!Q_stricmp(psz, "freeze")) return MODE_FREEZE;
-	if (!Q_stricmp(psz, "gravity")) return MODE_GRAVITY;
-	if (!Q_stricmp(psz, "brake")) return MODE_BRAKE;
-	if (!Q_stricmp(psz, "launch")) return MODE_LAUNCH;
-	if (!Q_stricmp(psz, "align")) return MODE_ALIGN;
-	if (!Q_stricmp(psz, "opacity")) return MODE_OPACITY;
-	if (!Q_stricmp(psz, "drag")) return MODE_DRAG;
-	if (!Q_stricmp(psz, "spin")) return MODE_SPIN;
-	if (!Q_stricmp(psz, "wheel")) return MODE_WHEEL;
-	if (!Q_stricmp(psz, "nocollide")) return MODE_NOCOLLIDE;
-	if (!Q_stricmp(psz, "suspension")) return MODE_SUSPENSION;
-	if (!Q_stricmp(psz, "precision")) return MODE_PRECISION;
-	if (!Q_stricmp(psz, "copyproperties")) return MODE_COPYPROPERTIES;
-	if (!Q_stricmp(psz, "proximity")) return MODE_PROXIMITY;
-	if (!Q_stricmp(psz, "timer")) return MODE_TIMER;
-	if (!Q_stricmp(psz, "scale")) return MODE_SCALE;
-	return MODE_MAX;
+	if (!psz || !*psz) return MODE_MAX;
+	if (ConstraintAlias(psz) >= 0) return MODE_CONSTRAINT;
+	return GabeMToolFindMode(psz);
 }
 
+void CWeaponMultitool::CancelToolSelection()
+{
+	m_hConstraintTarget1 = NULL;
+	m_hConstraintTarget2 = NULL;
+	m_hFaceTarget = NULL;
+	m_bMeasureMarked = false;
+	m_hBodygroupTarget = NULL;
+	m_nBodygroup = 0;
+	FinishScaleGesture(false);
+}
 
+bool CWeaponMultitool::SelectMode(const char* mode, bool personal)
+{
+	MultitoolMode_t selected = StringToMode(mode);
+	if (selected == MODE_MAX) return false;
+	const int alias = ConstraintAlias(mode);
+	if (selected != m_nMultitoolMode || (alias >= 0 && alias != m_nConstraintType))
+		CancelToolSelection();
+	m_nMultitoolMode = selected;
+	if (alias >= 0) m_nConstraintType = alias;
+	if (personal) m_bPersonalMode = true;
+	SendHudUpdate();
+	return true;
+}
+
+void CWeaponMultitool::SyncDefaultMode()
+{
+	if (m_bPersonalMode) return;
+	const char* mode = mtool_mode.GetString();
+	if (!Q_stricmp(m_szLastDefaultMode, mode) && GabeMToolValid(m_nMultitoolMode)) return;
+	Q_strncpy(m_szLastDefaultMode, mode, sizeof(m_szLastDefaultMode));
+	if (!SelectMode(mode, false))
+		Warning("[Multitool] Invalid server default '%s'\n", mode);
+}
+
+// The legacy bridge remains callable by the existing gabe_spawn dispatcher.
+// An actual command client updates only its own Multitool. Server scripts
+// without a command client still set the default for unconfigured weapons.
 bool GabeMultitool_SelectMode(const char* mode)
 {
 	const MultitoolMode_t selected = StringToMode(mode);
@@ -1135,9 +1161,45 @@ bool GabeMultitool_SelectMode(const char* mode)
 		Warning("[Multitool] Unknown mode: '%s'\n", mode ? mode : "(null)");
 		return false;
 	}
+	CBasePlayer* player = UTIL_GetCommandClient();
+	if (player)
+	{
+		if (!GabePermissionAllowed(player, sbox_multitool, "Multitool")) return false;
+		CWeaponMultitool* tool = dynamic_cast<CWeaponMultitool*>(player->Weapon_OwnsThisType("weapon_multitool"));
+		if (!tool)
+		{
+			CGabeServerFuncs::HudText(player, "You need a Multitool.", 255, 100, 100);
+			return false;
+		}
+		if (!tool->SelectMode(mode, true)) return false;
+		if (player->GetActiveWeapon() != tool) player->Weapon_Switch(tool);
+		return true;
+	}
 	mtool_mode.SetValue(mode);
-	Msg("[Multitool] Server selected '%s' (ID %d)\n", mode, (int)selected);
 	return true;
+}
+
+CON_COMMAND_F(gabe_mtool_mode, "Select your own Multitool mode.", FCVAR_GAMEDLL)
+{
+	CBasePlayer* player = UTIL_GetCommandClient();
+	if (!player) return;
+	if (args.ArgC() != 2) { Msg("Usage: gabe_mtool_mode <mode>\n"); return; }
+	GabeMultitool_SelectMode(args[1]);
+}
+
+CON_COMMAND_F(gabe_mtool_list, "List all Multitool modes and controls.", FCVAR_GAMEDLL)
+{
+	CBasePlayer* player = UTIL_GetCommandClient();
+	if (player && !GabePermissionAllowed(player, sbox_multitool, "Multitool")) return;
+	for (int i = 0; i < MODE_MAX; ++i)
+	{
+		const char* line = UTIL_VarArgs("%2d  %-22s %s - %s\n", i, g_GabeMToolInfo[i].key, g_GabeMToolInfo[i].title, g_GabeMToolInfo[i].help);
+		if (player) ClientPrint(player, HUD_PRINTCONSOLE, line);
+		else Msg("%s", line);
+	}
+	const char* aliases = "Constraint aliases: ballsocket, weld, rope, slider, hinge, axis\n";
+	if (player) ClientPrint(player, HUD_PRINTCONSOLE, aliases);
+	else Msg("%s", aliases);
 }
 
 // Extended sandbox tools. Each persistent device is an undoable server entity.
@@ -1298,6 +1360,333 @@ static bool ExtendedPhysicsTarget(CBaseEntity* e)
 		e->GetMoveType() == MOVETYPE_VPHYSICS && e->VPhysicsGetObject();
 }
 
+// A separate networked viewpoint follows an ordinary movable physics prop.
+// Using the SDK's native SetViewEntity avoids a custom rendering pipeline.
+static const char* const g_GabeCameraModels[] = {
+    "models/props_combine/combinecamera001.mdl",
+    "models/combine_camera/combine_camera.mdl",
+    "models/props_lab/reciever01b.mdl",
+    "models/props_junk/garbage_metalcan001a.mdl"
+};
+
+class CGabeRemoteCamera : public CBaseEntity
+{
+public:
+    DECLARE_CLASS(CGabeRemoteCamera, CBaseEntity);
+    DECLARE_DATADESC();
+    CGabeRemoteCamera() : m_Key(0), m_FOV(90), m_Viewing(false),
+        m_OldForceLocalDraw(false), m_OldDrawViewModel(true), m_TrackPlayer(false) {}
+    EHANDLE m_hCreator, m_hProp;
+    int m_Key, m_FOV;
+    bool m_Viewing, m_OldForceLocalDraw, m_OldDrawViewModel, m_TrackPlayer;
+
+    virtual int ObjectCaps() { return BaseClass::ObjectCaps() | FCAP_DONT_SAVE; }
+    virtual int UpdateTransmitState()
+    {
+        return SetTransmitState(m_Viewing ? FL_EDICT_ALWAYS : FL_EDICT_DONTSEND);
+    }
+    virtual void Spawn()
+    {
+        BaseClass::Spawn();
+        SetSolid(SOLID_NONE);
+        SetMoveType(MOVETYPE_NONE);
+        SetThink(&CGabeRemoteCamera::CameraThink);
+        SetNextThink(gpGlobals->curtime + TICK_INTERVAL);
+    }
+    void SyncLens()
+    {
+        CBaseEntity* prop = m_hProp.Get();
+        if (!prop) return;
+        QAngle angles = prop->GetAbsAngles();
+        Vector forward;
+        AngleVectors(angles, &forward);
+        float lens = MAX(8.0f, prop->CollisionProp()->OBBMaxs().x + 8.0f);
+        Vector origin = prop->GetAbsOrigin();
+        Vector target = vec3_origin;
+        CBasePlayer* player = ToBasePlayer(m_hCreator.Get());
+        bool tracking = m_TrackPlayer && player && player->IsAlive();
+        if (tracking)
+        {
+            // Pivot around the housing without rotating the physics prop.
+            // Put the lens on the target-facing side so the camera doesn't
+            // look directly through its own model when the owner walks behind it.
+            target = player->WorldSpaceCenter();
+            Vector center = prop->WorldSpaceCenter();
+            Vector direction = target - center;
+            const float distance = direction.NormalizeInPlace();
+            if (distance > 1.0f)
+            {
+                Vector mins, maxs;
+                prop->CollisionProp()->WorldSpaceAABB(&mins, &maxs);
+                float exitDistance = distance;
+                for (int axis=0; axis<3; ++axis)
+                {
+                    if (fabsf(direction[axis]) < 0.0001f) continue;
+                    const float boundary = direction[axis] > 0 ? maxs[axis] : mins[axis];
+                    exitDistance = MIN(exitDistance, (boundary-center[axis])/direction[axis]);
+                }
+                origin = center;
+                forward = direction;
+                lens = MIN(MAX(0.0f, exitDistance) + 8.0f, distance * 0.8f);
+            }
+            else tracking = false;
+        }
+        trace_t tr;
+        UTIL_TraceLine(origin, origin + forward * lens, MASK_SOLID_BRUSHONLY,
+            prop, COLLISION_GROUP_NONE, &tr);
+        // Keep the lens on the near side of a wall when the prop is moved.
+        const Vector eye = tr.DidHit() && !tr.startsolid ? tr.endpos - forward * 2.0f :
+            origin + forward * lens;
+        SetAbsOrigin(eye);
+        if (tracking)
+        {
+            Vector look = target - eye;
+            if (look.NormalizeInPlace() > 0.01f) VectorAngles(look, angles);
+        }
+        SetAbsAngles(angles);
+    }
+    void StopViewing()
+    {
+        if (!m_Viewing) return;
+        CBasePlayer* player = ToBasePlayer(m_hCreator.Get());
+        if (player)
+        {
+            CBaseEntity* view = player->GetViewEntity();
+            if (view == this)
+                player->SetViewEntity(NULL);
+            // Never change movement state: restore only presentation settings.
+            // Do not replace a map camera if it has taken over the viewpoint.
+            player->SetForceLocalDraw(m_OldForceLocalDraw);
+            player->ShowViewModel(m_OldDrawViewModel);
+            if (player->GetFOVOwner() == this) player->SetFOV(this, 0);
+        }
+        m_Viewing = false;
+        DispatchUpdateTransmitState();
+    }
+    bool Toggle(CBasePlayer* player)
+    {
+        if (!player || m_hCreator.Get() != player) return false;
+        if (m_Viewing) { StopViewing(); return true; }
+        if (!player->IsAlive() || player->IsObserver() || player->IsInAVehicle() ||
+            !m_hProp.Get() || m_hProp->IsMarkedForDeletion()) return false;
+        if (!GabePermissionAllowed(player, sbox_multitool, "Multitool")) return false;
+        CBaseEntity* view = player->GetViewEntity();
+        if (view && view != player)
+        {
+            if (!FClassnameIs(view, "gabe_remote_camera")) return false;
+            CGabeRemoteCamera* previous = static_cast<CGabeRemoteCamera*>(view);
+            if (previous->m_hCreator.Get() != player) return false;
+            previous->StopViewing();
+        }
+        if ((player->GetFlags() & FL_FROZEN) || player->GetFOVOwner()) return false;
+        if (!player->SetFOV(this, m_FOV)) return false;
+        SyncLens();
+        m_Viewing = true;
+        DispatchUpdateTransmitState();
+        m_OldForceLocalDraw = player->GetForceLocalDraw();
+        m_OldDrawViewModel = player->m_Local.m_bDrawViewmodel;
+        // Existing Source networking draws the player's full body and world
+        // weapon model locally, while the first-person arms stay invisible.
+        // Do not freeze, move, parent, or change buttons on the actual player.
+        player->SetForceLocalDraw(true);
+        player->ShowViewModel(false);
+        player->SetViewEntity(this);
+        SetNextThink(gpGlobals->curtime + TICK_INTERVAL);
+        return true;
+    }
+    void CameraThink()
+    {
+        CBasePlayer* player = ToBasePlayer(m_hCreator.Get());
+        if (!player || !m_hProp.Get() || m_hProp->IsMarkedForDeletion())
+        { StopViewing(); UTIL_Remove(this); return; }
+        if (m_Viewing)
+        {
+            if (!player->IsAlive() || player->IsObserver() || player->IsInAVehicle() ||
+                player->GetViewEntity() != this ||
+                !GabePermissionAllowed(player, sbox_multitool, "Multitool", false))
+                StopViewing();
+            else { SyncLens(); }
+        }
+        else if (m_TrackPlayer && player->IsAlive()) SyncLens();
+        SetNextThink(gpGlobals->curtime + (m_Viewing ? TICK_INTERVAL : 0.1f));
+    }
+    virtual void UpdateOnRemove()
+    {
+        StopViewing();
+        CBaseEntity* prop = m_hProp.Get();
+        m_hProp = NULL;
+        if (prop && !prop->IsMarkedForDeletion()) UTIL_Remove(prop);
+        BaseClass::UpdateOnRemove();
+    }
+};
+LINK_ENTITY_TO_CLASS(gabe_remote_camera, CGabeRemoteCamera);
+BEGIN_DATADESC(CGabeRemoteCamera)
+    DEFINE_FIELD(m_hCreator, FIELD_EHANDLE),
+    DEFINE_FIELD(m_hProp, FIELD_EHANDLE),
+    DEFINE_FIELD(m_OldForceLocalDraw, FIELD_BOOLEAN),
+    DEFINE_FIELD(m_OldDrawViewModel, FIELD_BOOLEAN),
+    DEFINE_FIELD(m_TrackPlayer, FIELD_BOOLEAN),
+    DEFINE_FIELD(m_Key, FIELD_INTEGER),
+    DEFINE_FIELD(m_FOV, FIELD_INTEGER),
+    DEFINE_FIELD(m_Viewing, FIELD_BOOLEAN),
+    DEFINE_THINKFUNC(CameraThink),
+END_DATADESC()
+
+static CGabeRemoteCamera* GabeFindRemoteCamera(CBasePlayer* player, int key, CBaseEntity* prop = NULL)
+{
+    CBaseEntity* e = NULL;
+    while ((e = gEntList.FindEntityByClassname(e, "gabe_remote_camera")) != NULL)
+    {
+        CGabeRemoteCamera* camera = static_cast<CGabeRemoteCamera*>(e);
+        if (camera->IsMarkedForDeletion() || camera->m_hCreator.Get() != player ||
+            !camera->m_hProp.Get() || camera->m_hProp->IsMarkedForDeletion()) continue;
+        if (prop ? camera->m_hProp.Get() == prop : camera->m_Key == key) return camera;
+    }
+    return NULL;
+}
+
+static bool GabeExitRemoteCamera(CBasePlayer* player)
+{
+    CBaseEntity* view = player ? player->GetViewEntity() : NULL;
+    if (!view || !FClassnameIs(view, "gabe_remote_camera")) return false;
+    CGabeRemoteCamera* camera = static_cast<CGabeRemoteCamera*>(view);
+    if (camera->m_hCreator.Get() != player) return false;
+    camera->StopViewing();
+    return true;
+}
+
+CON_COMMAND_F(gabe_camera_leave, "Return to your player view.", FCVAR_GAMEDLL)
+{
+    GabeExitRemoteCamera(UTIL_GetCommandClient());
+}
+
+void CWeaponMultitool::ToolRemoteCamera(const MToolContext& ctx)
+{
+    if (m_nCameraKey < 1 || m_nCameraKey > 10)
+    {
+        CGabeServerFuncs::HudText(ctx.player, "Choose a camera keypad key in the tool settings.", 255, 180, 100);
+        return;
+    }
+    CGabeRemoteCamera* occupied = GabeFindRemoteCamera(ctx.player, m_nCameraKey);
+    if (ctx.secondary)
+    {
+        CGabeRemoteCamera* camera = ctx.target ? GabeFindRemoteCamera(ctx.player, 0, ctx.target) : NULL;
+        if (!camera) return;
+        if (occupied && occupied != camera)
+        { CGabeServerFuncs::HudText(ctx.player, "That key already has a camera.", 255, 180, 100); return; }
+        camera->m_Key = m_nCameraKey;
+        camera->m_FOV = (int)m_flCameraFOV;
+        camera->m_TrackPlayer = m_bCameraTrackPlayer;
+        camera->SyncLens();
+        CGabeServerFuncs::HudText(ctx.player, "Camera settings updated.", 150, 255, 150);
+        return;
+    }
+    if (occupied)
+    { CGabeServerFuncs::HudText(ctx.player, "That key already has a camera.", 255, 180, 100); return; }
+    if (!ctx.target || ctx.target->IsPlayer() || ctx.target->IsNPC() || ctx.target->IsNextBot() ||
+        !ctx.trace.DidHit() || ctx.trace.startsolid || (ctx.trace.surface.flags & SURF_SKY)) return;
+    if (!GabeLimit_Check(ctx.player, GL_PROP) || !GabeLimit_Check(ctx.player, GL_SENT)) return;
+
+    Vector normal = ctx.trace.plane.normal;
+    Vector forward = normal;
+    // Floor/ceiling cameras face the direction of the player's horizontal aim.
+    if (fabsf(normal.z) > 0.65f)
+    {
+        forward = ctx.forward; forward.z = 0;
+        if (forward.NormalizeInPlace() < 0.01f)
+            AngleVectors(QAngle(0, ctx.player->EyeAngles().y, 0), &forward);
+    }
+    QAngle angles; VectorAngles(forward, angles);
+    Vector origin = ctx.trace.endpos + normal * 24.0f;
+    trace_t space;
+    UTIL_TraceHull(origin, origin, Vector(-12,-12,-12), Vector(12,12,12),
+        MASK_SOLID, NULL, COLLISION_GROUP_NONE, &space);
+    if (space.startsolid || space.allsolid)
+    { CGabeServerFuncs::HudText(ctx.player, "Camera placement blocked.", 255, 120, 100); return; }
+
+    CBaseEntity* prop = NULL;
+    for (int i=0; i<ARRAYSIZE(g_GabeCameraModels); ++i)
+    {
+        if (!filesystem->FileExists(g_GabeCameraModels[i], "GAME")) continue;
+        CBaseEntity* tryProp = CreateEntityByName("prop_physics_override");
+        if (!tryProp) break;
+        EHANDLE handle = tryProp;
+        tryProp->SetModel(g_GabeCameraModels[i]);
+        tryProp->SetAbsOrigin(origin); tryProp->SetAbsAngles(angles);
+        const int result = DispatchSpawn(tryProp);
+        if (result < 0 || !handle.Get() || handle->IsMarkedForDeletion() || !handle->VPhysicsGetObject())
+        {
+            if (handle.Get() && !handle->IsMarkedForDeletion()) UTIL_Remove(handle.Get());
+            continue;
+        }
+        // Check actual rotated collision bounds before keeping the prop.
+        Vector mins, maxs;
+        handle->CollisionProp()->WorldSpaceAABB(&mins, &maxs);
+        UTIL_TraceHull(origin, origin, mins-origin, maxs-origin,
+            MASK_SOLID, handle.Get(), COLLISION_GROUP_NONE, &space);
+        if (space.startsolid || space.allsolid) { UTIL_Remove(handle.Get()); continue; }
+        prop = handle.Get(); break;
+    }
+    if (!prop)
+    { CGabeServerFuncs::HudText(ctx.player, "No usable camera model or insufficient space.", 255, 120, 100); return; }
+
+    CGabeRemoteCamera* camera = static_cast<CGabeRemoteCamera*>(CreateEntityByName("gabe_remote_camera"));
+    if (!camera) { UTIL_Remove(prop); return; }
+    camera->m_hProp = prop; camera->m_hCreator = ctx.player; camera->m_Key = m_nCameraKey;
+    camera->m_FOV = (int)m_flCameraFOV;
+    camera->m_TrackPlayer = m_bCameraTrackPlayer;
+    camera->SyncLens();
+    EHANDLE cameraHandle = camera;
+    if (DispatchSpawn(camera) < 0 || !cameraHandle.Get() || cameraHandle->IsMarkedForDeletion())
+    {
+        UTIL_Remove(prop);
+        if (cameraHandle.Get() && !cameraHandle->IsMarkedForDeletion()) UTIL_Remove(cameraHandle.Get());
+        return;
+    }
+    prop->Activate();
+    prop->VPhysicsGetObject()->EnableMotion(false);
+    camera->Activate();
+    GabeLimit_Track(ctx.player, prop, GL_PROP);
+    GabeLimit_Track(ctx.player, camera, GL_SENT);
+    GabeUndo_AddEntity(ctx.player, camera, "Remote Camera");
+    CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("Camera placed. Press keypad %d to view or return.", m_nCameraKey % 10), 150, 255, 150);
+}
+
+void CWeaponMultitool::ToolRepair(const MToolContext& ctx)
+{
+    CBaseEntity* ent = ctx.target;
+    if (!ent || ent->IsWorld() || ent->IsPlayer() || ent->IsMarkedForDeletion()) return;
+    if (ent->GetHealth() <= 0 || ent->GetMaxHealth() <= 0) return;
+    if (!ent->IsNPC() && !ent->IsNextBot() && !ExtendedPhysicsTarget(ent)) return;
+    ent->SetHealth(MAX(ent->GetHealth(), ent->GetMaxHealth()));
+    CGabeServerFuncs::HudText(ctx.player, "Health restored.", 150, 255, 150);
+}
+
+void CWeaponMultitool::ToolGhostProp(const MToolContext& ctx)
+{
+    CBaseEntity* ent = ctx.target;
+    if (!ExtendedPhysicsTarget(ent) ||
+        (!FClassnameIs(ent, "prop_physics") && !FClassnameIs(ent, "prop_physics_override"))) return;
+    // Debris collision rules allow the player to pass through while the world still blocks the prop.
+    ent->SetCollisionGroup(ctx.secondary ? COLLISION_GROUP_NONE : COLLISION_GROUP_DEBRIS);
+    CGabeServerFuncs::HudText(ctx.player, ctx.secondary ? "Normal prop collisions." : "Debris collision rules.", 150, 255, 150);
+}
+
+void CWeaponMultitool::ToolSleepWake(const MToolContext& ctx)
+{
+    if (!ExtendedPhysicsTarget(ctx.target)) return;
+    IPhysicsObject* phys = ctx.target->VPhysicsGetObject();
+    if (ctx.secondary) phys->Wake();
+    else
+    {
+        Vector zero(0,0,0);
+        AngularImpulse angular(0,0,0);
+        phys->SetVelocity(&zero, &angular);
+        phys->Sleep();
+    }
+    CGabeServerFuncs::HudText(ctx.player, ctx.secondary ? "Physics object awake." : "Physics object sleeping.", 150, 255, 150);
+}
+
 class CMultitoolDevice : public CBaseEntity
 {
 public:
@@ -1323,7 +1712,7 @@ public:
 	{
 		CBaseEntity* a = m_hA.Get(); CBaseEntity* b = m_hB.Get();
 		if (!m_hCreator.Get() || !ExtendedPhysicsTarget(a) ||
-			(m_Mode <= MODE_WINCH && !ExtendedPhysicsTarget(b)))
+			(GabeMToolHasFlag(m_Mode, MT_PAIR) && !ExtendedPhysicsTarget(b)))
 		{
 			UTIL_Remove(this); return;
 		}
@@ -1332,7 +1721,7 @@ public:
 		const float strength = m_flStrength;
 		const float mass = pa->GetMass();
 		Vector v; AngularImpulse av; pa->GetVelocity(&v, &av);
-		if (m_Mode <= MODE_WINCH)
+		if (GabeMToolHasFlag(m_Mode, MT_PAIR))
 		{
 			IPhysicsObject* pb = b->VPhysicsGetObject();
 			Vector x, y, vb; pa->LocalToWorld(&x, m_LocalA); pb->LocalToWorld(&y, m_LocalB);
@@ -1423,48 +1812,6 @@ DEFINE_FIELD(m_LocalA, FIELD_VECTOR), DEFINE_FIELD(m_LocalB, FIELD_VECTOR),
 DEFINE_FIELD(m_Angles, FIELD_VECTOR), DEFINE_THINKFUNC(DeviceThink),
 END_DATADESC()
 
-BEGIN_LIST(g_szModeNames)
-LIST_ENTRY(Remove),
-LIST_ENTRY(Distance),
-LIST_ENTRY(Color),
-LIST_ENTRY(Constraints),
-LIST_ENTRY(Ignite),
-LIST_ENTRY(Duplicate),
-LIST_ENTRY(Explode),
-LIST_ENTRY(Point_Message),
-LIST_ENTRY(Light_Watermelon),
-LIST_ENTRY(Decal),
-LIST_ENTRY(Render_FX),
-LIST_ENTRY(Faceposer_NPCs)
-LIST_ENTRY(Balloon),
-LIST_ENTRY(Thruster),
-LIST_ENTRY(Elastic),
-LIST_ENTRY(Hydraulics),
-LIST_ENTRY(Muscle),
-LIST_ENTRY(Winch),
-LIST_ENTRY(Motor),
-LIST_ENTRY(Buoyancy),
-LIST_ENTRY(Hover_Ball),
-LIST_ENTRY(Keep_Upright),
-LIST_ENTRY(Magnetise),
-LIST_ENTRY(Weight),
-LIST_ENTRY(Physical_Properties),
-LIST_ENTRY(Stacker),
-LIST_ENTRY(Emitter),
-LIST_ENTRY(Lamp),
-LIST_ENTRY(Buttons),
-LIST_ENTRY(Door),
-LIST_ENTRY(Scale),
-LIST_ENTRY(FREEZE),
-LIST_ENTRY(GRAVITY),
-LIST_ENTRY(BRAKE),
-LIST_ENTRY(LAUNCH),
-LIST_ENTRY(ALIGN),
-LIST_ENTRY(OPACITY),
-LIST_ENTRY(DRAG),
-LIST_ENTRY(SPIN)
-END_LIST(g_szModeNames)
-
 BEGIN_LIST(g_szConstraintTypes)
 LIST_ENTRY(BallSocket),
 LIST_ENTRY(Weld),
@@ -1473,25 +1820,42 @@ LIST_ENTRY(Slider),
 LIST_ENTRY(Hinge)
 END_LIST(g_szConstraintTypes)
 
+void CWeaponMultitool::TraceTool(CBasePlayer* player, bool secondary, MToolContext& ctx)
+{
+	ctx.player = player;
+	ctx.secondary = secondary;
+	player->EyeVectors(&ctx.forward);
+	const Vector start = player->EyePosition();
+	const float range = GabeMToolValid(m_nMultitoolMode) ? g_GabeMToolInfo[m_nMultitoolMode].range : 2048.0f;
+	UTIL_TraceLine(start, start + ctx.forward * range, MASK_SOLID, player, COLLISION_GROUP_NONE, &ctx.trace);
+	ctx.target = ctx.trace.DidHit() && !ctx.trace.startsolid && !(ctx.trace.surface.flags & SURF_SKY)
+		? ctx.trace.m_pEnt : NULL;
+}
+
 CBaseEntity* CWeaponMultitool::FindEntityInFront()
 {
-	if (!ToBasePlayer(GetOwner())) return NULL;
-	trace_t tr;
-	Vector start = GetOwner()->EyePosition();
-	Vector forward;
-	ToBasePlayer(GetOwner())->EyeVectors(&forward);
+	CBasePlayer* player = ToBasePlayer(GetOwner());
+	if (!player) return NULL;
+	MToolContext ctx;
+	TraceTool(player, false, ctx);
+	return ctx.target;
+}
 
-	UTIL_TraceLine(start, start + forward * 2000, MASK_SOLID, GetOwner(), COLLISION_GROUP_NONE, &tr);
-	return tr.m_pEnt;
+bool CWeaponMultitool::CanUseTool(CBasePlayer* player, bool notify)
+{
+	if (!player || !GabeMToolValid(m_nMultitoolMode) ||
+		!GabePermissionAllowed(player, sbox_multitool, "Multitool", notify)) return false;
+	if (GabeMToolHasFlag(m_nMultitoolMode, MT_DUPLICATION) &&
+		!GabePermissionAllowed(player, sbox_duplication, "Duplication", notify)) return false;
+	if (GabeMToolHasFlag(m_nMultitoolMode, MT_CONSTRAINTS) &&
+		!GabePermissionAllowed(player, sbox_constraints, "Constraints", notify)) return false;
+	return true;
 }
 
 bool CWeaponMultitool::Deploy()
 {
 	bool result = BaseClass::Deploy();
-	MultitoolMode_t selected = StringToMode(mtool_mode.GetString());
-	if (selected != MODE_MAX) m_nMultitoolMode = selected;
-	SyncConstraintMode();
-	Msg("[Multitool] Deploy: cvar=%s, ID=%d\n", mtool_mode.GetString(), m_nMultitoolMode);
+	SyncDefaultMode();
 	SendHudUpdate();
 	return result;
 }
@@ -1503,319 +1867,121 @@ void CWeaponMultitool::Precache()
 	for (int i = 0; i < ARRAYSIZE(g_GabeWheelModels); ++i)
 		if (filesystem->FileExists(g_GabeWheelModels[i], "GAME")) PrecacheModel(g_GabeWheelModels[i]);
 	PrecacheModel(GABE_THRUSTER_MODEL);
-}
-
-void CWeaponMultitool::PrimaryAttack()
-{
-	CBasePlayer* pPermissionPlayer = ToBasePlayer(GetOwner());
-	if (!GabePermissionAllowed(pPermissionPlayer, sbox_multitool, "Multitool")) return;
-	if ((m_nMultitoolMode == MODE_DUPLICATE || m_nMultitoolMode == MODE_STACKER) && !GabePermissionAllowed(pPermissionPlayer, sbox_duplication, "Duplication")) return;
-	if ((m_nMultitoolMode == MODE_CONSTRAINT || (m_nMultitoolMode >= MODE_ELASTIC && m_nMultitoolMode <= MODE_MAGNET)) && !GabePermissionAllowed(pPermissionPlayer, sbox_constraints, "Constraints")) return;
-
-	CBaseEntity* pEnt = FindEntityInFront();
-	if (!pEnt || pEnt == GetOwner())
-		return;
-
-	ApplyToolAction(pEnt);
-
-	CBasePlayer* pPlayer = ToBasePlayer(GetOwner());
-	if (!pPlayer)
-		return;
-
-	int r = random->RandomInt(1, 2);
-
-	char snd[128];
-	Q_snprintf(snd, sizeof(snd), "multitool/airboat_gun_lastshot%d.wav", r);
-
-	PrecacheSound(snd);
-	EmitSound(snd);
-
-	trace_t tr;
-	Vector vecStart = pPlayer->EyePosition();
-	Vector vecForward;
-	pPlayer->EyeVectors(&vecForward);
-	Vector vecEnd = vecStart + vecForward * 2048;
-
-	UTIL_TraceLine(vecStart, vecEnd, MASK_SOLID, pPlayer, COLLISION_GROUP_NONE, &tr);
-
+	for (int i=0; i<ARRAYSIZE(g_GabeCameraModels); ++i)
+		if (filesystem->FileExists(g_GabeCameraModels[i], "GAME")) PrecacheModel(g_GabeCameraModels[i]);
 	PrecacheModel("effects/tool_tracer.vmt");
-	CBeam* pBeam = CBeam::BeamCreate("effects/tool_tracer.vmt", 5);
-	if (pBeam)
-	{
-		pBeam->PointEntInit(tr.endpos, this);
-		pBeam->SetEndAttachment(1);
-		pBeam->SetBrightness(255);
-		pBeam->SetColor(255, 255, 255);
-		pBeam->RelinkBeam();
-		pBeam->LiveForTime(0.1);
-	}
-
-	CSingleUserRecipientFilter filter(pPlayer);
-	filter.MakeReliable();
-
-	CSprite* pSprite = CSprite::SpriteCreate("sprites/select_dot.vmt", tr.endpos, false);
-	if (pSprite)
-	{
-		// align to surface
-		QAngle ang;
-		VectorAngles(tr.plane.normal, ang);
-
-		pSprite->SetAbsAngles(ang);
-
-		// push slightly off surface to avoid z-fighting
-		pSprite->SetAbsOrigin(tr.endpos + tr.plane.normal * 0.5f);
-
-		// visuals
-		pSprite->SetScale(0.5f);
-		pSprite->SetBrightness(255);
-		pSprite->SetColor(255, 255, 255);
-
-		// make it fade quickly like a tracer
-		pSprite->FadeAndDie(0.1f);
-	}
-
-	if (tr.fraction < 1.0f)
-	{
-		g_pEffects->Sparks(tr.endpos, 1, 1);
-	}
-
-	SendWeaponAnim(ACT_VM_PRIMARYATTACK);
-
-	m_flNextPrimaryAttack = gpGlobals->curtime + 0.15f;
+	PrecacheModel("sprites/select_dot.vmt");
+	PrecacheSound("multitool/airboat_gun_lastshot1.wav");
+	PrecacheSound("multitool/airboat_gun_lastshot2.wav");
 }
 
-void CWeaponMultitool::SecondaryAttack()
+void CWeaponMultitool::PrimaryAttack() { RunTool(false); }
+void CWeaponMultitool::SecondaryAttack() { RunTool(true); }
+
+void CWeaponMultitool::RunTool(bool secondary)
 {
-	CBasePlayer* pPermissionPlayer = ToBasePlayer(GetOwner());
-	if (!GabePermissionAllowed(pPermissionPlayer, sbox_multitool, "Multitool")) return;
-	if ((m_nMultitoolMode == MODE_DUPLICATE || m_nMultitoolMode == MODE_STACKER) && !GabePermissionAllowed(pPermissionPlayer, sbox_duplication, "Duplication")) return;
-	if ((m_nMultitoolMode == MODE_CONSTRAINT || (m_nMultitoolMode >= MODE_ELASTIC && m_nMultitoolMode <= MODE_MAGNET)) && !GabePermissionAllowed(pPermissionPlayer, sbox_constraints, "Constraints")) return;
+	CBasePlayer* player = ToBasePlayer(GetOwner());
+	if (!player) return;
+	SyncDefaultMode();
 
-	CBasePlayer* pPlayer = ToBasePlayer(GetOwner());
-	if (!pPlayer)
-		return;
+	// Cooldown even on rejected or missed attempts: no repeated permission
+	// warnings, sound spam or multiple persistent devices from one click.
+	if (secondary) m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
+	else m_flNextPrimaryAttack = gpGlobals->curtime + 0.15f;
+	if (!CanUseTool(player) || GabeMToolHasFlag(m_nMultitoolMode, MT_FRAME)) return;
+	if ((secondary || !GabeMToolHasFlag(m_nMultitoolMode, MT_REPEAT)) &&
+		!(player->m_afButtonPressed & (secondary ? IN_ATTACK2 : IN_ATTACK))) return;
 
-	if (m_nMultitoolMode == MODE_CONSTRAINT)
+	typedef void (CWeaponMultitool::*Handler)(const MToolContext&);
+	struct ToolDispatch { Handler primary, secondary; };
+#define MTOOL_DISPATCH(id,key,title,help,category,primary,secondary,flags,range) { &CWeaponMultitool::primary, &CWeaponMultitool::secondary },
+	static const ToolDispatch dispatch[] = { GABE_MULTITOOL_MODES(MTOOL_DISPATCH) };
+#undef MTOOL_DISPATCH
+	const Handler handler = secondary ? dispatch[m_nMultitoolMode].secondary : dispatch[m_nMultitoolMode].primary;
+	if (handler == &CWeaponMultitool::ToolNone) return;
+
+	MToolContext ctx;
+	TraceTool(player, secondary, ctx);
+	if (!secondary)
 	{
-		if (m_hConstraintTarget1)
-		{
-			m_hConstraintTarget1 = NULL;
-			m_hConstraintTarget2 = NULL;
-			CGabeServerFuncs::HudText(pPlayer, "Constraint selection cancelled.", 255, 200, 100);
-		}
-		else
-			ClearToolConstraints();
-		m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
-		return;
+		if (!ctx.target && !GabeMToolHasFlag(m_nMultitoolMode, MT_AIR)) return;
+		if (ctx.target && ctx.target->IsWorld() && !GabeMToolHasFlag(m_nMultitoolMode, MT_WORLD)) return;
 	}
-	if (m_nMultitoolMode == MODE_POINTMESSAGE)
+	if (ctx.target == player || (ctx.target && ctx.target->IsMarkedForDeletion())) return;
+	(this->*handler)(ctx);
+	// Use the original trace; deleting or moving a target must not retarget
+	// the visual beam to a completely different object.
+	if (!secondary) ToolFeedback(ctx);
+}
+
+void CWeaponMultitool::ToolNone(const MToolContext& ctx) { (void)ctx; }
+
+void CWeaponMultitool::ToolFeedback(const MToolContext& ctx)
+{
+	EmitSound(random->RandomInt(1, 2) == 1 ? "multitool/airboat_gun_lastshot1.wav" : "multitool/airboat_gun_lastshot2.wav");
+	if (ctx.trace.DidHit() && !ctx.trace.startsolid && !(ctx.trace.surface.flags & SURF_SKY))
 	{
-		ClearPointMessages();
-		m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
-		return;
+		CBeam* beam = CBeam::BeamCreate("effects/tool_tracer.vmt", 5);
+		if (beam)
+		{
+			beam->PointEntInit(ctx.trace.endpos, this); beam->SetEndAttachment(1);
+			beam->SetBrightness(255); beam->SetColor(255, 255, 255);
+			beam->RelinkBeam(); beam->LiveForTime(0.1f);
+		}
+		CSprite* sprite = CSprite::SpriteCreate("sprites/select_dot.vmt", ctx.trace.endpos, false);
+		if (sprite)
+		{
+			QAngle ang; VectorAngles(ctx.trace.plane.normal, ang);
+			sprite->SetAbsAngles(ang);
+			sprite->SetAbsOrigin(ctx.trace.endpos + ctx.trace.plane.normal * 0.5f);
+			sprite->SetScale(0.5f); sprite->SetBrightness(255); sprite->SetColor(255, 255, 255);
+			sprite->FadeAndDie(0.1f);
+		}
+		g_pEffects->Sparks(ctx.trace.endpos, 1, 1);
 	}
-	if (m_nMultitoolMode == MODE_FACEPOSER)
+	SendWeaponAnim(ACT_VM_PRIMARYATTACK);
+}
+
+void CWeaponMultitool::ToolConstraintSecondary(const MToolContext& ctx)
+{
+	if (m_hConstraintTarget1)
 	{
-		CBaseFlex* flex = dynamic_cast<CBaseFlex*>(FindEntityInFront());
-		if (flex && !flex->IsPlayer() && flex->GetNumFlexControllers() > 0)
-		{
-			m_hFaceTarget = flex;
-			if (m_bCustomFace) ApplyCustomFace(flex);
-			CGabeServerFuncs::HudText(pPlayer, "Face selected. Hold Q to edit.", 150, 255, 150);
-		}
-		m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
-		return;
+		m_hConstraintTarget1 = NULL; m_hConstraintTarget2 = NULL;
+		CGabeServerFuncs::HudText(ctx.player, "Constraint selection cancelled.", 255, 200, 100);
 	}
-	if (m_nMultitoolMode >= MODE_ELASTIC && m_nMultitoolMode < MODE_MAX)
+	else ClearToolConstraints();
+}
+
+void CWeaponMultitool::ToolPointmessageSecondary(const MToolContext& ctx)
+{
+	(void)ctx; ClearPointMessages();
+}
+
+void CWeaponMultitool::ToolFaceposerSecondary(const MToolContext& ctx)
+{
+	CBaseFlex* flex = dynamic_cast<CBaseFlex*>(ctx.target);
+	if (flex && !flex->IsPlayer() && flex->GetNumFlexControllers() > 0)
 	{
-		ApplyExtendedTool(FindEntityInFront(), true);
-		m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
-		return;
+		m_hFaceTarget = flex;
+		if (m_bCustomFace) ApplyCustomFace(flex);
+		CGabeServerFuncs::HudText(ctx.player, "Face selected. Hold Q to edit.", 150, 255, 150);
 	}
+}
 
-	if (m_nMultitoolMode == MODE_DUPLICATE)
+void CWeaponMultitool::ToolThrusterToggle(const MToolContext& ctx)
+{
+	CToolThruster* best = NULL; float bestDist = 96.0f * 96.0f;
+	CBaseEntity* e = NULL;
+	while ((e = gEntList.FindEntityByClassname(e, "tool_thruster")) != NULL)
 	{
-
-		CBaseEntity* pEnt = FindEntityInFront();
-
-		if (!pEnt)
-		{
-			Warning("[Duplicator] could not copy whatever's in-front!\n");
-			return;
-		}
-
-		if (pEnt->GetClassname() && (Q_stricmp(pEnt->GetClassname(), "prop_vehicle_jeep") == 0 || Q_stricmp(pEnt->GetClassname(), "prop_vehicle_airboat") == 0))
-		{
-			pEnt->AddTimedOverlay("Cannot dupe vehicles, sorry!", 2);
-			return;
-		}
-
-		if (pEnt->IsWorld())
-		{
-			CGabeServerFuncs::HudText(pPlayer, "Nothing to copy.", 255, 100, 100);
-			return;
-		}
-
-		// -----------------------------------------
-		// Base info (always safe)
-		// -----------------------------------------
-		m_DupeData.className = AllocPooledString(pEnt->GetClassname());
-		m_DupeData.modelName = pEnt->GetModelName();
-		m_DupeData.angles = pEnt->GetAbsAngles();
-		m_DupeData.color = pEnt->GetRenderColor();
-		m_DupeData.valid = true;
-
-		// -----------------------------------------
-		// Collision bounds (SAFE)
-		// -----------------------------------------
-		if (pEnt->CollisionProp())
-		{
-			m_DupeData.mins = pEnt->CollisionProp()->OBBMins();
-			m_DupeData.maxs = pEnt->CollisionProp()->OBBMaxs();
-		}
-		else
-		{
-			m_DupeData.mins = Vector(-8, -8, -8);
-			m_DupeData.maxs = Vector(8, 8, 8);
-		}
-
-		// -----------------------------------------
-		// Physics mass (SAFE)
-		// -----------------------------------------
-		m_DupeData.mass = 0.0f;
-
-		IPhysicsObject* pPhys = pEnt->VPhysicsGetObject();
-		if (pPhys)
-		{
-			m_DupeData.mass = pPhys->GetMass();
-		}
-
-		// -----------------------------------------
-		// Ragdoll handling (SAFE)
-		// -----------------------------------------
-		m_DupeData.isRagdoll = false;
-		m_DupeData.boneCount = 0;
-
-		CBaseAnimating* pAnim = pEnt->GetBaseAnimating();
-
-		if (pAnim && pAnim->IsRagdoll())
-		{
-			CRagdollProp* ragdollProp =
-				dynamic_cast<CRagdollProp*>(pAnim);
-
-			if (ragdollProp)
-			{
-				ragdoll_t* pRagdoll =
-					ragdollProp->GetRagdoll();
-
-				if (pRagdoll && pRagdoll->listCount > 0)
-				{
-					m_DupeData.isRagdoll = true;
-
-					Vector baseOrigin =
-						pEnt->GetAbsOrigin();
-
-					m_DupeData.boneCount =
-						MIN(pRagdoll->listCount,
-							MAX_DUPE_RAGDOLL_BONES);
-
-					for (int i = 0;
-						i < m_DupeData.boneCount;
-						i++)
-					{
-						IPhysicsObject* pBonePhys =
-							pRagdoll->list[i].pObject;
-
-						if (pBonePhys)
-						{
-							Vector worldPos;
-							QAngle worldAng;
-
-							pBonePhys->GetPosition(
-								&worldPos,
-								&worldAng
-							);
-
-							m_DupeData.bones[i].localPos =
-								worldPos - baseOrigin;
-
-							m_DupeData.bones[i].ang =
-								worldAng;
-						}
-					}
-				}
-			}
-		}
-
-		// -----------------------------------------
-		// Success feedback
-		// -----------------------------------------
-		CGabeServerFuncs::HudText(
-			pPlayer,
-			UTIL_VarArgs(
-				"Copied: %s",
-				STRING(m_DupeData.className)
-			),
-			150, 255, 150
-		);
+		CToolThruster* d = static_cast<CToolThruster*>(e);
+		if (d->IsMarkedForDeletion() || d->m_hCreator.Get() != ctx.player) continue;
+		if (ctx.target != d && ctx.target != d->GetTarget()) continue;
+		float dist = (d->GetAbsOrigin() - ctx.trace.endpos).LengthSqr();
+		if (dist < bestDist) { best = d; bestDist = dist; }
 	}
-
-	else if (m_nMultitoolMode == MODE_THRUSTER)
-	{
-		if (!(pPlayer->m_afButtonPressed & IN_ATTACK2)) return;
-		Vector forward; pPlayer->EyeVectors(&forward);
-		trace_t tr; UTIL_TraceLine(pPlayer->EyePosition(), pPlayer->EyePosition() + forward * 2000,
-			MASK_SOLID, pPlayer, COLLISION_GROUP_NONE, &tr);
-		CToolThruster* best = NULL; float bestDist = 96.0f * 96.0f;
-		CBaseEntity* e = NULL;
-		while ((e = gEntList.FindEntityByClassname(e, "tool_thruster")) != NULL)
-		{
-			CToolThruster* d = static_cast<CToolThruster*>(e);
-			if (d->IsMarkedForDeletion() || d->m_hCreator.Get() != pPlayer) continue;
-			if (tr.m_pEnt != d && tr.m_pEnt != d->GetTarget()) continue;
-			float dist = (d->GetAbsOrigin() - tr.endpos).LengthSqr();
-			if (dist < bestDist) { best = d; bestDist = dist; }
-		}
-		if (best) { best->Toggle(); CGabeServerFuncs::HudText(pPlayer, "Thruster toggled.", 150, 255, 150); }
-		else CGabeServerFuncs::HudText(pPlayer, "Aim near the base of your thruster.", 255, 150, 100);
-		m_flNextSecondaryAttack = gpGlobals->curtime + 0.3f;
-		return;
-	}
-	else
-	{
-		return;
-	}
-
-	// -----------------------------------------
-	// Visual trace feedback
-	// -----------------------------------------
-	trace_t tr;
-	Vector vecStart = pPlayer->EyePosition();
-	Vector vecForward;
-	pPlayer->EyeVectors(&vecForward);
-	Vector vecEnd = vecStart + vecForward * 2048;
-
-	UTIL_TraceLine(
-		vecStart,
-		vecEnd,
-		MASK_SOLID,
-		pPlayer,
-		COLLISION_GROUP_NONE,
-		&tr
-	);
-
-	if (tr.fraction < 1.0f)
-	{
-		g_pEffects->Sparks(tr.endpos, 1, 1);
-		g_pEffects->Ricochet(tr.endpos, tr.plane.normal);
-		g_pEffects->EnergySplash(tr.endpos, tr.plane.normal);
-	}
-
-	SendWeaponAnim(ACT_VM_RELOAD);
-	WeaponSound(RELOAD);
-
-	m_flNextSecondaryAttack =
-		gpGlobals->curtime + 0.3f;
+	if (best) { best->Toggle(); CGabeServerFuncs::HudText(ctx.player, "Thruster toggled.", 150, 255, 150); }
+	else CGabeServerFuncs::HudText(ctx.player, "Aim near the base of your thruster.", 255, 150, 100);
 }
 
 void CWeaponMultitool::ThrowLightWatermelon()
@@ -2161,6 +2327,29 @@ void CWeaponMultitool::SendHudUpdate()
 	int value = 0;
 	switch (m_nMultitoolMode)
 	{
+	case MODE_SCALE:
+		value = (int)(m_flScaleSetting * 100 + 0.5f); data[0] = value & 255; data[1] = (value >> 8) & 255;
+		break;
+	case MODE_REMOTE_CAMERA:
+		data[0] = m_nCameraKey; data[1] = (int)m_flCameraFOV; data[2] = m_bCameraTrackPlayer ? 1 : 0; break;
+	case MODE_NEXTBOT_SPEED:
+		value = (int)m_flNextBotSpeed; data[0] = value & 255; data[1] = (value >> 8) & 255; break;
+	case MODE_NEXTBOT_HEALTH:
+		value = (int)m_flNextBotHealth; data[0] = value & 255; data[1] = (value >> 8) & 255; break;
+	case MODE_NEXTBOT_BEHAVIOR:
+		value = (int)m_flNextBotBehavior; data[0] = value & 255; data[1] = (value >> 8) & 255; break;
+	case MODE_NEXTBOT_DAMAGE:
+		value = (int)m_flNextBotDamage; data[0] = value & 255; data[1] = (value >> 8) & 255; break;
+	case MODE_NEXTBOT_VOLUME:
+		value = (int)m_flNextBotVolume; data[0] = value & 255; data[1] = (value >> 8) & 255; break;
+	case MODE_NEXTBOT_SIZE:
+		value = (int)m_flNextBotSize; data[0] = value & 255; data[1] = (value >> 8) & 255; break;
+	case MODE_MEASURE:
+		data[0] = m_bMeasureMarked ? 1 : 0;
+		break;
+	case MODE_BODYGROUP:
+		data[0] = clamp(m_nBodygroup, 0, 255);
+		break;
 	case MODE_WHEEL:
 		data[0] = m_nWheelModel; data[1] = m_nWheelDirection;
 		data[2] = m_nWheelAxle; data[3] = m_nDeviceKey;
@@ -2289,18 +2478,11 @@ static bool RemoveGabeEffect(CBasePlayer* player, bool lamps, bool emitters)
 	return true;
 }
 
-void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
+void CWeaponMultitool::ToolRemove(const MToolContext& ctx)
 {
-	CBasePlayer* pPlayer = ToBasePlayer(GetOwner());
-	if (!pPlayer) return;
-	if (m_nMultitoolMode >= MODE_ELASTIC && m_nMultitoolMode < MODE_MAX)
-	{
-		ApplyExtendedTool(pEnt, false); return;
-	}
-
-	switch (m_nMultitoolMode)
-	{
-	case MODE_REMOVE:
+	CBasePlayer* pPlayer = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
 		if (RemoveGabeEffect(pPlayer, true, true)) break;
 		if (pEnt->IsWorld())
@@ -2333,48 +2515,42 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		}
 
 		break;
-	}
+	} while (false);
+}
 
-	case MODE_DISTANCE:
+void CWeaponMultitool::ToolDistance(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	do
 	{
-		ShowDistance(pEnt);
-		break;
-	}
+		CGabeServerFuncs::HudText(pPlayer, UTIL_VarArgs("Distance: %.1f units", (ctx.trace.endpos - pPlayer->EyePosition()).Length()), 200, 255, 200);
+	} while (false);
+}
 
-	case MODE_EXPLODE:
+void CWeaponMultitool::ToolExplode(const MToolContext& ctx)
+{
+	do
 	{
-		trace_t tr;
-		Vector vecStart = pPlayer->EyePosition();
-		Vector vecForward;
-		pPlayer->EyeVectors(&vecForward);
-		Vector vecEnd = vecStart + vecForward * 2048;
+		ExplosionCreate(ctx.trace.endpos, QAngle(0, 0, 0), this, 150, 128, true);
+	} while (false);
+}
 
-		UTIL_TraceLine(vecStart, vecEnd, MASK_SOLID, pPlayer, COLLISION_GROUP_NONE, &tr);
-
-		ExplosionCreate(tr.endpos, QAngle(0, 0, 0), this, 150, 128, true);
-		break;
-	}
-
-	case MODE_DECAL:
+void CWeaponMultitool::ToolDecal(const MToolContext& ctx)
+{
+	do
 	{
-		trace_t tr;
-		Vector vecStart = pPlayer->EyePosition();
-		Vector vecForward;
-		pPlayer->EyeVectors(&vecForward);
-		Vector vecEnd = vecStart + vecForward * 2048;
+		// ctx itself is mutable in RunTool; UTIL_DecalTrace takes a non-const trace.
+		UTIL_DecalTrace(const_cast<trace_t*>(&ctx.trace), g_DecalNames[clamp(m_nDecalIndex, 0, DECAL_COUNT - 1)]);
+	} while (false);
+}
 
-		UTIL_TraceLine(vecStart, vecEnd, MASK_SOLID, pPlayer, COLLISION_GROUP_NONE, &tr);
-
-		if (tr.fraction < 1.0f && tr.m_pEnt)
-		{
-			CBroadcastRecipientFilter filter;
-			UTIL_DecalTrace(&tr, g_DecalNames[m_nDecalIndex]);
-		}
-		break;
-	}
-
-	case MODE_COLOR:
+void CWeaponMultitool::ToolColor(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
+		if (!pEnt || pEnt->IsWorld() || pEnt->IsPlayer()) break;
 		if (m_iCustomRGB < 0 && m_nColorIndex == g_ColorPresets_COUNT - 1) // Rainbow
 		{
 
@@ -2410,19 +2586,24 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 				}
 			}
 
-			const ColorPreset& color = g_ColorPresets[m_nColorIndex];
+			const ColorPreset& color = g_ColorPresets[clamp(m_nColorIndex, 0, g_ColorPresets_COUNT - 1)];
 			if (m_iCustomRGB >= 0) pEnt->SetRenderColor((m_iCustomRGB >> 16) & 255, (m_iCustomRGB >> 8) & 255, m_iCustomRGB & 255);
 			else pEnt->SetRenderColor(color.r, color.g, color.b);
 		}
 		break;
-	}
+	} while (false);
+}
 
-	case MODE_MATERIAL:
+void CWeaponMultitool::ToolMaterial(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
-		if (!pEnt || pEnt->IsWorld())
+		if (!pEnt || pEnt->IsWorld() || pEnt->IsPlayer())
 			break;
 
-		RenderFxEntry& entry = g_RenderFxModes[m_nMaterialIndex];
+		RenderFxEntry& entry = g_RenderFxModes[clamp(m_nMaterialIndex, 0, RENDERFX_COUNT - 1)];
 
 		// Always reset first
 		pEnt->m_nRenderFX = kRenderFxNone;
@@ -2492,9 +2673,14 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		);
 
 		break;
-	}
+	} while (false);
+}
 
-	case MODE_FACEPOSER:
+void CWeaponMultitool::ToolFaceposer(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
 		CBaseFlex* pFlex = dynamic_cast<CBaseFlex*>(pEnt);
 		if (!pFlex || pFlex->IsPlayer() || pFlex->GetNumFlexControllers() <= 0)
@@ -2522,18 +2708,17 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 			UTIL_VarArgs("Face: %s (%d controllers)",
 				g_FacePresets[m_nFaceIndex].name, applied), 150, 255, 150);
 		break;
-	}
+	} while (false);
+}
 
-	case MODE_CONSTRAINT:
+void CWeaponMultitool::ToolConstraint(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	do
 	{
 		// Every constraint uses the same two-click state machine.
 		// Save the EXACT hit point, not an entity origin.
-		trace_t tr;
-		Vector start = pPlayer->EyePosition();
-		Vector forward;
-		pPlayer->EyeVectors(&forward);
-		UTIL_TraceLine(start, start + forward * 2048.0f,
-			MASK_SOLID, pPlayer, COLLISION_GROUP_NONE, &tr);
+		const trace_t& tr = ctx.trace;
 
 		if (tr.fraction == 1.0f || (tr.surface.flags & SURF_SKY))
 		{
@@ -2551,7 +2736,7 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		// First click must be a real movable physics object.
 		if (!m_hConstraintTarget1)
 		{
-			if (pHit->IsWorld() || !pHit->VPhysicsGetObject())
+			if (!ExtendedPhysicsTarget(pHit))
 			{
 				CGabeServerFuncs::HudText(pPlayer, "First target needs VPhysics.", 255, 100, 100);
 				break;
@@ -2581,7 +2766,7 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 
 		IPhysicsObject* pPhys1 = pEnt1->VPhysicsGetObject();
 		IPhysicsObject* pPhys2 = pEnt2->IsWorld() ? g_PhysWorldObject : pEnt2->VPhysicsGetObject();
-		if (!pPhys1 || !pPhys2)
+		if (!ExtendedPhysicsTarget(pEnt1) || (!pEnt2->IsWorld() && !ExtendedPhysicsTarget(pEnt2)) || !pPhys1 || !pPhys2)
 		{
 			CGabeServerFuncs::HudText(pPlayer, "Second target needs VPhysics or world.", 255, 100, 100);
 			break;
@@ -2699,12 +2884,18 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		CGabeServerFuncs::HudText(pPlayer,
 			UTIL_VarArgs("%s constraint created.", pszCreated), 100, 255, 100);
 		break;
-	}
-	case MODE_IGNITE:
+	} while (false);
+}
+
+void CWeaponMultitool::ToolIgnite(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
-		if (pEnt->IsWorld())
+		if (pEnt->IsWorld() || pEnt->IsPlayer())
 		{
-			CGabeServerFuncs::HudText(pPlayer, "Cannot ignite the world.", 255, 100, 100);
+			CGabeServerFuncs::HudText(pPlayer, "Cannot ignite the world or players.", 255, 100, 100);
 			break;
 		}
 
@@ -2746,8 +2937,14 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		}
 
 		break;
-	}
-	case MODE_THRUSTER:
+	} while (false);
+}
+
+void CWeaponMultitool::ToolThruster(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
 		if (!(pPlayer->m_afButtonPressed & IN_ATTACK) || !ExtendedPhysicsTarget(pEnt) || FClassnameIs(pEnt, "tool_thruster"))
 			break;
@@ -2764,20 +2961,7 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 			break;
 		}
 
-		trace_t tr;
-
-		Vector vecStart = pPlayer->EyePosition();
-		Vector vecForward;
-		pPlayer->EyeVectors(&vecForward);
-
-		UTIL_TraceLine(
-			vecStart,
-			vecStart + vecForward * 2048.0f,
-			MASK_SOLID,
-			pPlayer,
-			COLLISION_GROUP_NONE,
-			&tr
-		);
+		const trace_t& tr = ctx.trace;
 
 		if (!tr.DidHit() || tr.startsolid || tr.m_pEnt != pEnt || (tr.surface.flags & SURF_SKY)) break;
 		Vector visualOrigin; QAngle visualAngles;
@@ -2816,158 +3000,15 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		);
 
 		break;
-	}
-	case MODE_DUPLICATE:
+	} while (false);
+}
+
+void CWeaponMultitool::ToolPointmessage(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	do
 	{
-		if (!m_DupeData.valid)
-		{
-			CGabeServerFuncs::HudText(pPlayer, "No copied object.", 255, 150, 100);
-			break;
-		}
-
-		trace_t tr;
-		Vector start = pPlayer->EyePosition();
-		Vector forward;
-		pPlayer->EyeVectors(&forward);
-
-		Vector end = start + forward * 4096.0f;
-
-		UTIL_TraceLine(
-			start,
-			end,
-			MASK_SOLID,
-			pPlayer,
-			COLLISION_GROUP_NONE,
-			&tr
-		);
-
-		if (tr.fraction == 1.0f)
-		{
-			CGabeServerFuncs::HudText(pPlayer, "Aim at a surface to place.", 255, 100, 100);
-			break;
-		}
-
-		Vector spawnPos = tr.endpos + tr.plane.normal * 8.0f;
-
-		// =====================================
-		// RAGDOLL
-		// =====================================
-		if (m_DupeData.isRagdoll)
-		{
-			if (!GabeLimit_Check(pPlayer, GL_RAGDOLL)) break;
-			CRagdollProp* pNew =
-				dynamic_cast<CRagdollProp*>(
-					CreateEntityByName("prop_ragdoll")
-					);
-
-			if (!pNew)
-			{
-				CGabeServerFuncs::HudText(pPlayer, "Ragdoll spawn failed.", 255, 100, 100);
-				break;
-			}
-
-			pNew->SetModel(STRING(m_DupeData.modelName));
-			pNew->SetAbsOrigin(spawnPos);
-			pNew->SetAbsAngles(m_DupeData.angles);
-
-			if (DispatchSpawn(pNew) < 0) break;
-			pNew->Activate();
-			GabeLimit_Track(pPlayer, pNew, GL_RAGDOLL);
-			GabeUndo_AddEntity(pPlayer, pNew, "Ragdoll");
-
-			ragdoll_t* pData = pNew->GetRagdoll();
-
-			if (pData && pData->listCount > 0)
-			{
-				int count =
-					MIN(m_DupeData.boneCount,
-						pData->listCount);
-
-				for (int i = 0; i < count; i++)
-				{
-					IPhysicsObject* pBonePhys =
-						pData->list[i].pObject;
-
-					if (pBonePhys)
-					{
-						Vector worldPos =
-							spawnPos +
-							m_DupeData.bones[i].localPos;
-
-						pBonePhys->SetPosition(
-							worldPos,
-							m_DupeData.bones[i].ang,
-							true
-						);
-
-						pBonePhys->Wake();
-					}
-				}
-			}
-
-			break;
-		}
-
-		// =====================================
-		// NORMAL ENTITY
-		// =====================================
-		GabeLimitType dupeLimit = GabeLimit_Classify(STRING(m_DupeData.className));
-		if (!GabeLimit_Check(pPlayer, dupeLimit)) break;
-		CBaseEntity* pNew =
-			CreateEntityByName(
-				STRING(m_DupeData.className)
-			);
-
-		if (!pNew)
-		{
-			CGabeServerFuncs::HudText(pPlayer, "Spawn failed.", 255, 100, 100);
-			break;
-		}
-
-		pNew->SetAbsOrigin(spawnPos);
-		pNew->SetAbsAngles(m_DupeData.angles);
-
-		if (m_DupeData.modelName != NULL_STRING)
-			pNew->SetModel(STRING(m_DupeData.modelName));
-
-		pNew->SetRenderColor(
-			m_DupeData.color.r,
-			m_DupeData.color.g,
-			m_DupeData.color.b
-		);
-
-		if (DispatchSpawn(pNew) < 0) break;
-		pNew->Activate();
-		GabeLimit_Track(pPlayer, pNew, dupeLimit);
-		GabeUndo_AddEntity(pPlayer, pNew, "Duplication");
-
-		IPhysicsObject* pPhys = pNew->VPhysicsGetObject();
-		if (pPhys && m_DupeData.mass > 0.0f)
-		{
-			pPhys->SetMass(m_DupeData.mass);
-			pPhys->Wake();
-		}
-
-		break;
-	}
-
-	case MODE_POINTMESSAGE:
-	{
-		trace_t tr;
-		Vector start = pPlayer->EyePosition();
-		Vector forward;
-		pPlayer->EyeVectors(&forward);
-
-		Vector end = start + forward * 4096.0f;
-
-		UTIL_TraceLine(
-			start,
-			end,
-			MASK_SOLID,
-			pPlayer,
-			COLLISION_GROUP_NONE,
-			&tr
-		);
+		const trace_t& tr = ctx.trace;
 
 		if (tr.fraction == 1.0f)
 		{
@@ -2999,15 +3040,24 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		m_PointMessages.AddToTail(EHANDLE(pMsg));
 
 		break;
-	}
-	case MODE_LIGHT_WATERMELON:
+	} while (false);
+}
+
+void CWeaponMultitool::ToolLightWatermelon(const MToolContext& ctx)
+{
+	CBasePlayer* pPlayer = ctx.player;
+	do
 	{
 		ThrowLightWatermelon();
 		CGabeServerFuncs::HudText(pPlayer, "Light watermelon thrown.", 200, 255, 200);
 		break;
-	}
+	} while (false);
+}
 
-	case MODE_BALLOON:
+void CWeaponMultitool::ToolBalloon(const MToolContext& ctx)
+{
+	CBaseEntity* pEnt = ctx.target;
+	do
 	{
 		if (pEnt->IsWorld())
 			break;
@@ -3015,15 +3065,270 @@ void CWeaponMultitool::ApplyToolAction(CBaseEntity* pEnt)
 		CreateBalloon(pEnt);
 
 		break;
-	}
+	} while (false);
+}
 
+// Standalone handlers: adding these modes required no new dispatch branches.
+void CWeaponMultitool::ToolInspect(const MToolContext& ctx)
+{
+	CBaseEntity* entity = ctx.target;
+	if (!entity || entity->IsMarkedForDeletion()) return;
+	if (entity->IsWorld())
+	{
+		CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("World point: %.1f %.1f %.1f", ctx.trace.endpos.x,
+			ctx.trace.endpos.y, ctx.trace.endpos.z), 200, 255, 200);
+		return;
+	}
+	if (ctx.secondary)
+	{
+		Vector mins, maxs; entity->CollisionProp()->WorldSpaceAABB(&mins, &maxs);
+		Vector size = maxs - mins;
+		CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("Bounds: %.1f x %.1f x %.1f units", size.x, size.y, size.z), 200, 255, 200);
+		return;
+	}
+	IPhysicsObject* phys = entity->VPhysicsGetObject();
+	const char* model = entity->GetModelName() != NULL_STRING ? STRING(entity->GetModelName()) : "(no model)";
+	if (phys)
+		CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("%s | %.1f kg | Gravity: %s | %s", entity->GetClassname(),
+			phys->GetMass(), phys->IsGravityEnabled() ? "On" : "Off", phys->IsMotionEnabled() ? "Movable" : "Frozen"), 200, 255, 200);
+	else
+		CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("%s | %s", entity->GetClassname(), model), 200, 255, 200);
+}
+
+void CWeaponMultitool::ToolSkin(const MToolContext& ctx)
+{
+	CBaseAnimating* anim = ctx.target ? ctx.target->GetBaseAnimating() : NULL;
+	if (!anim || anim->IsPlayer() || anim->IsWorld()) return;
+	CStudioHdr* hdr = anim->GetModelPtr();
+	const int count = (hdr && hdr->IsValid()) ? hdr->numskinfamilies() : 0;
+	if (count <= 1)
+	{
+		CGabeServerFuncs::HudText(ctx.player, "This model has no alternate skins.", 255, 180, 100); return;
+	}
+	int skin = (clamp(anim->GetSkin(), 0, count - 1) + (ctx.secondary ? count - 1 : 1)) % count;
+	anim->SetSkin(skin);
+	CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("Skin %d / %d", skin + 1, count), 150, 255, 150);
+}
+
+void CWeaponMultitool::ToolBodygroup(const MToolContext& ctx)
+{
+	CBaseAnimating* anim = ctx.target ? ctx.target->GetBaseAnimating() : NULL;
+	if (!anim || anim->IsPlayer() || anim->IsWorld() || !anim->GetModelPtr()) return;
+	if (m_hBodygroupTarget.Get() != anim)
+	{
+		m_hBodygroupTarget = anim;
+		m_nBodygroup = 0;
+	}
+	const int count = anim->GetNumBodyGroups();
+	if (count <= 0) return;
+	int start = clamp(m_nBodygroup, 0, count - 1);
+	if (ctx.secondary) start = (start + 1) % count;
+	for (int i = 0; i < count; ++i)
+	{
+		int group = (start + i) % count;
+		int variants = anim->GetBodygroupCount(group);
+		if (variants <= 1) continue;
+		m_nBodygroup = group;
+		int part = clamp(anim->GetBodygroup(group), 0, variants - 1);
+		if (!ctx.secondary)
+		{
+			part = (part + 1) % variants;
+			anim->SetBodygroup(group, part);
+		}
+		CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("Bodygroup %s: %d / %d", anim->GetBodygroupName(group), part + 1, variants), 150, 255, 150);
+		SendHudUpdate();
+		return;
+	}
+	CGabeServerFuncs::HudText(ctx.player, "This model has no adjustable bodygroups.", 255, 180, 100);
+}
+
+void CWeaponMultitool::ToolNextBot(const MToolContext& ctx)
+{
+	switch (m_nMultitoolMode)
+	{
+	case MODE_NEXTBOT_SPEED: GabeNextBotTool(ctx.player,ctx.target,GNB_SPEED,m_flNextBotSpeed,ctx.secondary); break;
+	case MODE_NEXTBOT_HEALTH: GabeNextBotTool(ctx.player,ctx.target,GNB_HEALTH,m_flNextBotHealth,ctx.secondary); break;
+	case MODE_NEXTBOT_BEHAVIOR: GabeNextBotTool(ctx.player,ctx.target,GNB_BEHAVIOR,m_flNextBotBehavior,ctx.secondary); break;
+	case MODE_NEXTBOT_DAMAGE: GabeNextBotTool(ctx.player,ctx.target,GNB_DAMAGE,m_flNextBotDamage,ctx.secondary); break;
+	case MODE_NEXTBOT_VOLUME: GabeNextBotTool(ctx.player,ctx.target,GNB_VOLUME,m_flNextBotVolume,ctx.secondary); break;
+	case MODE_NEXTBOT_SIZE: GabeNextBotTool(ctx.player,ctx.target,GNB_SIZE,m_flNextBotSize,ctx.secondary); break;
+	default: break;
 	}
 }
 
+void CWeaponMultitool::ToolMeasure(const MToolContext& ctx)
+{
+	if (ctx.secondary)
+	{
+		m_bMeasureMarked = false;
+		CGabeServerFuncs::HudText(ctx.player, "Measurement cleared.", 255, 200, 100);
+		SendHudUpdate();
+		return;
+	}
+	if (!ctx.target) return;
+	if (!m_bMeasureMarked)
+	{
+		m_vecMeasurePoint = ctx.trace.endpos;
+		m_bMeasureMarked = true;
+		CGabeServerFuncs::HudText(ctx.player, "First point marked. Select the second point.", 150, 255, 150);
+		SendHudUpdate();
+		return;
+	}
+	Vector delta = ctx.trace.endpos - m_vecMeasurePoint;
+	CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("%.1f units | X %.1f | Y %.1f | Z %.1f", delta.Length(), delta.x, delta.y, delta.z), 200, 255, 200);
+}
 
+// Copy only supported physical props and ragdolls; never clone arbitrary map
+// logic, players, NPCs, weapons, or vehicles through CreateEntityByName.
+void CWeaponMultitool::ToolDuplicateCopy(const MToolContext& ctx)
+{
+	CBaseEntity* ent = ctx.target;
+	if (!ent || ent->IsWorld() || ent->IsPlayer() || ent->IsNPC() ||
+		(!FClassnameIs(ent, "prop_physics") && !FClassnameIs(ent, "prop_physics_multiplayer") && !FClassnameIs(ent, "prop_ragdoll")))
+	{
+		CGabeServerFuncs::HudText(ctx.player, "Aim at a physics prop or ragdoll to copy.", 255, 180, 100); return;
+	}
+	CBaseAnimating* anim = ent->GetBaseAnimating();
+	if (!anim || !anim->GetModelPtr() || ent->GetModelName() == NULL_STRING) return;
+	IPhysicsObject* phys = ent->VPhysicsGetObject();
+	if (!phys) return;
 
-// Persistent construction devices. Undo removes their complete assembly.
+	m_DupeData = DupedEntityData_t();
+	m_DupeData.className = AllocPooledString(ent->GetClassname());
+	m_DupeData.modelName = ent->GetModelName();
+	m_DupeData.angles = ent->GetAbsAngles();
+	m_DupeData.color = ent->GetRenderColor();
+	m_DupeData.renderMode = ent->GetRenderMode();
+	m_DupeData.renderFx = ent->m_nRenderFX;
+	m_DupeData.skin = anim->GetSkin();
+	m_DupeData.scale = clamp(anim->GetModelScale(), 0.1f, 20.0f);
+	m_DupeData.bodygroupCount = clamp(anim->GetNumBodyGroups(), 0, (int)ARRAYSIZE(m_DupeData.bodygroups));
+	for (int i = 0; i < m_DupeData.bodygroupCount; ++i) m_DupeData.bodygroups[i] = anim->GetBodygroup(i);
+	ent->CollisionProp()->WorldSpaceAABB(&m_DupeData.placementMins, &m_DupeData.placementMaxs);
+	m_DupeData.placementMins -= ent->GetAbsOrigin();
+	m_DupeData.placementMaxs -= ent->GetAbsOrigin();
+	if (!m_DupeData.placementMins.IsValid() || !m_DupeData.placementMaxs.IsValid()) return;
+	m_DupeData.mass = phys->GetMass();
+	phys->GetDamping(&m_DupeData.linearDamping, &m_DupeData.angularDamping);
+	m_DupeData.motion = phys->IsMotionEnabled();
+	m_DupeData.gravity = phys->IsGravityEnabled();
+	m_DupeData.drag = phys->IsDragEnabled();
+
+	CRagdollProp* ragdoll = dynamic_cast<CRagdollProp*>(anim);
+	if (ragdoll)
+	{
+		ragdoll_t* rag = ragdoll->GetRagdoll();
+		if (!rag || rag->listCount <= 0) return;
+		m_DupeData.isRagdoll = true;
+		m_DupeData.boneCount = MIN(rag->listCount, MAX_DUPE_RAGDOLL_BONES);
+		for (int i = 0; i < m_DupeData.boneCount; ++i)
+		{
+			Vector pos = ent->GetAbsOrigin(); QAngle ang = ent->GetAbsAngles();
+			if (rag->list[i].pObject) rag->list[i].pObject->GetPosition(&pos, &ang);
+			m_DupeData.bones[i].localPos = pos - ent->GetAbsOrigin();
+			m_DupeData.bones[i].ang = ang;
+		}
+	}
+	m_DupeData.valid = true;
+	CGabeServerFuncs::HudText(ctx.player, UTIL_VarArgs("Copied: %s", STRING(m_DupeData.modelName)), 150, 255, 150);
+	SendWeaponAnim(ACT_VM_RELOAD);
+}
+
+bool CWeaponMultitool::GetDupePlacement(const trace_t& tr, Vector& spawnPos) const
+{
+	if (!m_DupeData.valid || !tr.DidHit() || tr.startsolid || (tr.surface.flags & SURF_SKY)) return false;
+	const Vector& n = tr.plane.normal;
+	Vector support(n.x >= 0 ? m_DupeData.placementMins.x : m_DupeData.placementMaxs.x,
+		n.y >= 0 ? m_DupeData.placementMins.y : m_DupeData.placementMaxs.y,
+		n.z >= 0 ? m_DupeData.placementMins.z : m_DupeData.placementMaxs.z);
+	spawnPos = tr.endpos + n * (2.0f - DotProduct(support, n));
+	return true;
+}
+
+void CWeaponMultitool::ApplyDupeAppearance(CBaseEntity* ent)
+{
+	ent->SetRenderMode((RenderMode_t)m_DupeData.renderMode);
+	ent->m_nRenderFX = (RenderFx_t)m_DupeData.renderFx;
+	const color32& c = m_DupeData.color;
+	ent->SetRenderColor(c.r, c.g, c.b, c.a);
+	CBaseAnimating* anim = ent->GetBaseAnimating();
+	if (!anim || !anim->GetModelPtr()) return;
+	const int skins = anim->GetModelPtr()->numskinfamilies();
+	if (skins > 0) anim->SetSkin(clamp(m_DupeData.skin, 0, skins - 1));
+	for (int i = 0; i < MIN(m_DupeData.bodygroupCount, anim->GetNumBodyGroups()); ++i)
+	{
+		int variants = anim->GetBodygroupCount(i);
+		if (variants > 0) anim->SetBodygroup(i, clamp(m_DupeData.bodygroups[i], 0, variants - 1));
+	}
+}
+
+void CWeaponMultitool::ToolDuplicate(const MToolContext& ctx)
+{
+	if (!m_DupeData.valid)
+	{
+		CGabeServerFuncs::HudText(ctx.player, "Right click a prop or ragdoll to copy it first.", 255, 180, 100);
+		return;
+	}
+	Vector pos;
+	if (!GetDupePlacement(ctx.trace, pos)) return;
+	trace_t check;
+	UTIL_TraceHull(pos, pos, m_DupeData.placementMins, m_DupeData.placementMaxs,
+		MASK_SOLID, NULL, COLLISION_GROUP_NONE, &check);
+	if (check.startsolid || check.allsolid)
+	{
+		CGabeServerFuncs::HudText(ctx.player, "Placement blocked.", 255, 120, 100); return;
+	}
+	const GabeLimitType limit = m_DupeData.isRagdoll ? GL_RAGDOLL : GL_PROP;
+	if (!GabeLimit_Check(ctx.player, limit)) return;
+
+	CBaseEntity* ent = CreateEntityByName(m_DupeData.isRagdoll ? "prop_ragdoll" : STRING(m_DupeData.className));
+	if (!ent) return;
+	ent->SetModel(STRING(m_DupeData.modelName));
+	ent->SetAbsOrigin(pos);
+	ent->SetAbsAngles(m_DupeData.angles);
+	if (DispatchSpawn(ent) < 0) return;
+	ent->Activate();
+
+	if (m_DupeData.isRagdoll)
+	{
+		CRagdollProp* ragdoll = dynamic_cast<CRagdollProp*>(ent);
+		ragdoll_t* data = ragdoll ? ragdoll->GetRagdoll() : NULL;
+		if (!data) { UTIL_Remove(ent); return; }
+		for (int i = 0; i < MIN(m_DupeData.boneCount, data->listCount); ++i)
+			if (data->list[i].pObject)
+			{
+				IPhysicsObject* bone = data->list[i].pObject;
+				bone->SetPosition(pos + m_DupeData.bones[i].localPos, m_DupeData.bones[i].ang, true);
+				bone->Wake();
+			}
+	}
+	else
+	{
+		CBaseAnimating* anim = ent->GetBaseAnimating();
+		if (!anim || (m_DupeData.scale != 1.0f && !GabeScaleProp(anim, m_DupeData.scale)))
+		{
+			UTIL_Remove(ent);
+			CGabeServerFuncs::HudText(ctx.player, "Could not rebuild the copied prop's collision.", 255, 120, 100);
+			return;
+		}
+		IPhysicsObject* phys = ent->VPhysicsGetObject();
+		if (!phys) { UTIL_Remove(ent); return; }
+		phys->SetMass(m_DupeData.mass);
+		phys->SetDamping(&m_DupeData.linearDamping, &m_DupeData.angularDamping);
+		phys->EnableGravity(m_DupeData.gravity);
+		phys->EnableDrag(m_DupeData.drag);
+		phys->EnableMotion(m_DupeData.motion);
+		if (m_DupeData.motion) phys->Wake();
+	}
+	ApplyDupeAppearance(ent);
+	GabeLimit_Track(ctx.player, ent, limit);
+	GabeUndo_AddEntity(ctx.player, ent, "Duplication");
+	CGabeServerFuncs::HudText(ctx.player, "Copy placed.", 150, 255, 150);
+}
+
+// Persistent construction devices use this owner-scoped toggle.
 static int GabeToggleConstructionGroup(CBasePlayer* player, int key);
+
 class CGabeConstructionDevice : public CBaseEntity
 {
 public:
@@ -3319,29 +3624,29 @@ void CWeaponMultitool::ApplyConstructionTool(CBasePlayer* player, CBaseEntity* e
 	CGabeServerFuncs::HudText(player, "Construction device created.", 150, 255, 150);
 }
 
-void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
+void CWeaponMultitool::ToolExtended(const MToolContext& ctx)
 {
-	CBasePlayer* player = ToBasePlayer(GetOwner());
-	if (!player) return;
+	CBasePlayer* player = ctx.player;
+	CBaseEntity* pEnt = ctx.target;
+	bool secondary = ctx.secondary;
+	const trace_t& tr = ctx.trace;
+	const Vector& forward = ctx.forward;
 	const int mode = m_nMultitoolMode;
-	if ((mode >= MODE_FREEZE || mode == MODE_HOVERBALL) &&
-		!(player->m_afButtonPressed & (secondary ? IN_ATTACK2 : IN_ATTACK))) return;
 	if (secondary && (mode == MODE_EMITTER || mode == MODE_LAMP))
 	{
 		if (!RemoveGabeEffect(player, mode == MODE_LAMP, mode == MODE_EMITTER))
 			CGabeServerFuncs::HudText(player, "Aim at the base of your effect.", 255, 180, 100);
 		return;
 	}
-	Vector forward; player->EyeVectors(&forward);
-	trace_t tr;
-	UTIL_TraceLine(player->EyePosition(), player->EyePosition() + forward * 2000,
-		MASK_SOLID, player, COLLISION_GROUP_NONE, &tr);
-	if (mode >= MODE_WHEEL && secondary && m_hConstraintTarget1) { m_hConstraintTarget1 = NULL; return; }
-	if (!tr.DidHit() || tr.startsolid || (tr.surface.flags & SURF_SKY)) return;
-	pEnt = tr.m_pEnt;
-	if (mode >= MODE_WHEEL && mode < MODE_MAX) { ApplyConstructionTool(player, pEnt, tr, secondary); return; }
+	// Right click cancels pair selection even when pointing at empty space.
+	if (secondary && m_hConstraintTarget1)
+	{
+		m_hConstraintTarget1 = NULL; m_hConstraintTarget2 = NULL;
+		CGabeServerFuncs::HudText(player, "Selection cancelled.", 255, 200, 100);
+		return;
+	}
 	if (!pEnt) return;
-	if (mode == MODE_SCALE) return; // handled by ItemPostFrame
+	if (GabeMToolHasFlag(mode, MT_CONSTRUCTION)) { ApplyConstructionTool(player, pEnt, tr, secondary); return; }
 	if (mode == MODE_EMITTER || mode == MODE_LAMP)
 	{
 		if (secondary) return;
@@ -3434,17 +3739,35 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 		CGabeServerFuncs::HudText(player, "Aim at a physics prop.", 255, 100, 100); return;
 	}
 	IPhysicsObject* phys = pEnt->VPhysicsGetObject();
-	if (mode >= MODE_FREEZE && mode < MODE_MAX)
+	if (GabeMToolHasFlag(mode, MT_SIMPLE_PHYS))
 	{
 		Vector zero = vec3_origin;
 		AngularImpulse angularZero(0, 0, 0);
+		// Ragdolls have several independent bodies. Apply these four
+		// operations to the entire object list rather than just its root.
+		if (mode == MODE_FREEZE || mode == MODE_GRAVITY || mode == MODE_BRAKE || mode == MODE_DRAG)
+		{
+			IPhysicsObject* bodies[MAX_DUPE_RAGDOLL_BONES];
+			int count = pEnt->VPhysicsGetObjectList(bodies, ARRAYSIZE(bodies));
+			count = clamp(count, 0, (int)ARRAYSIZE(bodies));
+			for (int i = 0; i < count; ++i)
+			{
+				IPhysicsObject* body = bodies[i];
+				if (!body || body->IsStatic()) continue;
+				switch (mode)
+				{
+				case MODE_FREEZE: if (!secondary) body->SetVelocity(&zero, &angularZero); body->EnableMotion(secondary); break;
+				case MODE_GRAVITY: body->EnableGravity(secondary); break;
+				case MODE_BRAKE: if (!secondary) body->SetVelocity(&zero, &angularZero); break;
+				case MODE_DRAG: body->EnableDrag(!secondary); break;
+				}
+				if (body->IsMotionEnabled()) body->Wake();
+			}
+			CGabeServerFuncs::HudText(player, UTIL_VarArgs("%s: %d physics bodies.", g_GabeMToolInfo[mode].title, count), 150, 255, 150);
+			return;
+		}
 		switch (mode)
 		{
-		case MODE_FREEZE:
-			if (!secondary) phys->SetVelocity(&zero, &angularZero);
-			phys->EnableMotion(secondary); break;
-		case MODE_GRAVITY: phys->EnableGravity(secondary); break;
-		case MODE_BRAKE: if (!secondary) phys->SetVelocity(&zero, &angularZero); break;
 		case MODE_LAUNCH:
 			if (secondary) phys->SetVelocity(&zero, &angularZero);
 			else if (phys->IsMotionEnabled()) { Vector vel = forward * m_flLaunchSpeed; phys->SetVelocity(&vel, NULL); }
@@ -3460,7 +3783,6 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 		case MODE_OPACITY:
 			pEnt->SetRenderMode(secondary ? kRenderNormal : kRenderTransColor);
 			pEnt->SetRenderColorA(secondary ? 255 : (int)m_flOpacity); break;
-		case MODE_DRAG: phys->EnableDrag(!secondary); break;
 		case MODE_SPIN:
 		{
 			AngularImpulse spin(0, 0, secondary ? 0.0f : m_flSpinSpeed);
@@ -3508,7 +3830,7 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 		}
 		GabeUndo_Finish(); return;
 	}
-	if (mode < MODE_ELASTIC || mode > MODE_MAGNET) return;
+	if (!GabeMToolHasFlag(mode, MT_DEVICE)) return;
 	if (secondary)
 	{
 		m_hConstraintTarget1 = NULL; m_hConstraintTarget2 = NULL;
@@ -3524,7 +3846,7 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 	}
 	CBaseEntity* a = pEnt; CBaseEntity* b = NULL;
 	Vector localA = vec3_origin, localB = vec3_origin;
-	if (mode <= MODE_WINCH)
+	if (GabeMToolHasFlag(mode, MT_PAIR))
 	{
 		if (!m_hConstraintTarget1)
 		{
@@ -3570,19 +3892,9 @@ void CWeaponMultitool::ApplyExtendedTool(CBaseEntity* pEnt, bool secondary)
 	if (DispatchSpawn(d) < 0) return;
 	d->Activate();
 	GabeLimit_Track(player, d, GL_CONSTRAINT);
-	GabeUndo_AddEntity(player, d, g_szModeNames[mode]);
+	GabeUndo_AddEntity(player, d, g_GabeMToolInfo[mode].title);
 	CGabeServerFuncs::HudText(player, "Device created.", 150, 255, 150);
 }
-
-void CWeaponMultitool::ShowDistance(CBaseEntity* pEnt)
-{
-	CBasePlayer* pPlayer = ToBasePlayer(GetOwner());
-	if (!pPlayer) return;
-
-	float flDist = (pEnt->GetAbsOrigin() - pPlayer->EyePosition()).Length();
-	CGabeServerFuncs::HudText(pPlayer, UTIL_VarArgs("Distance: %.1f units", flDist), 200, 255, 200);
-}
-
 
 void CWeaponMultitool::FinishScaleGesture(bool apply)
 {
@@ -3643,100 +3955,74 @@ void CWeaponMultitool::UpdateScaleGesture(CBasePlayer *player)
 
 bool CWeaponMultitool::Holster(CBaseCombatWeapon *pSwitchingTo)
 {
-    FinishScaleGesture(false);
+    CancelToolSelection();
     return BaseClass::Holster(pSwitchingTo);
 }
 
 void CWeaponMultitool::Drop(const Vector &velocity)
 {
-    FinishScaleGesture(false);
+    CancelToolSelection();
     BaseClass::Drop(velocity);
 }
 
 void CWeaponMultitool::UpdateOnRemove()
 {
-    FinishScaleGesture(false);
+    CancelToolSelection();
     BaseClass::UpdateOnRemove();
 }
 
 
-void CWeaponMultitool::ItemPostFrame()
+void CWeaponMultitool::PruneToolHandles()
 {
-	CBasePlayer* pPlayer = ToBasePlayer(GetOwner());
-	if (!pPlayer) { FinishScaleGesture(false); return; }
-	if (!GabePermissionAllowed(pPlayer, sbox_multitool, "Multitool", (pPlayer->m_nButtons & (IN_ATTACK | IN_ATTACK2)) != 0))
-	{
-		FinishScaleGesture(false);
-		m_hConstraintTarget1 = NULL; m_hConstraintTarget2 = NULL; return;
-	}
+	for (int i = m_Constraints.Count() - 1; i >= 0; --i)
+		if (!m_Constraints[i].Get() || m_Constraints[i].Get()->IsMarkedForDeletion()) m_Constraints.FastRemove(i);
+	for (int i = m_PointMessages.Count() - 1; i >= 0; --i)
+		if (!m_PointMessages[i].Get() || m_PointMessages[i].Get()->IsMarkedForDeletion()) m_PointMessages.FastRemove(i);
+}
 
-	MultitoolMode_t newMode = StringToMode(mtool_mode.GetString());
-	if (newMode == MODE_MAX)
+bool CWeaponMultitool::Reload()
+{
+	// Reload is deliberately non-destructive: it only cancels a gesture.
+	CBasePlayer* player = ToBasePlayer(GetOwner());
+	if (player && (player->m_afButtonPressed & IN_RELOAD) && CanUseTool(player))
 	{
-		static char lastInvalid[256] = "";
-		if (Q_strcmp(lastInvalid, mtool_mode.GetString()))
-		{
-			Warning("[Multitool] Invalid mode '%s'; retaining ID %d\n", mtool_mode.GetString(), m_nMultitoolMode);
-			Q_strncpy(lastInvalid, mtool_mode.GetString(), sizeof(lastInvalid));
-		}
-	}
-
-	if (newMode != MODE_MAX && newMode != m_nMultitoolMode)
-	{
-		m_hConstraintTarget1 = NULL;
-		m_hConstraintTarget2 = NULL;
-		m_hFaceTarget = NULL;
-		FinishScaleGesture(false);
-		m_nMultitoolMode = newMode;
-		Msg("[Multitool] Active mode: %s (ID %d)\n", mtool_mode.GetString(), m_nMultitoolMode);
+		CancelToolSelection();
+		CGabeServerFuncs::HudText(player, "Tool selection cancelled.", 255, 200, 100);
 		SendHudUpdate();
 	}
+	return false;
+}
 
-	if (m_nMultitoolMode == MODE_SCALE)
+void CWeaponMultitool::ItemPostFrame()
+{
+	CBasePlayer* player = ToBasePlayer(GetOwner());
+	if (!player) { CancelToolSelection(); return; }
+	SyncDefaultMode();
+	const bool pressed = (player->m_afButtonPressed & (IN_ATTACK | IN_ATTACK2 | IN_RELOAD)) != 0;
+	if (!CanUseTool(player, pressed)) { CancelToolSelection(); return; }
+	if (gpGlobals->curtime >= m_flNextHandleSweep)
 	{
-		UpdateScaleGesture(pPlayer);
+		PruneToolHandles();
+		m_flNextHandleSweep = gpGlobals->curtime + 2.0f;
+	}
+	if (player->m_afButtonPressed & IN_RELOAD)
+	{
+		Reload();
 		return;
 	}
-	SyncConstraintMode();
-
-	// Apply facial edits only on explicit input, not every weapon frame.
-
+	if (GabeMToolHasFlag(m_nMultitoolMode, MT_FRAME))
+	{
+		UpdateScaleGesture(player);
+		return;
+	}
 	if (m_nMultitoolMode == MODE_DUPLICATE && m_DupeData.valid)
 	{
-		trace_t tr;
-
-		Vector start = pPlayer->EyePosition();
-		Vector forward;
-		pPlayer->EyeVectors(&forward);
-
-		Vector end = start + forward * 4096.0f;
-
-		UTIL_TraceLine(
-			start,
-			end,
-			MASK_SOLID,
-			pPlayer,
-			COLLISION_GROUP_NONE,
-			&tr
-		);
-
-		if (tr.fraction < 1.0f)
-		{
-			Vector renderOrigin = tr.endpos + tr.plane.normal * 2.0f;
-
-			// Draw bounding box preview
-			NDebugOverlay::BoxAngles(
-				renderOrigin,
-				m_DupeData.mins,
-				m_DupeData.maxs,
-				m_DupeData.angles,
-				0, 255, 0,   // Green
-				40,          // Alpha
-				0.0f         // Duration 0 = draw for one frame (we redraw every frame)
-			);
-		}
+		MToolContext ctx; TraceTool(player, false, ctx);
+		Vector origin;
+		if (ctx.target && GetDupePlacement(ctx.trace, origin))
+			NDebugOverlay::Box(origin, m_DupeData.placementMins, m_DupeData.placementMaxs,
+				0, 255, 0, 40, 0.0f);
 	}
-
 	BaseClass::ItemPostFrame();
 }
 
@@ -3774,10 +4060,11 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 {
 	CBasePlayer* player = ToBasePlayer(GetOwner());
 	if (!player || !property || !value || !GabePermissionAllowed(player, sbox_multitool, "Multitool")) return false;
+	SyncDefaultMode();
 	int index = -1;
 	if (!Q_stricmp(property, "facebatch"))
 	{
-		if (StringToMode(mtool_mode.GetString()) != MODE_FACEPOSER || Q_strlen(value) != GABE_FACE_COUNT * 2) return false;
+		if (m_nMultitoolMode != MODE_FACEPOSER || Q_strlen(value) != GABE_FACE_COUNT * 2) return false;
 		float weights[GABE_FACE_COUNT];
 		for (int i = 0; i < GABE_FACE_COUNT; ++i) {
 			int n = 0;
@@ -3797,7 +4084,7 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 	}
 	if (!Q_strnicmp(property, "faceflex_", 9) || !Q_stricmp(property, "facepreset") || !Q_stricmp(property, "facereset"))
 	{
-		if (StringToMode(mtool_mode.GetString()) != MODE_FACEPOSER) return false;
+		if (m_nMultitoolMode != MODE_FACEPOSER) return false;
 		char* end = NULL; double n = strtod(value, &end);
 		if (end == value || *end || !(n >= -2 && n <= 1000)) return false;
 		if (!Q_stricmp(property, "facereset")) { for (int i = 0; i < GABE_FACE_COUNT; ++i) m_flFaceWeights[i] = 0; }
@@ -3853,12 +4140,18 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 		else if (!Q_stricmp(property, "wheel_direction")) { if (n > 1)return false; m_nWheelDirection = (int)n; }
 		else { if (n > 5)return false; m_nThrusterDirection = (int)n; }
 	}
-	else if (!Q_stricmp(property, "thruster_key") || !Q_stricmp(property, "device_key") || !Q_stricmp(property, "logic_key"))
+	else if (!Q_stricmp(property, "camera_track_player"))
+	{
+		if ((value[0] != '0' && value[0] != '1') || value[1]) return false;
+		m_bCameraTrackPlayer = value[0] == '1';
+	}
+	else if (!Q_stricmp(property, "thruster_key") || !Q_stricmp(property, "device_key") || !Q_stricmp(property, "logic_key") || !Q_stricmp(property, "camera_key"))
 	{
 		char* end = NULL; long key = strtol(value, &end, 10);
 		if (end == value || *end || key < 0 || key > 10) return false;
 		if (!Q_stricmp(property, "thruster_key")) m_nThrusterKey = (int)key;
 		else if (!Q_stricmp(property, "logic_key")) m_nLogicKey = (int)key;
+		else if (!Q_stricmp(property, "camera_key")) m_nCameraKey = (int)key;
 		else m_nDeviceKey = (int)key;
 	}
 	else if (!Q_stricmp(property, "thruster_force") || !Q_stricmp(property, "balloon_lift"))
@@ -3949,6 +4242,8 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 			ClearToolConstraints();
 		}
 		else if (!Q_stricmp(value, "clearpointmessages")) ClearPointMessages();
+		else if (!Q_stricmp(value, "cancel")) CancelToolSelection();
+		else if (!Q_stricmp(value, "clearclipboard")) m_DupeData.valid = false;
 		else return false;
 	}
 	else
@@ -3961,56 +4256,61 @@ bool CWeaponMultitool::SetToolProperty(const char* property, const char* value)
 			if (number < 0.1 || number > 20.0) return false;
 			m_flScaleSetting = (float)number;
 		}
-		else if (!Q_stricmp(property, "weight"))
-		{
-			m_flToolWeight = clamp((float)number, 1.0f, 5000.0f);
-		}
 		else if (!Q_stricmp(property, "gravity"))
-		{
 			m_flToolGravity = number != 0 ? 1.0f : 0.0f;
-		}
-		else if (!Q_stricmp(property, "damping"))
+		else if (!Q_stricmp(property, "wheel_speed"))
 		{
-			m_flToolDamping = clamp((float)number, 0.0f, 20.0f);
+			m_flWheelSpeed = clamp(fabsf((float)number), 0.0f, 720.0f);
+			if (number < 0) m_nWheelDirection = 1;
 		}
-		else if (!Q_stricmp(property, "stack_count"))
+		else
 		{
-			if (!GabePermissionAllowed(player, sbox_duplication, "Duplication")) return false;
-			m_flToolStackCount = (float)(int)clamp((float)number, 1.0f, 12.0f);
+			// A new numeric setting needs one row, not a new parsing branch.
+			struct NumberSetting
+			{
+				const char* key; float CWeaponMultitool::* field;
+				float minValue, maxValue; int flags; bool integer;
+			};
+			static const NumberSetting settings[] = {
+				{"camera_fov", &CWeaponMultitool::m_flCameraFOV, 25, 120, MT_NONE, true},
+				{"nextbot_speed", &CWeaponMultitool::m_flNextBotSpeed, 20, 1000, MT_NONE, true},
+				{"nextbot_health", &CWeaponMultitool::m_flNextBotHealth, 1, 10000, MT_NONE, true},
+				{"nextbot_behavior", &CWeaponMultitool::m_flNextBotBehavior, 0, GNB_BEHAVIOR_COUNT-1, MT_NONE, true},
+				{"nextbot_damage", &CWeaponMultitool::m_flNextBotDamage, 0, 200, MT_NONE, true},
+				{"nextbot_volume", &CWeaponMultitool::m_flNextBotVolume, 0, 100, MT_NONE, true},
+				{"nextbot_size", &CWeaponMultitool::m_flNextBotSize, 10, 400, MT_NONE, true},
+				{"weight", &CWeaponMultitool::m_flToolWeight, 1, 5000, MT_NONE, false},
+				{"damping", &CWeaponMultitool::m_flToolDamping, 0, 20, MT_NONE, false},
+				{"stack_count", &CWeaponMultitool::m_flToolStackCount, 1, 12, MT_DUPLICATION, true},
+				{"stack_gap", &CWeaponMultitool::m_flToolStackGap, 1, 128, MT_DUPLICATION, false},
+				{"motor_speed", &CWeaponMultitool::m_flToolMotorSpeed, -720, 720, MT_CONSTRAINTS, false},
+				{"magnet_radius", &CWeaponMultitool::m_flToolMagnetRadius, 32, 512, MT_CONSTRAINTS, false},
+				{"hover_offset", &CWeaponMultitool::m_flHoverOffset, -256, 512, MT_NONE, false},
+				{"hover_damping", &CWeaponMultitool::m_flHoverDamping, 1, 12, MT_NONE, false},
+				{"launch_speed", &CWeaponMultitool::m_flLaunchSpeed, 0, 1500, MT_NONE, false},
+				{"opacity", &CWeaponMultitool::m_flOpacity, 0, 255, MT_NONE, false},
+				{"wheel_torque", &CWeaponMultitool::m_flWheelTorque, 100, 50000, MT_NONE, false},
+				{"spring_length", &CWeaponMultitool::m_flSpringLength, 1, 512, MT_NONE, false},
+				{"spring_damping", &CWeaponMultitool::m_flSpringDamping, 0, 20, MT_NONE, false},
+				{"placement_gap", &CWeaponMultitool::m_flPlacementGap, 1, 64, MT_NONE, false},
+				{"sensor_radius", &CWeaponMultitool::m_flSensorRadius, 32, 512, MT_NONE, false},
+				{"timer_interval", &CWeaponMultitool::m_flTimerInterval, 0.5f, 60, MT_NONE, false},
+				{"spin_speed", &CWeaponMultitool::m_flSpinSpeed, -720, 720, MT_NONE, false},
+				{"strength", &CWeaponMultitool::m_flToolStrength, 0.1f, 4, MT_CONSTRAINTS, false}
+			};
+			bool found = false;
+			for (int i = 0; i < ARRAYSIZE(settings); ++i)
+			{
+				const NumberSetting& setting = settings[i];
+				if (Q_stricmp(property, setting.key)) continue;
+				if ((setting.flags & MT_DUPLICATION) && !GabePermissionAllowed(player, sbox_duplication, "Duplication")) return false;
+				if ((setting.flags & MT_CONSTRAINTS) && !GabePermissionAllowed(player, sbox_constraints, "Constraints")) return false;
+				float clamped = clamp((float)number, setting.minValue, setting.maxValue);
+				this->*(setting.field) = setting.integer ? (float)(int)clamped : clamped;
+				found = true; break;
+			}
+			if (!found) return false;
 		}
-		else if (!Q_stricmp(property, "stack_gap"))
-		{
-			if (!GabePermissionAllowed(player, sbox_duplication, "Duplication")) return false;
-			m_flToolStackGap = clamp((float)number, 1.0f, 128.0f);
-		}
-		else if (!Q_stricmp(property, "motor_speed"))
-		{
-			if (!GabePermissionAllowed(player, sbox_constraints, "Constraints")) return false;
-			m_flToolMotorSpeed = clamp((float)number, -720.0f, 720.0f);
-		}
-		else if (!Q_stricmp(property, "magnet_radius"))
-		{
-			if (!GabePermissionAllowed(player, sbox_constraints, "Constraints")) return false;
-			m_flToolMagnetRadius = clamp((float)number, 32.0f, 512.0f);
-		}
-		else if (!Q_stricmp(property, "hover_offset")) m_flHoverOffset = clamp((float)number, -256.0f, 512.0f);
-		else if (!Q_stricmp(property, "hover_damping")) m_flHoverDamping = clamp((float)number, 1.0f, 12.0f);
-		else if (!Q_stricmp(property, "launch_speed")) m_flLaunchSpeed = clamp((float)number, 0.0f, 1500.0f);
-		else if (!Q_stricmp(property, "opacity")) m_flOpacity = clamp((float)number, 0.0f, 255.0f);
-		else if (!Q_stricmp(property, "wheel_speed")) { m_flWheelSpeed = clamp(fabsf((float)number), 0.0f, 720.0f); if (number < 0) m_nWheelDirection = 1; }
-		else if (!Q_stricmp(property, "wheel_torque")) m_flWheelTorque = clamp((float)number, 100.0f, 50000.0f);
-		else if (!Q_stricmp(property, "spring_length")) m_flSpringLength = clamp((float)number, 1.0f, 512.0f);
-		else if (!Q_stricmp(property, "spring_damping")) m_flSpringDamping = clamp((float)number, 0.0f, 20.0f);
-		else if (!Q_stricmp(property, "placement_gap")) m_flPlacementGap = clamp((float)number, 1.0f, 64.0f);
-		else if (!Q_stricmp(property, "sensor_radius")) m_flSensorRadius = clamp((float)number, 32.0f, 512.0f);
-		else if (!Q_stricmp(property, "timer_interval")) m_flTimerInterval = clamp((float)number, 0.5f, 60.0f);
-		else if (!Q_stricmp(property, "spin_speed")) m_flSpinSpeed = clamp((float)number, -720.0f, 720.0f);
-		else if (!Q_stricmp(property, "strength"))
-		{
-			if (!GabePermissionAllowed(player, sbox_constraints, "Constraints")) return false;
-			m_flToolStrength = clamp((float)number, 0.1f, 4.0f);
-		}
-		else return false;
 	}
 	Msg("[Multitool] %s: %s = %s\n", player->GetPlayerName(), property, value);
 	SendHudUpdate();
@@ -4043,6 +4343,14 @@ CON_COMMAND_F(gabe_device_toggle, "Toggle owned devices in a keypad group.", FCV
 	if (!player || args.ArgC() != 2) return;
 	char* end = NULL; long key = strtol(args[1], &end, 10);
 	if (end == args[1] || *end || key < 1 || key > 10) return;
+	// A camera on a keypad key takes priority over manual machinery toggles.
+	// Logic sensors still call GabeToggleConstructionGroup directly.
+	CGabeRemoteCamera* camera = GabeFindRemoteCamera(player, (int)key);
+	if (camera)
+	{
+		if (!camera->Toggle(player)) CGabeServerFuncs::HudText(player, "Camera unavailable.", 255, 180, 100);
+		return;
+	}
 	const int count = GabeToggleConstructionGroup(player, (int)key);
 	Msg("[Multitool] %s toggled keypad group %d (%d devices)\n", player->GetPlayerName(), (int)key, count);
 	CGabeServerFuncs::HudText(player, UTIL_VarArgs("Keypad %d: %d device(s) toggled", (int)key % 10, count), 150, 255, 150);

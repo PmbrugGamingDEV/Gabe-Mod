@@ -33,6 +33,7 @@ C:\GabeMod\src\game\server\gabemod_client.cpp;C:\GabeMod\src\game\server\Release
 C:\GabeMod\src\game\server\gabe_cmds.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_cmds.obj
 C:\GabeMod\src\game\server\gabe_lua.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_lua.obj
 C:\GabeMod\src\game\server\gabe_limits.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_limits.obj
+C:\GabeMod\src\game\server\gabe_nextbot.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_nextbot.obj
 C:\GabeMod\src\game\server\gabe_objects.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_objects.obj
 C:\GabeMod\src\game\server\gabe_spmenuspawn.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_spmenuspawn.obj
 C:\GabeMod\src\game\server\gabe_undo.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_undo.obj

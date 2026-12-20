@@ -1,0 +1,9 @@
+"Sprite"
+{
+    "$basetexture" "sprites/gabe_nextbots/sanic"
+    "$spriteorientation" "vp_parallel_upright"
+    "$spriteorigin" "[ 0.5 0.5 ]"
+    "$translucent" "1"
+    "$vertexcolor" "1"
+    "$vertexalpha" "1"
+}
