@@ -373,6 +373,8 @@
             "c:\\gabemod\\src\\public\\worldsize.h",
             "c:\\gabemod\\src\\game\\shared\\gabe_snow_shared.h",
             "c:\\gabemod\\src\\game\\shared\\gabe_snow_math.h",
+            "c:\\gabemod\\src\\game\\shared\\hl2\\basehlcombatweapon_shared.h",
+            "c:\\gabemod\\src\\game\\shared\\in_buttons.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
         ],
         "ImportedModules": [],

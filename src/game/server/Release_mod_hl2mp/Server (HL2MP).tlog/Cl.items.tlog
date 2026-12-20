@@ -1,3 +1,5 @@
+C:\GabeMod\src\game\shared\gabe_addons.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_addons.obj
+C:\GabeMod\src\game\shared\gabe_events.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_events.obj
 C:\GabeMod\src\game\shared\gabe_permissions.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_permissions.obj
 C:\GabeMod\src\game\shared\gabe_sents.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_sents.obj
 C:\GabeMod\src\game\shared\gabe_shared.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_shared.obj
@@ -30,6 +32,7 @@ C:\GabeMod\src\game\server\episodic\weapon_striderbuster.cpp;C:\GabeMod\src\game
 C:\GabeMod\src\game\server\fartcmd.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\fartcmd.obj
 C:\GabeMod\src\game\server\func_sphere.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\func_sphere.obj
 C:\GabeMod\src\game\server\gabemod_client.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabemod_client.obj
+C:\GabeMod\src\game\server\gabe_christmas.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_christmas.obj
 C:\GabeMod\src\game\server\gabe_cmds.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_cmds.obj
 C:\GabeMod\src\game\server\gabe_lua.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_lua.obj
 C:\GabeMod\src\game\server\gabe_limits.cpp;C:\GabeMod\src\game\server\Release_mod_hl2mp\gabe_limits.obj

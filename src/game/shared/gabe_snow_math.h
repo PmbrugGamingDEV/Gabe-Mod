@@ -30,6 +30,28 @@ namespace GabeSnowMath
         return Clamp(Max(0.0f,inwardSpeed)*(1.0f+bounce)*radius*radius*radius*
             0.035f*force,0.0f,1200.0f);
     }
+    // A bounded fluid/solid phase model. Temperatures are Celsius; the
+    // phase rate increases with distance from freezing, capped at 4x.
+    inline float IceFraction(float old,float temperature,float dt,float freeze,float thaw)
+    {
+        float cold=Clamp(-temperature/3.0f,0.0f,4.0f);
+        float warm=Clamp(temperature/3.0f,0.0f,4.0f);
+        return Clamp(old+Max(0.0f,dt)*(Max(0.0f,freeze)*cold-Max(0.0f,thaw)*warm),0.0f,1.0f);
+    }
+    inline float SlushAmount(float old,float temperature,float dt,float snow,
+        float melted,float rain,float thaw)
+    {
+        dt=Max(0.0f,dt);
+        // Rain on existing snow and active snow melt build slush.
+        float mix=Clamp(1.0f- Max(0.0f,temperature-3.0f)/7.0f,0.0f,1.0f);
+        float add=Max(0.0f,melted)*0.085f+dt*Clamp(snow/8.0f,0.0f,1.0f)*Max(0.0f,rain)*0.045f;
+        float loss=dt*(Max(0.0f,thaw)*Clamp(Max(temperature-2.0f,-temperature-1.0f)/4.0f,0.0f,4.0f)+0.003f);
+        return Clamp(old+add*mix-loss,0.0f,1.0f);
+    }
+    inline float LiquidDrag(float resistance,float depth,float dt)
+    {return Clamp(1.0f-Max(0.0f,resistance)*Clamp(depth,0.0f,1.0f)*Max(0.0f,dt),0.55f,1.0f);}
+    inline bool InEllipse(float x,float y,float rx,float ry)
+    {return rx>0.0f&&ry>0.0f&&(x*x/(rx*rx)+y*y/(ry*ry))<=1.0f;}
     inline float SurfaceDepth(float natural,float cut)
     {return Max(0.0f,natural-Max(0.0f,cut));}
 }

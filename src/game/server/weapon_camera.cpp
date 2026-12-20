@@ -163,7 +163,7 @@ void CWeaponCamera::ItemPostFrame()
     {
         m_iBlurMode++;
 
-        static const int MAX_CAMFX_MODES = 13;
+        static const int MAX_CAMFX_MODES = 30;
 
         if (m_iBlurMode >= MAX_CAMFX_MODES)
             m_iBlurMode = 0;

@@ -1,0 +1,7 @@
+"UnlitGeneric"
+{
+ "$basetexture" "vgui/gabe_addons/gmod9_extended_maps/icon"
+ "$vertexcolor" "1"
+ "$vertexalpha" "1"
+ "$nolod" "1"
+}

@@ -1,0 +1,33 @@
+WeaponData
+{
+    "printname"          "Weather Controller"
+    "viewmodel"          "models/weapons/v_pistol.mdl"
+    "playermodel"        "models/weapons/w_pistol.mdl"
+    "anim_prefix"        "pistol"
+    "bucket"             "5"
+    "bucket_position"    "7"
+    "clip_size"          "-1"
+    "clip2_size"         "-1"
+    "default_clip"       "-1"
+    "default_clip2"      "-1"
+    "primary_ammo"       "None"
+    "secondary_ammo"     "None"
+    "weight"             "0"
+    "item_flags"         "0"
+    "BuiltRightHanded"   "1"
+    "AllowFlipping"      "1"
+
+    TextureData
+    {
+        weapon
+        {
+            "font" "WeaponIcons"
+            "character" "d"
+        }
+        weapon_s
+        {
+            "font" "WeaponIconsSelected"
+            "character" "d"
+        }
+    }
+}

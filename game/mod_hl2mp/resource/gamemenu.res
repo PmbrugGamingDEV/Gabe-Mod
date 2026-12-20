@@ -36,6 +36,11 @@
 	}
 	"6"
 	{
+		"label" "Gmod 9 New Game"
+		"command" "engine gabemod_newgame"
+	}
+	"6"
+	{
 		"label" "Load Game"
 		"command" "OpenLoadGameDialog"
 	}

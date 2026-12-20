@@ -1,0 +1,9 @@
+"Salvage Rush"
+{
+    "Salvage Yard"
+    {
+        "map"      "gabe_salvage_yard"
+        "material" "vgui/gabe_addons/salvage_rush/yard"
+        "credits"  "Gabe-Mod Addons"
+    }
+}

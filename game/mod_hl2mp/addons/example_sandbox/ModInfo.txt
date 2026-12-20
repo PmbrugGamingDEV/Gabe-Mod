@@ -1,0 +1,12 @@
+"ModInfo"
+{
+    "name"          "Example Sandbox Maps"
+    "version"       "1.0"
+    "author_name"   "Your name"
+    "enabled"       "1"
+
+    // Optional, trusted script entry points, relative to scripts/vscripts/.
+    "shared_script" "gabe_addons/example_sandbox/shared.nut"
+    "server_script" "gabe_addons/example_sandbox/server.nut"
+    "client_script" "gabe_addons/example_sandbox/client.nut"
+}

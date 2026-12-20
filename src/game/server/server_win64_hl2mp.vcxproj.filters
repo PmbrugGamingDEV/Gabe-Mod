@@ -2235,6 +2235,12 @@
     <ClInclude Include="gabe_nextbot_motion.h">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\shared\gabe_events.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_addons.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="gamedll_replay.cpp">
@@ -4483,6 +4489,15 @@
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClCompile>
     <ClCompile Include="gabe_nextbot.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_events.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gabe_christmas.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_addons.cpp">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClCompile>
   </ItemGroup>

@@ -2006,9 +2006,6 @@
     <ClInclude Include="..\shared\gabe_vscript_shared.h">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
-    <ClInclude Include="gabe_events.h">
-      <Filter>Source Files\Gabe Mod Files</Filter>
-    </ClInclude>
     <ClInclude Include="cl_camerablur.h">
       <Filter>Source Files\Gabe Mod Files\View</Filter>
     </ClInclude>
@@ -2085,6 +2082,12 @@
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
     <ClInclude Include="..\shared\gabe_nextbot_def.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_events.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\shared\gabe_addons.h">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -3694,9 +3697,6 @@
     <ClCompile Include="gabe_thanks.cpp">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClCompile>
-    <ClCompile Include="gabe_events.cpp">
-      <Filter>Source Files\Gabe Mod Files</Filter>
-    </ClCompile>
     <ClCompile Include="cl_camerablur.cpp">
       <Filter>Source Files\Gabe Mod Files\View</Filter>
     </ClCompile>
@@ -3867,6 +3867,18 @@
     </ClCompile>
     <ClCompile Include="c_gabe_snow.cpp">
       <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gmod9_newgame.cpp">
+      <Filter>Source Files\Gabe Mod Files\VGUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_events.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\shared\gabe_addons.cpp">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClCompile>
+    <ClCompile Include="addonmanager.cpp">
+      <Filter>Source Files\Gabe Mod Files\VGUI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup />

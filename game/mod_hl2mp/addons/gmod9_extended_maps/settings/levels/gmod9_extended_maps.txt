@@ -1,0 +1,86 @@
+"GMOD9 Extended Maps"
+{
+    "Peach's Castle"
+    {
+        "map" "dm_peachs_castle"
+        "credits" "Garry Newman"
+    }
+    "GM_Bigcity"
+    {
+        "map" "gm_bigcity"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/gm_bigcity"
+    }
+    "Destructible house"
+    {
+        "map" "phys_house"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/dm_house"
+    }
+    "Southpark"
+    {
+        "map" "gm_SouthPark"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/southpark"
+    }
+    "Freespace"
+    {
+        "map" "freespace06_v2-1"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/freespace"
+    }
+    "GM_Construct V1"
+    {
+        "map" "gm_construct_v1"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v1"
+    }
+    "GM_Construct V2"
+    {
+        "map" "gm_construct_v2"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v2"
+    }
+    "GM_Construct V3"
+    {
+        "map" "gm_construct_v3"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v3"
+    }
+    "GM_Construct V4"
+    {
+        "map" "gm_construct_v4"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v4"
+    }
+    "GM_Construct V5"
+    {
+        "map" "gm_construct_v5"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v5"
+    }
+    "GM_Construct V6"
+    {
+        "map" "gm_construct_v6"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v6"
+    }
+    "GM_Construct V7"
+    {
+        "map" "gm_construct_v7"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v7"
+    }
+    "GM_Construct V8"
+    {
+        "map" "gm_construct_v8"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/v8"
+    }
+    "GM_Construct Extended"
+    {
+        "map" "gm_construct_extended_bunker"
+        "credits" "Garry Newman"
+        "material" "vgui/chapters/extended"
+    }
+}

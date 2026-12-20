@@ -24,6 +24,18 @@ extern ConVar gabe_weather_hail_physics, gabe_weather_hail_rate;
 extern ConVar gabe_weather_hail_bounce, gabe_weather_hail_force;
 extern ConVar gabe_weather_puddles, gabe_weather_puddle_amount;
 extern ConVar gabe_weather_puddle_rate, gabe_weather_puddle_evap, gabe_weather_puddle_depth;
+// Surface state lives in one replicated controller. Ice tiles separately
+// replicate their normal base-entity collision bounds for player prediction.
+enum { GABE_SURFACE_MAX = 128, GABE_SURFACE_TILE = 64 };
+enum GabeSurfaceKind { GABE_SURFACE_NONE=0, GABE_SURFACE_PUDDLE=1,
+    GABE_SURFACE_SLUSH=2, GABE_SURFACE_PUDDLE_ICE=3, GABE_SURFACE_WATER_ICE=4 };
+extern ConVar gabe_weather_cloud_render, gabe_weather_cloud_height;
+extern ConVar gabe_weather_hail_vphysics, gabe_weather_surface_physics;
+extern ConVar gabe_weather_slush_amount, gabe_weather_ice_amount, gabe_weather_puddle_ice;
+extern ConVar gabe_weather_freeze_rate, gabe_weather_thaw_rate, gabe_weather_slush_drag;
+extern ConVar gabe_weather_puddle_drag, gabe_weather_ice_collision, gabe_weather_surface_radius;
+
+
 int Gabe_WeatherMode();
 bool Gabe_IsSnowing();
 Vector Gabe_WeatherWind(float time);

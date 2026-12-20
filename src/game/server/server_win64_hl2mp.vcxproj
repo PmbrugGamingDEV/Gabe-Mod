@@ -496,6 +496,8 @@ exit 1
     <ClInclude Include="..\..\public\mysticlight\IMysticLight.h" />
     <ClInclude Include="..\shared\ammodef.h" />
     <ClInclude Include="..\shared\base_playeranimstate.h" />
+    <ClInclude Include="..\shared\gabe_addons.h" />
+    <ClInclude Include="..\shared\gabe_events.h" />
     <ClInclude Include="..\shared\gabe_multitool_registry.h" />
     <ClInclude Include="..\shared\gabe_nextbot_def.h" />
     <ClInclude Include="..\shared\gabe_permissions.h" />
@@ -1191,6 +1193,8 @@ exit 1
     <ClInclude Include="toolframework_server.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\shared\gabe_addons.cpp" />
+    <ClCompile Include="..\shared\gabe_events.cpp" />
     <ClCompile Include="..\shared\gabe_permissions.cpp" />
     <ClCompile Include="..\shared\gabe_sents.cpp" />
     <ClCompile Include="..\shared\gabe_shared.cpp" />
@@ -1223,6 +1227,7 @@ exit 1
     <ClCompile Include="fartcmd.cpp" />
     <ClCompile Include="func_sphere.cpp" />
     <ClCompile Include="gabemod_client.cpp" />
+    <ClCompile Include="gabe_christmas.cpp" />
     <ClCompile Include="gabe_cmds.cpp" />
     <ClCompile Include="gabe_lua.cpp" />
     <ClCompile Include="gabe_limits.cpp" />

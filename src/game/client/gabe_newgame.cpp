@@ -28,6 +28,7 @@
 #include "vscript_shared.h"
 
 #include "gabe_newgame.h"
+#include "gabe_addons.h" // Shared V1/V1.1 mounted addon map registry
 
 #include "filesystem.h"
 #include "ienginevgui.h"
@@ -154,6 +155,12 @@ static void NG_ReadMapMetadata(const char* map, char* author, int authorSize,
 	kv->deleteThis();
 }
 
+// Cached map details: built once per catalog refresh, not every search.
+struct NG_MapDetails
+{
+	char title[256], author[128], category[128], addon[128], material[256];
+};
+
 class CGabeMapHeading : public Label
 {
 	DECLARE_CLASS_SIMPLE(CGabeMapHeading, Label);
@@ -235,11 +242,11 @@ public:
 		SetTall(140);
 		SetPaintBackgroundEnabled(false);
 	}
-	void AddMap(Panel* target, const char* map, const char* image, const char* author, int index)
+	void AddMap(Panel* target, const char* map, const char* title, const char* image, const char* author, int index)
 	{
 		if (m_Count >= 3) return;
 		char cmd[64]; Q_snprintf(cmd, sizeof(cmd), "SelectTile %d", index);
-		Button* b = new Button(this, map, map, target, cmd);
+		Button* b = new Button(this, map, title, target, cmd);
 		b->SetContentAlignment(Label::a_north);
 		b->SetTextInset(3, 3);
 		b->SetArmedSound("ui/buttonrollover.wav");
@@ -303,6 +310,8 @@ public:
 
 		m_pMapList->AddColumnHeader(0, "map", "Map Name", 150, 60, 1200, ListPanel::COLUMN_RESIZEWITHWINDOW);
 		m_pMapList->AddColumnHeader(1, "category", "Category", 100, 50, 300, ListPanel::COLUMN_RESIZEWITHWINDOW);
+		m_pMapList->AddColumnHeader(2, "author", "Author", 100, 50, 300, ListPanel::COLUMN_RESIZEWITHWINDOW);
+		m_pMapList->AddColumnHeader(3, "addon", "Addon", 100, 50, 300, ListPanel::COLUMN_RESIZEWITHWINDOW);
 
 
 		m_pMapList->SetRowHeight(24);
@@ -416,6 +425,7 @@ public:
 		if (kv->LoadFromFile(g_pFullFileSystem, path, "GAME"))
 		{
 			KeyValues* sub = kv->FindKey(map);
+			if (!sub) sub = kv;
 			if (sub)
 			{
 				const char* a = sub->GetString("author", "");
@@ -431,13 +441,16 @@ public:
 
 		kv->deleteThis();
 
-		char message[768];
+		const NG_MapDetails* details = FindDetails(map);
+		if (details) Q_strncpy(author, details->author, sizeof(author));
+
+		char message[1200];
 		Q_snprintf(message, sizeof(message),
-			"Map: %s\n\nAuthor: %s\n\nDescription:\n%s",
-			map,
-			author,
-			description
-		);
+			"Map: %s\nTitle: %s\nCategory: %s\nAuthor: %s\nAddon: %s\n\nDescription:\n%s",
+			map, details ? details->title : map,
+			details ? details->category : GetMapCategory(map),
+			author, details && details->addon[0] ? details->addon : "-",
+			description);
 
 		MessageBox* box = new MessageBox("Map Information", message, this);
 		box->DoModal();
@@ -459,8 +472,14 @@ public:
 		const char* selected = GetSelectedMap();
 		char details[512];
 		if (selected && selected[0])
-			Q_snprintf(details, sizeof(details), "%s  |  %s",
-				selected, GetMapCategory(selected));
+		{
+			const NG_MapDetails* meta = FindDetails(selected);
+			Q_snprintf(details, sizeof(details), "%s  |  %s  |  %s%s%s",
+				selected, meta ? meta->category : GetMapCategory(selected),
+				meta ? meta->author : "Unknown",
+				meta && meta->addon[0] ? "  |  " : "",
+				meta ? meta->addon : "");
+		}
 		else
 			Q_snprintf(details, sizeof(details), "NO MAP SELECTED     |     %d maps available",
 				m_pMapList->GetItemCount());
@@ -517,6 +536,7 @@ private:
 		if (!map || !map[0])
 			return "Misc";
 
+		if (GabeAddons_FindMap(map)) return "Addon maps";
 		if (NG_IsMelonRacerMap(map)) return "MelonRacer";
 
 		if (!Q_strnicmp(map, "gm_", 3)) return "Garry's Mod";
@@ -614,24 +634,90 @@ private:
 		return "Misc";
 	}
 
+	const NG_MapDetails* FindDetails(const char* map) const
+	{
+		for (int i = 0; i < m_Maps.Count(); ++i)
+			if (!Q_stricmp(m_Maps[i].String(), map))
+				return &m_MapDetails[i];
+		return NULL;
+	}
+
+	void AddCatalogMap(const char* map)
+	{
+		if (!IsMapNameAllowed(map) || Q_strlen(map) >= 256) return;
+		for (int i = 0; i < m_Maps.Count(); ++i)
+			if (!Q_stricmp(m_Maps[i].String(), map)) return;
+
+		char path[320];
+		Q_snprintf(path, sizeof(path), "maps/%s.bsp", map);
+		if (!g_pFullFileSystem->FileExists(path, "GAME")) return;
+
+		NG_MapDetails details;
+		Q_memset(&details, 0, sizeof(details));
+		Q_strncpy(details.title, map, sizeof(details.title));
+		NG_ReadMapMetadata(map, details.author, sizeof(details.author),
+			details.category, sizeof(details.category));
+		if (!details.category[0] || NG_IsMelonRacerMap(map))
+			Q_strncpy(details.category, GetMapCategory(map), sizeof(details.category));
+
+		// Only the loader's mounted registry can claim addon ownership.
+		// It has already checked disabled packs, shadowed names and map files.
+		const GabeAddonMap* meta = GabeAddons_FindMap(map);
+		const GabeAddonInfo* pack = meta ? GabeAddons_Get(meta->addon) : NULL;
+		if (meta && pack)
+		{
+			Q_strncpy(details.category, "Addon maps", sizeof(details.category));
+			Q_strncpy(details.addon, pack->name, sizeof(details.addon));
+			Q_strncpy(details.title, meta->title[0] ? meta->title : map, sizeof(details.title));
+			Q_strncpy(details.author, meta->credits[0] ? meta->credits : pack->author,
+				sizeof(details.author));
+			if (meta->material[0])
+			{
+				Q_snprintf(path, sizeof(path), "materials/%s.vmt", meta->material);
+				if (g_pFullFileSystem->FileExists(path, "GAME"))
+					Q_strncpy(details.material, meta->material, sizeof(details.material));
+			}
+		}
+		if (!details.author[0])
+			Q_strncpy(details.author, "Unknown", sizeof(details.author));
+		if (!details.material[0])
+			NG_FindMapThumbnail(map, details.material, sizeof(details.material));
+
+		m_Maps.AddToTail(map);
+		m_MapDetails.AddToTail(details);
+	}
+
 	void LoadMaps()
 	{
+		GabeAddons_EnsureMounted();
 		m_Maps.Purge();
+		m_MapDetails.Purge();
 		m_pMapList->DeleteAllItems();
 
 		FileFindHandle_t fh = FILESYSTEM_INVALID_FIND_HANDLE;
 		const char* pFile = g_pFullFileSystem->FindFirstEx("maps/*.bsp", "GAME", &fh);
 		while (pFile)
 		{
-			char mapname[256];
-			Q_strncpy(mapname, pFile, sizeof(mapname));
-			StripExtensionInPlace(mapname);
-
-			m_Maps.AddToTail(mapname);
-
+			int len = Q_strlen(pFile);
+			if (!g_pFullFileSystem->FindIsDirectory(fh) && len > 4 && len < 256 &&
+				!Q_stricmp(pFile + len - 4, ".bsp"))
+			{
+				char mapname[256];
+				Q_strncpy(mapname, pFile, sizeof(mapname));
+				StripExtensionInPlace(mapname);
+				AddCatalogMap(mapname);
+			}
 			pFile = g_pFullFileSystem->FindNext(fh);
 		}
-		g_pFullFileSystem->FindClose(fh);
+		if (fh != FILESYSTEM_INVALID_FIND_HANDLE)
+			g_pFullFileSystem->FindClose(fh);
+
+		// Explicitly merge maps from addon level manifests as well as loose BSPs.
+		for (int i = 0; i < GabeAddons_MapCount(); ++i)
+		{
+			const GabeAddonMap* meta = GabeAddons_GetMap(i);
+			if (meta) AddCatalogMap(meta->map);
+		}
 	}
 
 	void RebuildImageList()
@@ -665,9 +751,7 @@ private:
 
 		for (int i = 0; i < m_Maps.Count(); ++i)
 		{
-			char author[128], category[128];
-			NG_ReadMapMetadata(m_Maps[i].String(), author, sizeof(author), category, sizeof(category));
-			if (!category[0] || NG_IsMelonRacerMap(m_Maps[i].String())) Q_strncpy(category, GetMapCategory(m_Maps[i].String()), sizeof(category));
+			const char* category = m_MapDetails[i].category;
 			bool found = false;
 			for (int j = 0; j < categories.Count(); ++j)
 				if (!Q_stricmp(categories[j].String(), category)) { found = true; break; }
@@ -680,27 +764,14 @@ private:
 			for (int i = 0; i < m_Maps.Count(); ++i)
 			{
 				const char* map = m_Maps[i].String();
-				char author[128], category[128];
-				NG_ReadMapMetadata(map, author, sizeof(author), category, sizeof(category));
-				if (!category[0] || NG_IsMelonRacerMap(map)) Q_strncpy(category, GetMapCategory(map), sizeof(category));
+				const NG_MapDetails& details = m_MapDetails[i];
+				const char* category = details.category;
 				if (Q_stricmp(category, categories[group].String())) continue;
 
-				if (filter[0])
-				{
-					char lowerMap[256];
-					Q_strncpy(lowerMap, map, sizeof(lowerMap));
-					Q_strlower(lowerMap);
-
-					char lowerCategory[128];
-					Q_strncpy(lowerCategory, category, sizeof(lowerCategory));
-					Q_strlower(lowerCategory);
-					if (!Q_strstr(lowerMap, filter) && !Q_strstr(lowerCategory, filter))
-						continue;
-				}
-
-				char matPath[256];
-				NG_FindMapThumbnail(map, matPath, sizeof(matPath));
-				const char* finalMat = matPath;
+				if (filter[0] && !Q_stristr(map, filter) &&
+					!Q_stristr(category, filter) && !Q_stristr(details.title, filter) &&
+					!Q_stristr(details.author, filter) && !Q_stristr(details.addon, filter))
+					continue;
 
 				if (tileCount == 0)
 					m_pTiles->AddItem(NULL, new CGabeMapHeading(m_pTiles, category));
@@ -710,13 +781,15 @@ private:
 					m_pTiles->AddItem(NULL, tileRow);
 					m_TileRows.AddToTail(tileRow);
 				}
-				tileRow->AddMap(this, map, finalMat, author, i);
+				tileRow->AddMap(this, map, details.title, details.material, details.author, i);
 				++tileCount;
 
 				// Browse All is a text list; gallery uses direct material textures.
 				KeyValues* kv = new KeyValues("item");
 				kv->SetString("map", map);
 				kv->SetString("category", category);
+				kv->SetString("author", details.author);
+				kv->SetString("addon", details.addon);
 				kv->SetString("lastplayed", GetMapLastPlayed(map));
 
 				m_pMapList->AddItem(kv, 0, false, false);
@@ -743,6 +816,7 @@ private:
 	char m_szSelectedMap[256];
 
 	CUtlVector<CUtlString> m_Maps;
+	CUtlVector<NG_MapDetails> m_MapDetails;
 	char m_szLastFilter[256];
 };
 

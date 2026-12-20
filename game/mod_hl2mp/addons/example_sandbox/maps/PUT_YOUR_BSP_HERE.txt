@@ -1,0 +1,3 @@
+Put your own compiled my_sandbox.bsp here, or change the level manifest
+to reference your map name. An addon containing only a map catalog can
+also refer to maps from already mounted games. No BSP is included.

@@ -1,0 +1,9 @@
+"Example Sandbox Maps"
+{
+    "My sandbox level"
+    {
+        "map"      "my_sandbox"
+        "material" "vgui/gabe_addons/example_sandbox/my_sandbox"
+        "credits"  "Your name"
+    }
+}

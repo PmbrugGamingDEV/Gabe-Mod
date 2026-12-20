@@ -1,0 +1,11 @@
+"Sprite"
+{
+ "$spriteorientation" "vp_parallel"
+ "$spriteorigin" "[ 0.5 0.5 ]"
+ "$basetexture" "sprites/gabe_christmas_bulb"
+ "$additive" "1"
+ "$vertexcolor" "1"
+ "$vertexalpha" "1"
+ "$translucent" "1"
+ "$nocull" "1"
+}

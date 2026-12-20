@@ -931,7 +931,6 @@ using GabePlayer_t = CBasePlayer;
 using GabeFuncs_t = GabeMod::CGabeServerFuncs;
 #endif
 
-#ifdef CLIENT_DLL
 enum GabeHoliday
 {
 	HOLIDAY_NONE = 0,
@@ -952,4 +951,3 @@ void GabeEvents_Init();
 GabeHoliday GabeEvents_GetHoliday();
 const char* GabeEvents_GetHolidayName();
 bool GabeEvents_IsActive(GabeHoliday holiday);
-#endif

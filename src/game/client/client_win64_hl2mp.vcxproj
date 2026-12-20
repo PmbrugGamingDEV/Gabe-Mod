@@ -519,6 +519,8 @@ exit 1
     <ClInclude Include="..\shared\base_playeranimstate.h" />
     <ClInclude Include="..\shared\baseentity_shared.h" />
     <ClInclude Include="..\shared\basegrenade_shared.h" />
+    <ClInclude Include="..\shared\gabe_addons.h" />
+    <ClInclude Include="..\shared\gabe_events.h" />
     <ClInclude Include="..\shared\gabe_multitool_registry.h" />
     <ClInclude Include="..\shared\gabe_nextbot_def.h" />
     <ClInclude Include="..\shared\gabe_permissions.h" />
@@ -640,7 +642,6 @@ exit 1
     <ClInclude Include="cl_camerablur.h" />
     <ClInclude Include="c_gabe_vscript.h" />
     <ClInclude Include="episodic\episodic_screenspaceeffects.h" />
-    <ClInclude Include="gabe_events.h" />
     <ClInclude Include="gabe_newgame.h" />
     <ClInclude Include="gabe_spawnmenu.h" />
     <ClInclude Include="game_controls\baseviewport.h" />
@@ -1164,6 +1165,8 @@ exit 1
     <ClCompile Include="..\server\hl1\HL1_WEAPON_RPG.CPP" />
     <ClCompile Include="..\server\hl1\HL1_WEAPON_SATCHEL.CPP" />
     <ClCompile Include="..\server\hl1\HL1_WEAPON_SHOTGUN.CPP" />
+    <ClCompile Include="..\shared\gabe_addons.cpp" />
+    <ClCompile Include="..\shared\gabe_events.cpp" />
     <ClCompile Include="..\shared\gabe_permissions.cpp" />
     <ClCompile Include="..\shared\gabe_sents.cpp" />
     <ClCompile Include="..\shared\gabe_shared.cpp" />
@@ -1178,6 +1181,7 @@ exit 1
     <ClCompile Include="..\shared\tf\tf_weapon_fists.cpp" />
     <ClCompile Include="..\shared\vscript_in_buttons.cpp" />
     <ClCompile Include="..\shared\vscript_think.cpp" />
+    <ClCompile Include="addonmanager.cpp" />
     <ClCompile Include="cl_camerablur.cpp" />
     <ClCompile Include="cl_melonracer.cpp" />
     <ClCompile Include="contextmenu.cpp" />
@@ -1196,7 +1200,6 @@ exit 1
     <ClCompile Include="episodic\episodic_screenspaceeffects.cpp" />
     <ClCompile Include="gabe_city17browser.cpp" />
     <ClCompile Include="gabe_console.cpp" />
-    <ClCompile Include="gabe_events.cpp" />
     <ClCompile Include="gabe_friends.cpp" />
     <ClCompile Include="gabe_mainmenu.cpp" />
     <ClCompile Include="gabe_newgame.cpp" />
@@ -1204,6 +1207,7 @@ exit 1
     <ClCompile Include="gabe_thanks.cpp" />
     <ClCompile Include="gabe_tutorials.cpp" />
     <ClCompile Include="gamemount.cpp" />
+    <ClCompile Include="gmod9_newgame.cpp" />
     <ClCompile Include="hl1\c_hl1_legacytempents.cpp" />
     <ClCompile Include="hl1\hl1_fx_gauss.cpp" />
     <ClCompile Include="hl1\hl1_fx_gibs.cpp" />

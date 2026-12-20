@@ -8,6 +8,8 @@ C:\GabeMod\src\game\server\hl1\HL1_WEAPON_MP5.CPP;C:\GabeMod\src\game\client\Rel
 C:\GabeMod\src\game\server\hl1\HL1_WEAPON_RPG.CPP;C:\GabeMod\src\game\client\Release_mod_hl2mp\HL1_WEAPON_RPG.obj
 C:\GabeMod\src\game\server\hl1\HL1_WEAPON_SATCHEL.CPP;C:\GabeMod\src\game\client\Release_mod_hl2mp\HL1_WEAPON_SATCHEL.obj
 C:\GabeMod\src\game\server\hl1\HL1_WEAPON_SHOTGUN.CPP;C:\GabeMod\src\game\client\Release_mod_hl2mp\HL1_WEAPON_SHOTGUN.obj
+C:\GabeMod\src\game\shared\gabe_addons.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_addons.obj
+C:\GabeMod\src\game\shared\gabe_events.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_events.obj
 C:\GabeMod\src\game\shared\gabe_permissions.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_permissions.obj
 C:\GabeMod\src\game\shared\gabe_sents.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_sents.obj
 C:\GabeMod\src\game\shared\gabe_shared.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_shared.obj
@@ -22,6 +24,7 @@ C:\GabeMod\src\game\shared\sdk\weapon_sdk_shotgun.cpp;C:\GabeMod\src\game\client
 C:\GabeMod\src\game\shared\tf\tf_weapon_fists.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\tf_weapon_fists.obj
 C:\GabeMod\src\game\shared\vscript_in_buttons.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\vscript_in_buttons.obj
 C:\GabeMod\src\game\shared\vscript_think.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\vscript_think.obj
+C:\GabeMod\src\game\client\addonmanager.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\addonmanager.obj
 C:\GabeMod\src\game\client\cl_camerablur.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\cl_camerablur.obj
 C:\GabeMod\src\game\client\cl_melonracer.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\cl_melonracer.obj
 C:\GabeMod\src\game\client\contextmenu.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\contextmenu.obj
@@ -40,7 +43,6 @@ C:\GabeMod\src\game\client\episodic\c_weapon_hopwire.cpp;C:\GabeMod\src\game\cli
 C:\GabeMod\src\game\client\episodic\episodic_screenspaceeffects.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\episodic_screenspaceeffects.obj
 C:\GabeMod\src\game\client\gabe_city17browser.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_city17browser.obj
 C:\GabeMod\src\game\client\gabe_console.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_console.obj
-C:\GabeMod\src\game\client\gabe_events.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_events.obj
 C:\GabeMod\src\game\client\gabe_friends.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_friends.obj
 C:\GabeMod\src\game\client\gabe_mainmenu.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_mainmenu.obj
 C:\GabeMod\src\game\client\gabe_newgame.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_newgame.obj
@@ -48,6 +50,7 @@ C:\GabeMod\src\game\client\gabe_spawnmenu.cpp;C:\GabeMod\src\game\client\Release
 C:\GabeMod\src\game\client\gabe_thanks.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_thanks.obj
 C:\GabeMod\src\game\client\gabe_tutorials.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gabe_tutorials.obj
 C:\GabeMod\src\game\client\gamemount.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gamemount.obj
+C:\GabeMod\src\game\client\gmod9_newgame.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\gmod9_newgame.obj
 C:\GabeMod\src\game\client\hl1\c_hl1_legacytempents.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\c_hl1_legacytempents.obj
 C:\GabeMod\src\game\client\hl1\hl1_fx_gauss.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\hl1_fx_gauss.obj
 C:\GabeMod\src\game\client\hl1\hl1_fx_gibs.cpp;C:\GabeMod\src\game\client\Release_mod_hl2mp\hl1_fx_gibs.obj

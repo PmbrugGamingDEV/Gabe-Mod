@@ -1,0 +1,3 @@
+Optional map: compile ../map_source/gabe_salvage_yard.vmf with VBSP, VVIS
+and VRAD, then place gabe_salvage_yard.bsp in this directory.
+Salvage Rush itself works on other existing maps without compiling this map.

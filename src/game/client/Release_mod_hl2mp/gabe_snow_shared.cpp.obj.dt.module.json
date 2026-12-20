@@ -3,7 +3,7 @@
     "revision": 0,
     "rules": [
         {
-            "primary-output": ".\\Release_mod_hl2mp\\gabe_snow_shared.obj",
+            "primary-output": ".\\Release_mod_hl2mp\\gabe_snow_shared.cpp.obj.dt.obj",
             "outputs": [
                 ".\\Release_mod_hl2mp\\gabe_snow_shared.cpp.obj.dt.module.json",
                 ".\\Release_mod_hl2mp\\gabe_snow_shared.cpp.obj.dt.d.json",

@@ -1,0 +1,9 @@
+"ModInfo"
+{
+    "name"          "GMOD9 Extended Maps"
+    "author_name"   "Garry Newman (original catalog credits)"
+    "version"       "1.0"
+    "description"   "Fourteen classic maps from the supplied GMOD9 Extended Maps archive, packaged for Gabe-Mod."
+    "icon"          "vgui/gabe_addons/gmod9_extended_maps/icon"
+    "enabled"       "1"
+}

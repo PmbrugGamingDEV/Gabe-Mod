@@ -106,6 +106,9 @@ static const GabeMenuItem_t g_MenuItems[] =
 
     { "New Game",
       "engine gabe_newgame", false, false },
+          
+    { "GMOD9 New Game",
+      "engine gabemod_newgame", false, false },
 
     { "Load Game",
       "OpenLoadGameDialog", false, false },
@@ -135,6 +138,9 @@ static const GabeMenuItem_t g_MenuItems[] =
 
     { "Script Menu",
       "engine gabe_loadscripts", false, false },
+
+    { "Mod Manager",
+      "engine gabemod_modmanager", false, false },
 
     { "Web Browser",
       "engine gabe_showbrowser", false, false },

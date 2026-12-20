@@ -1,0 +1,10 @@
+"ModInfo"
+{
+    "name"          "Salvage Rush"
+    "author_name"   "Gabe-Mod Addons"
+    "version"       "1.0"
+    "description"   "Timed physics scavenging: carry supply crates to a blue depot."
+    "icon"          "vgui/gabe_addons/salvage_rush/icon"
+    "enabled"       "1"
+    "server_script" "gabe_addons/salvage_rush/server.nut"
+}
