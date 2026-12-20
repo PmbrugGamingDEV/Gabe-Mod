@@ -5,6 +5,9 @@
 //=============================================================================//
 
 #include "cbase.h"
+#ifdef HL2MP
+#include "gabe_achievements.h"
+#endif
 
 #include "ai_basenpc.h"
 #include "fmtstr.h"
@@ -582,6 +585,19 @@ void CAI_BaseNPC::Event_Killed(const CTakeDamageInfo& info)
 		return;
 	}
 
+#ifdef HL2MP
+    // Evaluate hostility before death cleanup changes NPC relationships.
+    if (m_lifeState == LIFE_ALIVE)
+    {
+        CBasePlayer *killer = ToBasePlayer(info.GetAttacker());
+        if (killer)
+        {
+            GabeAchievementProgress(killer, GABE_KILL_100_NPCS);
+            if (IRelationType(killer) == D_HT)
+                GabeAchievementProgress(killer, GABE_KILL_FIRST_NPC);
+        }
+    }
+#endif
 	Wake(false);
 
 	//Adrian: Select a death pose to extrapolate the ragdoll's velocity.

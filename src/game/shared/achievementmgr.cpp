@@ -9,6 +9,13 @@
 #include "winerror.h"
 #endif
 #include "achievementmgr.h"
+#if defined(HL2MP)
+#include "gabe_achievements.h"
+#ifndef CLIENT_DLL
+#include "player.h"
+#include "recipientfilter.h"
+#endif
+#endif
 #include "icommandline.h"
 #include "KeyValues.h"
 #include "filesystem.h"
@@ -94,14 +101,22 @@ static void WriteAchievementGlobalState( KeyValues *pKV, bool bPersistToSteamClo
 	}
 	else
 	{
+#if defined(HL2MP) && defined(CLIENT_DLL)
+		Q_snprintf( szFilename, sizeof( szFilename ), "cfg/gabe_achievements.txt" );
+#else
 		Q_snprintf( szFilename, sizeof( szFilename ), "GameState.txt" );
+#endif
 	}
 
 	// Never call pKV->SaveToFile!!!!
 	// Save to a buffer instead.
 	CUtlBuffer buf( 0, 0, CUtlBuffer::TEXT_BUFFER );
 	pKV->RecursiveSaveToFile( buf, 0 );
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	filesystem->WriteFile( szFilename, "MOD", buf );
+#else
 	filesystem->WriteFile( szFilename, NULL, buf );
+#endif
 	pKV->deleteThis();
 
     //=============================================================================
@@ -118,7 +133,7 @@ static void WriteAchievementGlobalState( KeyValues *pKV, bool bPersistToSteamClo
         }
         else
         {
-            Q_snprintf( szFilename, sizeof( szFilename ), "GameState.txt" );
+    		Q_snprintf( szFilename, sizeof( szFilename ), "GameState.txt" );
         }
 
         ISteamRemoteStorage *pRemoteStorage = SteamClient()?(ISteamRemoteStorage *)SteamClient()->GetISteamGenericInterface(
@@ -311,7 +326,11 @@ bool CAchievementMgr::Init()
 #else
 	ListenForGameEvent( "player_death" );
 	ListenForGameEvent( "player_stats_updated" );
+#ifdef HL2MP
+	usermessages->HookMessage( "GabeAchievement", MsgFunc_AchievementEvent );
+#else
 	usermessages->HookMessage( "AchievementEvent", MsgFunc_AchievementEvent );
+#endif
 #endif // CLIENT_DLL
 
 #ifdef TF_CLIENT_DLL
@@ -469,10 +488,17 @@ void CAchievementMgr::Update( float frametime )
 		}
 	}
 
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	// Save partial progress periodically, as well as during normal map shutdown.
+	if ( m_bGlobalStateDirty && Plat_FloatTime() - m_flTimeLastSaved >= 30.0 )
+		SaveGlobalStateIfDirty(false);
+	m_bSteamDataDirty = false;
+#else
 	if ( m_bSteamDataDirty )
 	{
 		UploadUserData();
 	}
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -624,6 +650,9 @@ bool CAchievementMgr::HasAchieved( const char *pchName )
 //-----------------------------------------------------------------------------
 void CAchievementMgr::DownloadUserData()
 {
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	return; // Gabe achievements are local; do not touch the base game Steam stats.
+#endif
 	if ( IsPC() )
 	{
 #ifndef NO_STEAM
@@ -711,6 +740,10 @@ const char *COM_GetModDirectory()
 //-----------------------------------------------------------------------------
 void CAchievementMgr::UploadUserData()
 {
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	m_bSteamDataDirty = false;
+	return;
+#endif
 	if ( IsPC() )
 	{
 #ifndef NO_STEAM
@@ -746,7 +779,11 @@ void CAchievementMgr::LoadGlobalState()
 	}
 	else
 	{
+#if defined(HL2MP) && defined(CLIENT_DLL)
+		Q_snprintf( szFilename, sizeof( szFilename ), "cfg/gabe_achievements.txt" );
+#else
 		Q_snprintf( szFilename, sizeof( szFilename ), "GameState.txt" );
+#endif
 	}
 
     //=============================================================================
@@ -940,6 +977,10 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 
 	// save state at next good opportunity.  (Don't do it immediately, may hitch at bad time.)
 	SetDirty( true );
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	SaveGlobalStateIfDirty(false);
+	return; // no Steam App ID achievement registration is needed
+#endif
 
 	if ( IsPC() )
 	{		
@@ -1319,11 +1360,13 @@ void CAchievementMgr::ResetAchievements()
 		return;
 	}
 
+#if !(defined(HL2MP) && defined(CLIENT_DLL))
 	if ( !LoggedIntoSteam() )
 	{
 		Msg( "Steam not running, achievements disabled. Cannot reset achievements.\n" );
 		return;
 	}
+#endif
 
 	FOR_EACH_MAP( m_mapAchievement, i )
 	{
@@ -1331,11 +1374,15 @@ void CAchievementMgr::ResetAchievements()
 		ResetAchievement_Internal( pAchievement );
 	}
 
-#ifndef NO_STEAM
+#if !defined(NO_STEAM) && !(defined(HL2MP) && defined(CLIENT_DLL))
 	if ( steamapicontext->SteamUserStats() )
 	{
 		steamapicontext->SteamUserStats()->StoreStats();
 	}
+#endif
+#if defined(HL2MP) && defined(CLIENT_DLL)
+    SetDirty(true);
+    SaveGlobalStateIfDirty(false);
 #endif
 	if ( cc_achievement_debug.GetInt() > 0 )
 	{
@@ -1351,18 +1398,24 @@ void CAchievementMgr::ResetAchievement( int iAchievementID )
 		return;
 	}
 
+#if !(defined(HL2MP) && defined(CLIENT_DLL))
 	if ( !LoggedIntoSteam() )
 	{
 		Msg( "Steam not running, achievements disabled. Cannot reset achievements.\n" );
 		return;
 	}
+#endif
 
 	CBaseAchievement *pAchievement = GetAchievementByID( iAchievementID );
 	Assert( pAchievement );
 	if ( pAchievement )
 	{
 		ResetAchievement_Internal( pAchievement );
-#ifndef NO_STEAM
+#if defined(HL2MP) && defined(CLIENT_DLL)
+        SetDirty(true);
+        SaveGlobalStateIfDirty(false);
+#endif
+#if !defined(NO_STEAM) && !(defined(HL2MP) && defined(CLIENT_DLL))
 		if ( steamapicontext->SteamUserStats() )
 		{
 			steamapicontext->SteamUserStats()->StoreStats();
@@ -1692,6 +1745,9 @@ void CAchievementMgr::Steam_OnUserStatsReceived( UserStatsReceived_t *pUserStats
 //-----------------------------------------------------------------------------
 void CAchievementMgr::Steam_OnUserStatsStored( UserStatsStored_t *pUserStatsStored )
 {
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	return;
+#endif
 	if ( cc_achievement_debug.GetInt() > 0 )
 	{
 		Msg( "CAchievementMgr::Steam_OnUserStatsStored: result = %i\n", pUserStatsStored->m_eResult );
@@ -1784,7 +1840,7 @@ void CAchievementMgr::ResetAchievement_Internal( CBaseAchievement *pAchievement 
 {
 	Assert( pAchievement );
 
-#ifndef NO_STEAM
+#if !defined(NO_STEAM) && !(defined(HL2MP) && defined(CLIENT_DLL))
 	if ( steamapicontext->SteamUserStats() )
 	{
 		steamapicontext->SteamUserStats()->ClearAchievement( pAchievement->GetName() );		
@@ -1834,6 +1890,9 @@ void CAchievementMgr::SetAchievementThink( CBaseAchievement *pAchievement, float
 
 void CAchievementMgr::UpdateStateFromSteam_Internal()
 {
+#if defined(HL2MP) && defined(CLIENT_DLL)
+	return; // never overwrite Gabe local unlocks with Steam state
+#endif
 #ifndef NO_STEAM
 	// run through the achievements and set their achieved state according to Steam data
 	FOR_EACH_MAP( m_mapAchievement, i )
@@ -1896,6 +1955,12 @@ void MsgFunc_AchievementEvent( bf_read &msg )
 {
 	int iAchievementID = (int) msg.ReadShort();
 	int iCount = (int) msg.ReadShort();
+#ifdef HL2MP
+	// Local achievements only accept the dedicated server message, not demo playback.
+	if ( msg.IsOverflowed() || engine->IsPlayingDemo() ||
+		iAchievementID < GABE_SPAWN_FIRST_PROP || iAchievementID > GABE_PLAY_1_HOUR || iCount != 1 )
+		return;
+#endif
 	CAchievementMgr *pAchievementMgr = dynamic_cast<CAchievementMgr *>( engine->GetAchievementMgr() );
 	if ( !pAchievementMgr )
 		return;
@@ -2064,3 +2129,124 @@ const char *GetModelName( CBaseEntity *pBaseEntity )
 
 	return "";
 }
+
+#if defined(HL2MP) && defined(CLIENT_DLL)
+namespace
+{
+class CGabeLocalAchievement : public CBaseAchievement
+{
+public:
+    bool AlwaysEnabled() override { return true; } // sandbox & offline
+    bool ShouldShowProgressNotification() override { return false; }
+    bool LocalPlayerCanEarn() override { return !engine->IsPlayingDemo(); }
+    void ApplySettings(KeyValues *settings) override
+    {
+        CBaseAchievement::ApplySettings(settings);
+        SetCount(clamp(GetCount(), 0, GetGoal()));
+        EvaluateIsAlreadyAchieved();
+    }
+};
+
+#define GABE_REGISTER(id, number, title, description, goal) \
+class CGabeAchievement_##id : public CGabeLocalAchievement \
+{ \
+public: \
+    void Init() override { SetFlags(ACH_SAVE_GLOBAL); SetGoal(goal); } \
+    void OnAchieved() override \
+    { \
+        GabeAchievementNotify(title); \
+    } \
+}; \
+DECLARE_ACHIEVEMENT(CGabeAchievement_##id, id, #id, 5);
+
+GABE_ACHIEVEMENT_LIST(GABE_REGISTER)
+#undef GABE_REGISTER
+
+CAchievementMgr g_GabeAchievementMgr;
+}
+
+CON_COMMAND_F(gabe_achievements_list, "Show local Gabe Mod achievements and progress.", FCVAR_CLIENTDLL)
+{
+#define GABE_PRINT(id, number, title, description, goal) \
+    if (CBaseAchievement *achievement = g_GabeAchievementMgr.GetAchievementByID(id)) \
+        Msg("[%s] %s: %d/%d - %s\n", achievement->IsAchieved() ? "Unlocked" : "Locked", \
+            title, achievement->GetCount(), goal, description);
+    GABE_ACHIEVEMENT_LIST(GABE_PRINT)
+#undef GABE_PRINT
+}
+
+#elif defined(HL2MP) && defined(GAME_DLL)
+namespace
+{
+bool GabeCanEarn(CBasePlayer *player)
+{
+    return player && player->IsConnected() && !player->IsFakeClient() &&
+        !player->IsBot() && !player->IsHLTV() && player->GetUserID() > 0;
+}
+
+// One reliable message addressed only to the player credited by server gameplay.
+class CGabeAchievementTime : public CAutoGameSystemPerFrame
+{
+public:
+    CGabeAchievementTime() : CAutoGameSystemPerFrame("GabeAchievementTime"), m_last(0.0) {}
+    void LevelInitPostEntity() override { Reset(); }
+    void LevelShutdownPreEntity() override { Reset(); }
+    void FrameUpdatePostEntityThink() override
+    {
+        const double now = Plat_FloatTime();
+        const double elapsed = now - m_last;
+        m_last = now;
+        if (elapsed <= 0.0 || elapsed > 1.0 || gpGlobals->frametime <= 0.0f)
+            return;
+        for (int i = 1; i <= gpGlobals->maxClients && i <= MAX_PLAYERS; ++i)
+        {
+            CBasePlayer *player = UTIL_PlayerByIndex(i);
+            if (!GabeCanEarn(player) || player->GetTeamNumber() == TEAM_SPECTATOR)
+            {
+                m_userid[i] = 0;
+                m_seconds[i] = 0.0;
+                continue;
+            }
+            if (m_userid[i] != player->GetUserID())
+            {
+                m_userid[i] = player->GetUserID();
+                m_seconds[i] = 0.0;
+                continue;
+            }
+            m_seconds[i] += elapsed;
+            if (m_seconds[i] >= 1.0)
+            {
+                m_seconds[i] -= 1.0;
+                GabeAchievementProgress(player, GABE_PLAY_1_HOUR);
+            }
+        }
+    }
+private:
+    void Reset()
+    {
+        m_last = Plat_FloatTime();
+        for (int i = 0; i <= MAX_PLAYERS; ++i)
+        {
+            m_userid[i] = 0;
+            m_seconds[i] = 0.0;
+        }
+    }
+    double m_last;
+    int m_userid[MAX_PLAYERS + 1];
+    double m_seconds[MAX_PLAYERS + 1];
+};
+CGabeAchievementTime g_GabeAchievementTime;
+}
+
+void GabeAchievementProgress(CBasePlayer *player, GabeAchievementID id)
+{
+    if (!GabeCanEarn(player) || id < GABE_SPAWN_FIRST_PROP || id > GABE_PLAY_1_HOUR)
+        return;
+    CSingleUserRecipientFilter filter(player);
+    filter.MakeReliable();
+    UserMessageBegin(filter, "GabeAchievement");
+    WRITE_SHORT(id);
+    WRITE_SHORT(1);
+    MessageEnd();
+}
+#endif

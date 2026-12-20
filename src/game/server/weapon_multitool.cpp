@@ -7,6 +7,7 @@
 //=================================================================//
 
 #include "cbase.h"
+#include "gabe_achievements.h"
 #include "gabe_permissions.h"
 #include "weapon_hl2mpbasehlmpcombatweapon.h"
 #include "explode.h"
@@ -1909,6 +1910,7 @@ void CWeaponMultitool::RunTool(bool secondary)
 	}
 	if (ctx.target == player || (ctx.target && ctx.target->IsMarkedForDeletion())) return;
 	(this->*handler)(ctx);
+	GabeAchievementProgress(player, GABE_USE_MULTITOOL);
 	// Use the original trace; deleting or moving a target must not retarget
 	// the visual beam to a completely different object.
 	if (!secondary) ToolFeedback(ctx);
@@ -3947,6 +3949,7 @@ void CWeaponMultitool::UpdateScaleGesture(CBasePlayer *player)
     IPhysicsObject *phys = target->VPhysicsGetObject();
     if (!anim || !phys || phys->IsStatic() || phys->IsAttachedToConstraint(false) ||
         phys->GetShadowController() || (phys->GetGameFlags() & (FVPHYSICS_PLAYER_HELD | FVPHYSICS_MULTIOBJECT_ENTITY))) return;
+    GabeAchievementProgress(player, GABE_USE_MULTITOOL);
     m_hScaleTarget = target;
     m_nScaleButton = (pressed & IN_ATTACK) ? IN_ATTACK : IN_ATTACK2;
     m_flScaleStart = m_flScalePreview = anim->GetModelScale();

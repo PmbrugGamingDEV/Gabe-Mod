@@ -14,6 +14,9 @@
 #include "vphysics_interface.h"
 #include "physics_shared.h"
 #endif
+#ifndef CLIENT_DLL
+#include "gabe_achievements.h"
+#endif
 #include "tier0/memdbgon.h"
 
 // Server-controllable replicated values. No FCVAR_NOTIFY on changing depth.
@@ -1450,9 +1453,26 @@ CON_COMMAND_F(gabe_snow_set, "Set a server snow parameter (admin only).", FCVAR_
     for (int i = 0; i < ARRAYSIZE(vars); ++i)
         if (!Q_stricmp(args[1], vars[i]->GetName()))
         {
-            if (vars[i] == &gabe_weather_mode || vars[i] == &gabe_weather_thunderstorm)
+            const bool wasSnowing = Gabe_IsSnowing();
+
+            if (vars[i] == &gabe_weather_mode ||
+                vars[i] == &gabe_weather_thunderstorm)
+            {
                 gabe_weather_auto.SetValue(0);
-            vars[i]->SetValue((float)value); return;
+            }
+
+            vars[i]->SetValue((float)value);
+
+            // Achievement: Let It Snow
+            if (!wasSnowing && Gabe_IsSnowing())
+            {
+                GabeAchievementProgress(
+                    UTIL_GetCommandClient(),
+                    GABE_ENABLE_SNOW
+                );
+            }
+
+            return;
         }
 }
 CON_COMMAND_F(gabe_snow_clear, "Clear snow and all tracks (admin only).", FCVAR_GAMEDLL)

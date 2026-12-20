@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "gabe_achievements.h"
 #include "weapon_proplauncher.h"
 #include "player.h"
 #include "gamerules.h"
@@ -145,7 +146,8 @@ void CWeaponPropLauncher::LaunchProp(const char* modelName)
         pProp->SetModel(modelName);
         pProp->SetAbsOrigin(vecSrc);
         pProp->SetAbsAngles(angAiming);
-        DispatchSpawn(pProp);
+        if (DispatchSpawn(pProp) < 0 || pProp->IsMarkedForDeletion())
+            return;
         pProp->Activate();
 
         IPhysicsObject* pPhysics = pProp->VPhysicsGetObject();
@@ -155,6 +157,8 @@ void CWeaponPropLauncher::LaunchProp(const char* modelName)
             AngleVectors(angAiming, &vecVelocity);
             vecVelocity *= 1000.0f;
             pPhysics->AddVelocity(&vecVelocity, NULL);
+            GabeAchievementProgress(pOwner, GABE_SPAWN_FIRST_PROP);
+            GabeAchievementProgress(pOwner, GABE_SPAWN_100_PROPS);
         }
     }
 

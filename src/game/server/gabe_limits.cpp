@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "gabe_achievements.h"
 #include "gabe_permissions.h"
 #include "player.h"
 #include "igamesystem.h"
@@ -70,6 +71,11 @@ void GabeLimit_Track(CBasePlayer *player, CBaseEntity *entity, GabeLimitType typ
     Prune();
     for (int i = 0; i < g_entries.Count(); ++i) if (g_entries[i].entity.Get() == entity) return;
     LimitEntry e; e.player = player; e.entity = entity; e.type = type; g_entries.AddToTail(e);
+    if (type == GL_PROP)
+    {
+        GabeAchievementProgress(player, GABE_SPAWN_FIRST_PROP);
+        GabeAchievementProgress(player, GABE_SPAWN_100_PROPS);
+    }
 }
 GabeLimitType GabeLimit_Classify(const char *c)
 {

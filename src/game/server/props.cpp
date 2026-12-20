@@ -7,6 +7,9 @@
 
 
 #include "cbase.h"
+#ifdef HL2MP
+#include "gabe_achievements.h"
+#endif
 #include "BasePropDoor.h"
 #include "ai_basenpc.h"
 #include "npcevent.h"
@@ -1574,6 +1577,18 @@ IPhysicsObject *CBreakableProp::GetRootPhysicsObjectForBreak()
 
 void CBreakableProp::Break( CBaseEntity *pBreaker, const CTakeDamageInfo &info )
 {
+#ifdef HL2MP
+    // Count actual prop breakage, not undo/removal or world damage.
+    if (m_takedamage != DAMAGE_NO)
+    {
+        CBasePlayer *attacker = ToBasePlayer(info.GetAttacker());
+        if (!attacker)
+            attacker = ToBasePlayer(pBreaker);
+        if (!attacker)
+            attacker = HasPhysicsAttacker(2.0f);
+        GabeAchievementProgress(attacker, GABE_DESTROY_25_PROPS);
+    }
+#endif
 	const char *pModelName = STRING( GetModelName() );
 	if ( pModelName && Q_stristr( pModelName, "crate" ) )
 	{
