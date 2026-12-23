@@ -1434,17 +1434,14 @@ bool CBaseCombatWeapon::DefaultDeploy(char* szViewModel, char* szWeaponModel, in
 		if (pOwner->IsAlive() == false)
 			return false;
 
-		pOwner->SetAnimationExtension(szAnimExt);
-
 		SetViewModel();
-		SendWeaponAnim(iActivity);
 
-		pOwner->SetNextAttack(gpGlobals->curtime + SequenceDuration());
+		pOwner->SetNextAttack(gpGlobals->curtime);
 	}
 
 	// Can't shoot again until we've finished deploying
-	m_flNextPrimaryAttack = gpGlobals->curtime + SequenceDuration();
-	m_flNextSecondaryAttack = gpGlobals->curtime + SequenceDuration();
+	m_flNextPrimaryAttack = gpGlobals->curtime;
+	m_flNextSecondaryAttack = gpGlobals->curtime;
 	m_flHudHintMinDisplayTime = 0;
 
 	m_bAltFireHudHintDisplayed = false;

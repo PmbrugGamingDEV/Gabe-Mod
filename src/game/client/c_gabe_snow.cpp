@@ -1,4 +1,3 @@
-// Gabe-Mod Dynamic Weather V6: snow deformation, replicated hail, and puddles.
 #include "cbase.h"
 #include "gabe_snow_shared.h"
 #include "gabe_snow_math.h"
@@ -23,6 +22,7 @@
 #include <vgui_controls/Slider.h>
 #include <vgui_controls/CheckButton.h>
 #include <vgui_controls/Button.h>
+#include "gabe_snow_drift_math.h"
 #include "tier0/memdbgon.h"
 
 CLIENTEFFECT_REGISTER_BEGIN(PrecacheGabeSnowCover)
@@ -30,6 +30,9 @@ CLIENTEFFECT_MATERIAL("gabe/weather/snow_cover")
 CLIENTEFFECT_MATERIAL("gabe/weather/puddle_surface")
 CLIENTEFFECT_MATERIAL("gabe/weather/lightning")
 CLIENTEFFECT_MATERIAL("gabe/weather/cloud_layer")
+CLIENTEFFECT_MATERIAL("gabe/weather/cloud_top")
+CLIENTEFFECT_MATERIAL("gabe/weather/cloud_bottom")
+CLIENTEFFECT_MATERIAL("gabe/weather/puddle_water_v14")
 CLIENTEFFECT_MATERIAL("gabe/weather/slush_surface")
 CLIENTEFFECT_MATERIAL("gabe/weather/ice_surface")
 CLIENTEFFECT_REGISTER_END()
@@ -278,6 +281,8 @@ namespace
         bool known, valid;
         Vector corner[4];
         Vector light;
+        unsigned int driftEpoch;
+        float driftMass, driftBase, driftDelta, driftShelter;
     };
 
     // Small, bounded ring cache. Negative grid coordinates wrap correctly.
@@ -351,6 +356,8 @@ namespace
         cell.band = band;
         cell.known = true;
         cell.valid = false;
+        cell.driftEpoch = 0;
+        cell.driftMass = cell.driftBase = cell.driftDelta = cell.driftShelter = 0.0f;
 
         float bx = float(x) * CELL_SIZE;
         float by = float(y) * CELL_SIZE;
@@ -407,17 +414,11 @@ namespace
         cell.valid = true;
     }
 
-    static float Drift(float x, float y)
-    {
-        // Continuous, world-space variation: neighboring cells agree at edges.
-        return 0.88f + 0.12f * sinf(x * 0.012f + y * 0.008f)
-            + 0.08f * cosf(y * 0.019f - x * 0.006f);
-    }
 
-    static float EdgeThreshold(float x, float y)
-    {
-        return 0.06f + 0.48f * (0.5f + 0.5f * sinf(x * 0.039f + y * 0.023f));
-    }
+    // GABE V10 dynamic snow geometry
+    #include "gabe_snow_drift_client.inc"
+
+
 
     static int s_slushHashFrame=-1;
     static int s_slushHeads[256],s_slushNext[GABE_SURFACE_MAX];
@@ -447,11 +448,12 @@ namespace
         }
         return false;
     }
-    static bool HasCover(const SnowCell& c,float depth)
+
+    static bool HasCover(const SnowCell& c, float depth)
     {
-        if(!c.valid)return false;
-        const float x=(c.x+0.5f)*CELL_SIZE,y=(c.y+0.5f)*CELL_SIZE;
-        return !SlushAt(x,y,c.corner[0].z)&&depth*Drift(x,y)>EdgeThreshold(x,y);
+        if (!c.valid) return false;
+        const Vector g((c.x+0.5f)*CELL_SIZE, (c.y+0.5f)*CELL_SIZE, DriftGroundZ(c));
+        return !SlushAt(g.x,g.y,g.z) && DriftShape(g,c.band,depth) > 0;
     }
 
     // Build a spatial index once per main render, so tessellated vertices
@@ -488,7 +490,7 @@ namespace
                 inf.pos = server->m_StampPos[i]; inf.rx = clamp(shape.x, 1.0f, 64.0f);
                 inf.ry = clamp(shape.y, 1.0f, 64.0f);
                 inf.c = cosf(shape.z); inf.s = sinf(shape.z); inf.cut = clamp(cut, 0.0f, 64.0f);
-                float r = MAX(inf.rx, inf.ry) + 1.0f;
+                float r = MAX(inf.rx, inf.ry) * 1.45f + 1.0f;
                 int x0 = MAX(cx - range, (int)floorf((inf.pos.x - r) / CELL_SIZE));
                 int x1 = MIN(cx + range, (int)floorf((inf.pos.x + r) / CELL_SIZE));
                 int y0 = MAX(cy - range, (int)floorf((inf.pos.y - r) / CELL_SIZE));
@@ -509,28 +511,7 @@ namespace
         return s_heads[Wrap(x)][Wrap(y)];
     }
 
-    static float Pristine(const Vector& p, float depth)
-    {
-        return MAX(0.0f, depth * Drift(p.x, p.y) - EdgeThreshold(p.x, p.y));
-    }
 
-    static float CutAt(int head, const Vector& ground)
-    {
-        float result = 0;
-        for (int node = head; node != -1; node = s_links[node].next)
-        {
-            const Influence& inf = s_stamps[s_links[node].stamp];
-            // Prevent a footprint on a roof from deforming the floor below.
-            if (fabsf(inf.pos.z - ground.z) > MAX(5.0f, 0.33f * MAX(inf.rx, inf.ry)))continue;
-            float dx = ground.x - inf.pos.x, dy = ground.y - inf.pos.y;
-            float u = (dx * inf.c + dy * inf.s) / inf.rx;
-            float v = (-dx * inf.s + dy * inf.c) / inf.ry;
-            float w = GabeSnowMath::Weight(u, v);
-            if (w <= 0.0f)continue;
-            result = MAX(result, inf.cut * w);
-        }
-        return result;
-    }
 
     static Vector GroundAt(const SnowCell& cell, float u, float v)
     {
@@ -539,87 +520,30 @@ namespace
         return a + (b - a) * v;
     }
 
-    struct SnowVertex { Vector p; unsigned char r, g, b; };
-    static unsigned char Tint(float base, float light, float shade)
-    {
-        return (unsigned char)clamp((int)(base * light * shade), 0, 255);
-    }
 
-    static SnowVertex TopAt(const SnowCell& cell, const Vector& ground, float depth, int head)
-    {
-        float natural = Pristine(ground, depth);
-        float cut = MIN(natural, CutAt(head, ground));
-        float compression = clamp(cut / MAX(0.15f, natural), 0.0f, 1.0f);
-        SnowVertex out;
-        out.p = ground + Vector(0, 0, MAX(0.03f, GabeSnowMath::SurfaceDepth(natural, cut)) + 0.10f);
-        // Darker compressed snow remains visible even on a thin coat.
-        float shade = 1.0f - 0.42f * compression;
-        out.r = Tint(240, cell.light.x, shade);
-        out.g = Tint(244, cell.light.y, shade);
-        out.b = Tint(250, cell.light.z, shade);
-        return out;
-    }
+    // Keep snow, cloud/water and precipitation within one global frame
+    // ceiling. World geometry leaves 12k triangles for falling particles.
+    static int s_weatherMeshFrame=-1,s_weatherMeshCount=0;
+    static int WeatherSurfaceTriangles()
+    {return s_weatherMeshFrame==gpGlobals->framecount?s_weatherMeshCount:0;}
+    #include "gabe_snow_drift_geometry.inc"
 
-    static SnowVertex BottomAt(const SnowCell& cell, const Vector& p)
-    {
-        SnowVertex out; out.p = p + Vector(0, 0, 0.10f);
-        out.r = Tint(186, cell.light.x, 1);
-        out.g = Tint(200, cell.light.y, 1);
-        out.b = Tint(216, cell.light.z, 1);
-        return out;
-    }
-
-    struct SnowFace { SnowVertex p[4]; };
-    class CSnowBatch
-    {
-    public:
-        CSnowBatch(IMatRenderContext* context, IMaterial* material)
-            : m_context(context), m_material(material), m_count(0) {}
-        void Add(const SnowVertex& a, const SnowVertex& b,
-            const SnowVertex& c, const SnowVertex& d)
-        {
-            SnowFace& f = m_faces[m_count++];
-            f.p[0] = a; f.p[1] = b; f.p[2] = c; f.p[3] = d;
-            if (m_count == BATCH_SIZE)Flush();
-        }
-        void Flush()
-        {
-            if (!m_count)return;
-            IMesh* mesh = m_context->GetDynamicMesh(true, NULL, NULL, m_material);
-            if (mesh)
-            {
-                CMeshBuilder mb;
-                mb.Begin(mesh, MATERIAL_QUADS, m_count);
-                for (int f = 0; f < m_count; ++f)
-                    for (int i = 0; i < 4; ++i)
-                    {
-                        const SnowVertex& v = m_faces[f].p[i];
-                        mb.Position3fv(v.p.Base());
-                        mb.Color4ub(v.r, v.g, v.b, 255);
-                        mb.TexCoord2f(0, (v.p.x + v.p.z * 0.15f) / 96.0f,
-                            (v.p.y + v.p.z * 0.25f) / 96.0f);
-                        mb.AdvanceVertex();
-                    }
-                mb.End(false, true);
-            }
-            m_count = 0;
-        }
-    private:
-        IMatRenderContext* m_context;
-        IMaterial* m_material;
-        int m_count;
-        SnowFace m_faces[BATCH_SIZE];
-    };
 
     struct WeatherVertex
     {
         Vector p;
         unsigned char r, g, b, a;
-        WeatherVertex() {}
+        float u,v;
+        WeatherVertex() : u(0),v(0) {}
         WeatherVertex(const Vector& pos, int red, int green, int blue, int alpha)
             :p(pos), r((unsigned char)red), g((unsigned char)green),
-            b((unsigned char)blue), a((unsigned char)alpha) {}
+            b((unsigned char)blue), a((unsigned char)alpha),u(pos.x/96.0f),v(pos.y/96.0f) {}
+        WeatherVertex(const Vector& pos,int red,int green,int blue,int alpha,float tu,float tv)
+            :p(pos),r((unsigned char)red),g((unsigned char)green),b((unsigned char)blue),
+            a((unsigned char)alpha),u(tu),v(tv) {}
     };
+    static ConVar gabe_weather_surface_triangles("gabe_weather_surface_triangles","24000",FCVAR_ARCHIVE,
+        "Shared triangle limit for clouds, puddles, ice, physical hail and lightning.",true,0,true,36000);
     class CWeatherBatch
     {
     public:
@@ -627,13 +551,20 @@ namespace
             :m_context(context), m_mat(mat), m_count(0) {}
         void Tri(const WeatherVertex& a, const WeatherVertex& b, const WeatherVertex& c)
         {
+            if(s_weatherMeshFrame!=gpGlobals->framecount)
+            {s_weatherMeshFrame=gpGlobals->framecount;s_weatherMeshCount=0;}
+            const int snow=s_snowBudgetFrame==gpGlobals->framecount?s_snowAccepted:0;
+            if(s_weatherMeshCount>=clamp(gabe_weather_surface_triangles.GetInt(),0,36000)||
+                s_weatherMeshCount+snow>=48000)return;
+            ++s_weatherMeshCount;
             m_verts[m_count * 3] = a; m_verts[m_count * 3 + 1] = b; m_verts[m_count * 3 + 2] = c;
             if (++m_count == BATCH_SIZE)Flush();
         }
         void Flush()
         {
             if (!m_count)return;
-            IMesh* mesh = m_context->GetDynamicMesh(true, NULL, NULL, m_mat);
+            m_context->Bind(m_mat);
+            IMesh* mesh = m_context->GetDynamicMesh(false, NULL, NULL, m_mat);
             if (mesh)
             {
                 CMeshBuilder mb; mb.Begin(mesh, MATERIAL_TRIANGLES, m_count);
@@ -642,7 +573,7 @@ namespace
                     const WeatherVertex& v = m_verts[i];
                     mb.Position3fv(v.p.Base());
                     mb.Color4ub(v.r, v.g, v.b, v.a);
-                    mb.TexCoord2f(0, v.p.x / 96.0f, v.p.y / 96.0f);
+                    mb.TexCoord2f(0,v.u,v.v);
                     mb.AdvanceVertex();
                 }
                 mb.End(false, true);
@@ -813,7 +744,9 @@ namespace
                 for (int j = 0; j < 4; ++j)
                 {
                     VectorTransform(face.p[j], matrix, v[j].p);
-                    v[j].p += n * (thickness + 0.15f);
+                    const float propRough = 0.66f + 0.70f * GabeSnowDrift::Noise(
+                        face.p[j].x, face.p[j].y, 12.0f, 0x392bu);
+                    v[j].p += n * (thickness * propRough * clamp(n.z, 0.35f, 1.0f) + 0.15f);
                     v[j].r = Tint(240, 0.25f + 0.75f * clamp(light.x, 0.0f, 1.0f), 1);
                     v[j].g = Tint(244, 0.25f + 0.75f * clamp(light.y, 0.0f, 1.0f), 1);
                     v[j].b = Tint(250, 0.25f + 0.75f * clamp(light.z, 0.0f, 1.0f), 1);
@@ -911,9 +844,33 @@ namespace
         return WetPoint(edge.x, edge.y, edge.z, band, depth) &&
             WetPoint(mid.x, mid.y, mid.z, band, depth);
     }
+    static ConVar gabe_weather_puddle_gloss("gabe_weather_puddle_gloss","1",FCVAR_ARCHIVE,
+        "Intensity of simulated sky reflection on standing water.",true,0,true,2);
+    static WeatherVertex PuddleVertex(const Vector& p,const Vector& eye,float cover,float edge,float alpha)
+    {
+        Vector viewDir=eye-p;VectorNormalize(viewDir);
+        const float fresnel=powf(1.0f-clamp(fabsf(viewDir.z),0.0f,1.0f),3.0f);
+        const float reflection=clamp((0.12f+0.78f*fresnel)*gabe_weather_puddle_gloss.GetFloat(),0.0f,1.0f);
+        static int windFrame=-1;static float wind=0;
+        if(windFrame!=gpGlobals->framecount)
+        {windFrame=gpGlobals->framecount;wind=Gabe_WeatherWind(gpGlobals->curtime).Length()/17.6f;}
+        const float time=gpGlobals->curtime;
+        const float wave=0.5f+0.5f*sinf(p.x*0.078f+p.y*0.033f+time*(0.6f+wind*0.012f));
+        const float shine=reflection*(0.86f+0.14f*wave);
+        const int r=(int)(55+129*shine),g=(int)(69+139*shine),b=(int)(77+151*shine);
+        const float opacity=clamp(alpha*(0.55f+0.42f*reflection)*edge*(0.8f+0.2f*cover),0.0f,255.0f);
+        // Periodic water texture and small moving UV distortion. The
+        // reflection tint is a cheap Fresnel approximation, not a mirror.
+        return WeatherVertex(p,r,g,b,(int)opacity,
+            p.x/78.0f+0.015f*sinf(p.y*0.063f+time*0.8f),
+            p.y/78.0f+0.014f*cosf(p.x*0.054f-time*0.7f));
+    }
+
+    static void SurfaceRipple(CWeatherBatch &batch,const Vector &p,const Vector &center,
+        float rx,float ry,float age);
     static void DrawPuddles(const Vector& eye, int band, float radius, float amount)
     {
-        IMaterial* mat = materials->FindMaterial("gabe/weather/puddle_surface", TEXTURE_GROUP_CLIENT_EFFECTS);
+        IMaterial* mat = materials->FindMaterial("gabe/weather/puddle_water_v14", TEXTURE_GROUP_CLIENT_EFFECTS);
         if (!mat || mat->IsErrorMaterial())return;
         CMatRenderContextPtr context(materials);
         context->Bind(mat); context->MatrixMode(MATERIAL_MODEL);
@@ -957,7 +914,7 @@ namespace
                 }
                 // A triangle fan makes a level water surface, clipped at steps.
                 bool allSectors = true;
-                WeatherVertex middle(center, 91, 117, 137, alpha);
+                WeatherVertex middle=PuddleVertex(center,eye,amount,1,alpha+38);
                 for (int k = 0; k < PUDDLE_SECTORS; ++k)
                 {
                     const Vector& a = ring[k], & b = ring[(k + 1) % PUDDLE_SECTORS];
@@ -967,8 +924,8 @@ namespace
                     }
                     // The feathered outer ring avoids hard, grid-shaped borders.
                     Vector ai = center + (a - center) * 0.76f, bi = center + (b - center) * 0.76f;
-                    WeatherVertex va(ai, 113, 140, 157, alpha), vb(bi, 113, 140, 157, alpha);
-                    WeatherVertex ea(a, 105, 130, 146, 0), eb(b, 105, 130, 146, 0);
+                    WeatherVertex va=PuddleVertex(ai,eye,amount,1,alpha+38),vb=PuddleVertex(bi,eye,amount,1,alpha+38);
+                    WeatherVertex ea=PuddleVertex(a,eye,amount,0,alpha+38),eb=PuddleVertex(b,eye,amount,0,alpha+38);
                     batch.Tri(middle, va, vb); batch.Tri(va, ea, eb); batch.Tri(va, eb, vb);
                 }
                 // Real local rain contacts create expanding, fading ripple rings.
@@ -982,18 +939,7 @@ namespace
                     Vector rp(hit.pos.x, hit.pos.y, center.z + 0.04f);
                     float rr = 1.1f + age * 13.0f;
                     if ((rp - center).Length() + rr + 0.7f > innerRadius * 0.93f)continue;
-                    int opacity = (int)(145 * (1 - age / 0.65f));
-                    for (int k = 0; k < 12; ++k)
-                    {
-                        float a = k * 2 * M_PI / 12, b = (k + 1) * 2 * M_PI / 12;
-                        Vector a1 = rp + Vector(cosf(a) * rr, sinf(a) * rr, 0);
-                        Vector b1 = rp + Vector(cosf(b) * rr, sinf(b) * rr, 0);
-                        Vector a2 = rp + Vector(cosf(a) * (rr + 0.55f), sinf(a) * (rr + 0.55f), 0);
-                        Vector b2 = rp + Vector(cosf(b) * (rr + 0.55f), sinf(b) * (rr + 0.55f), 0);
-                        WeatherVertex av(a1, 202, 226, 239, opacity), bv(b1, 202, 226, 239, opacity),
-                            ao(a2, 202, 226, 239, 0), bo(b2, 202, 226, 239, 0);
-                        batch.Tri(av, ao, bo); batch.Tri(av, bo, bv);
-                    }
+                    SurfaceRipple(batch,rp,center,innerRadius,innerRadius,age);
                     ++drawn;
                 }
             }
@@ -1037,7 +983,39 @@ namespace
         n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;n^=n>>16;
         return float(n&65535u)/65535.0f;
     }
-    struct CloudCard {Vector center;float width,height;int alpha;};
+    struct CloudCard {Vector center;float width,height,thickness,seed,distance;int alpha;};
+    static ConVar gabe_weather_cloud_thickness("gabe_weather_cloud_thickness","1",FCVAR_ARCHIVE,
+        "Scale the thickness of the curved cloud top and underside.",true,0.15f,true,3);
+    static WeatherVertex CloudSurfaceVertex(const CloudCard& c,float radius,float angle,bool top,int color)
+    {
+        const float lobe=1.0f+0.09f*sinf(angle*5.0f+c.seed)+0.05f*cosf(angle*3.0f-c.seed);
+        const float x=cosf(angle)*radius*lobe,y=sinf(angle)*radius*lobe;
+        const float dome=sqrtf(MAX(0.0f,1-radius*radius));
+        const float height=c.thickness*dome*(top?1.0f:-0.55f);
+        const float detail=radius*dome*c.thickness*0.12f*sinf(angle*4+c.seed);
+        const int alpha=(int)(c.alpha*clamp((1.0f-radius)*4.0f,0.0f,1.0f));
+        return WeatherVertex(c.center+Vector(x*c.width,y*c.height,height+detail),
+            color,color,MIN(255,color+(top?3:10)),alpha,0.5f+x*0.42f,0.5f+y*0.42f);
+    }
+    static void DrawCloudSurface(CWeatherBatch& batch,const CloudCard& c,bool top,int color)
+    {
+        const int n=12;
+        WeatherVertex center=CloudSurfaceVertex(c,0,0,top,color);
+        WeatherVertex ring[3][12];
+        for(int r=0;r<3;++r)
+            for(int k=0;k<n;++k)
+                ring[r][k]=CloudSurfaceVertex(c,(r+1)/3.0f,k*2*M_PI/n,top,color);
+        for(int k=0;k<n;++k)
+        {
+            const int j=(k+1)%n;
+            batch.Tri(center,ring[0][k],ring[0][j]);
+            for(int r=0;r<2;++r)
+            {
+                batch.Tri(ring[r][k],ring[r+1][k],ring[r+1][j]);
+                batch.Tri(ring[r][k],ring[r+1][j],ring[r][j]);
+            }
+        }
+    }
     static void DrawClouds(const Vector &eye)
     {
         if(!gabe_weather_cloud_render.GetBool())return;
@@ -1069,15 +1047,15 @@ namespace
         const GabeCloudProfile &profile=s_cloudVisual;
         s_cloudDrift+=Gabe_WeatherWind(now)*dt*0.4f*profile.drift;
         s_cloudDeck+=(s_cloudTarget-s_cloudDeck)*MIN(dt*0.5f,1.0f);
-        if(now-s_cloudLastSky>12||s_cloudSky<eye.z+20)return;
+        if(now-s_cloudLastSky>12||!s_cloudVisualReady)return;
         float coverage=clamp(gabe_weather_clouds.GetFloat()*0.01f,0.0f,1.0f);
         if(coverage<0.01f)return;
-        IMaterial *mat=materials->FindMaterial("gabe/weather/cloud_layer",TEXTURE_GROUP_CLIENT_EFFECTS);
-        if(!mat||mat->IsErrorMaterial())return;
+        IMaterial *topMat=materials->FindMaterial("gabe/weather/cloud_top",TEXTURE_GROUP_CLIENT_EFFECTS);
+        IMaterial *bottomMat=materials->FindMaterial("gabe/weather/cloud_bottom",TEXTURE_GROUP_CLIENT_EFFECTS);
+        if(!topMat||topMat->IsErrorMaterial()||!bottomMat||bottomMat->IsErrorMaterial())return;
         CUtlVector<CloudCard> cards;
-        const float tile=640.0f;
+        const float tile=clamp(profile.tile,320.0f,1000.0f);
         float z=MIN(s_cloudSky-8,s_cloudDeck+(profile.altitude-1.0f)*gabe_weather_cloud_height.GetFloat());
-        if(z<eye.z+12)return;
         for(int layer=1;layer>=0;--layer)
         {
             Vector drift=s_cloudDrift*(layer?1.55f:1.0f);
@@ -1091,34 +1069,42 @@ namespace
                 if(alpha<0.015f)continue;
                 CloudCard c;
                 c.center.Init((x+0.5f)*tile+drift.x,(y+0.5f)*tile+drift.y,
-                    z-(layer?0:MIN(360.0f,(z-eye.z)*profile.separation)));
+                    z-(layer?0:MIN(360.0f,gabe_weather_cloud_height.GetFloat()*profile.separation)));
                 c.width=profile.tile*profile.width*(0.85f+CloudHash(x,y,layer+3)*0.55f);
                 c.height=profile.tile*profile.height*(0.75f+CloudHash(x,y,layer+5)*0.48f);
-                c.alpha=(int)MIN(255.0f,alpha*profile.opacity*(layer?135:170));
-                cards.AddToTail(c);
+                c.thickness=clamp(MIN(c.width,c.height)*0.23f*gabe_weather_cloud_thickness.GetFloat(),12.0f,230.0f);
+                c.center.z=MIN(c.center.z,s_cloudSky-c.thickness-10.0f);
+                c.seed=CloudHash(x,y,layer+13)*6.283185f;
+                c.distance=(c.center-eye).LengthSqr();
+                c.alpha=(int)MIN(255.0f,alpha*profile.opacity*(layer?170:210));
+                // Back-to-front insertion; a small bounded set of cards.
+                int index=cards.AddToTail(c);
+                while(index>0&&cards[index-1].distance<c.distance)
+                {cards[index]=cards[index-1];--index;}
+                cards[index]=c;
             }
         }
         if(!cards.Count())return;
-        CMatRenderContextPtr context(materials);context->Bind(mat);
+        CMatRenderContextPtr context(materials);
         context->MatrixMode(MATERIAL_MODEL);context->PushMatrix();context->LoadIdentity();
-        IMesh *mesh=context->GetDynamicMesh(true,NULL,NULL,mat);
-        if(mesh)
+        // Opposite cloud textures: bright sunlit tops, denser grey bases.
+        // Draw both around the altitude transition for a soft 3D rim.
+        const int tint=(int)clamp(249.0f-coverage*28-profile.tint,75.0f,255.0f);
+        const int cloudStart=WeatherSurfaceTriangles();
+        for(int pass=0;pass<2;++pass)
         {
-            int tint=(int)clamp(249.0f-coverage*28-profile.tint,75.0f,255.0f);
-            CMeshBuilder mb;mb.Begin(mesh,MATERIAL_QUADS,cards.Count());
+            const bool top=(eye.z>=z)?pass==1:pass==0;
+            IMaterial* mat=top?topMat:bottomMat;
+            CWeatherBatch batch(context,mat);
             for(int i=0;i<cards.Count();++i)
             {
-                const CloudCard &c=cards[i];
-                const Vector v[]={c.center+Vector(-c.width,-c.height,0),c.center+Vector(c.width,-c.height,0),
-                    c.center+Vector(c.width,c.height,0),c.center+Vector(-c.width,c.height,0)};
-                const float u[]={0,1,1,0},t[]={0,0,1,1};
-                for(int j=0;j<4;++j)
-                {
-                    mb.Position3fv(v[j].Base());mb.Color4ub(tint,tint,MIN(255,tint+8),c.alpha);
-                    mb.TexCoord2f(0,u[j],t[j]);mb.AdvanceVertex();
-                }
+                if(WeatherSurfaceTriangles()-cloudStart>=12000)break;
+                const CloudCard& c=cards[i];
+                if(top&&eye.z<c.center.z-c.thickness*0.80f)continue;
+                if(!top&&eye.z>c.center.z+c.thickness*1.10f)continue;
+                DrawCloudSurface(batch,c,top,top?MIN(255,tint+24):MAX(55,tint-18));
             }
-            mb.End(false,true);
+            batch.Flush();
         }
         context->PopMatrix();context->MatrixMode(MATERIAL_VIEW);
     }
@@ -1128,7 +1114,9 @@ namespace
     {
         if(age<0||age>0.8f)return;
         float rr=1+age*19;
-        int alpha=(int)(150*(1-age/0.8f));
+        int alpha=(int)(180*(1-age/0.8f));
+        // Keep rings inside the irregular puddle outline.
+        rx*=0.78f;ry*=0.78f;
         for(int k=0;k<12;++k)
         {
             float a=k*2*M_PI/12,b=(k+1)*2*M_PI/12;
@@ -1139,13 +1127,31 @@ namespace
             WeatherVertex av(a1,210,232,250,alpha),bv(b1,210,232,250,alpha),
                 ao(a2,210,232,250,0),bo(b2,210,232,250,0);
             batch.Tri(av,ao,bo);batch.Tri(av,bo,bv);
+            const Vector a0=p+Vector(cosf(a)*MAX(0.0f,rr-0.7f),sinf(a)*MAX(0.0f,rr-0.7f),0);
+            const Vector b0=p+Vector(cosf(b)*MAX(0.0f,rr-0.7f),sinf(b)*MAX(0.0f,rr-0.7f),0);
+            WeatherVertex da(a0,30,53,70,alpha/2),db(b0,30,53,70,alpha/2);
+            batch.Tri(da,av,bv);batch.Tri(da,bv,db);
+        }
+        // A short-lived splash crown rises out of the actual impact.
+        if(age<0.16f && GabeSnowMath::InEllipse(p.x-center.x,p.y-center.y,rx*0.8f,ry*0.8f))
+        {
+            const float t=age/0.16f, height=MAX(0.0f,6.0f*t*(1.0f-t));
+            const float radius=0.6f+t*1.8f;
+            for(int k=0;k<6;++k)
+            {
+                float a=k*2*M_PI/6,b=(k+1)*2*M_PI/6;
+                Vector q=p+Vector(cosf(a)*radius,sinf(a)*radius,height);
+                Vector r=p+Vector(cosf(b)*radius,sinf(b)*radius,height);
+                batch.Tri(WeatherVertex(p,160,195,225,alpha/3),WeatherVertex(q,205,230,250,alpha/2),
+                    WeatherVertex(r,205,230,250,alpha/2));
+            }
         }
     }
     static void DrawNetworkSurfaces(const Vector &eye)
     {
         C_GabeSurfaceController *controller=s_hSurface.Get();
         if(!controller)return;
-        const char *mats[]={"gabe/weather/puddle_surface","gabe/weather/slush_surface","gabe/weather/ice_surface"};
+        const char *mats[]={"gabe/weather/puddle_water_v14","gabe/weather/slush_surface","gabe/weather/ice_surface"};
         for(int pass=0;pass<3;++pass)
         {
             IMaterial *mat=materials->FindMaterial(mats[pass],TEXTURE_GROUP_CLIENT_EFFECTS);
@@ -1174,15 +1180,24 @@ namespace
                 }
                 int red=pass==0?99:(pass==1?165:193),green=pass==0?123:(pass==1?176:220),blue=pass==0?150:(pass==1?185:244);
                 int alpha=(int)(pass==0?90+80*cover:150+70*cover);
-                WeatherVertex middle(center,red,green,blue,alpha);
-                for(int k=0;k<16;++k)
+                WeatherVertex middle=pass==0?PuddleVertex(center,eye,cover,1,alpha+42):WeatherVertex(center,red,green,blue,alpha);
+                const float seed=PuddleHash((int)floorf(center.x/32),(int)floorf(center.y/32),91u)*6.283185f;
+                const int sectors=pass==0?24:16;
+                for(int k=0;k<sectors;++k)
                 {
-                    float a=k*2*M_PI/16,b=(k+1)*2*M_PI/16;
-                    Vector va=center+Vector(cosf(a)*shape.x,sinf(a)*shape.y,0);
-                    Vector vb=center+Vector(cosf(b)*shape.x,sinf(b)*shape.y,0);
+                    float a=k*2*M_PI/sectors,b=(k+1)*2*M_PI/sectors;
+                    const float ra=pass==0?0.89f+0.07f*sinf(a*3+seed)+0.04f*cosf(a*7-seed):1.0f;
+                    const float rb=pass==0?0.89f+0.07f*sinf(b*3+seed)+0.04f*cosf(b*7-seed):1.0f;
+                    Vector va=center+Vector(cosf(a)*shape.x*ra,sinf(a)*shape.y*ra,0);
+                    Vector vb=center+Vector(cosf(b)*shape.x*rb,sinf(b)*shape.y*rb,0);
                     WeatherVertex ia(center+(va-center)*0.80f,red,green,blue,alpha),
                         ib(center+(vb-center)*0.80f,red,green,blue,alpha),
                         oa(va,red,green,blue,0),ob(vb,red,green,blue,0);
+                    if(pass==0)
+                    {
+                        ia=PuddleVertex(ia.p,eye,cover,1,alpha+42);ib=PuddleVertex(ib.p,eye,cover,1,alpha+42);
+                        oa=PuddleVertex(oa.p,eye,cover,0,alpha+42);ob=PuddleVertex(ob.p,eye,cover,0,alpha+42);
+                    }
                     batch.Tri(middle,ia,ib);batch.Tri(ia,oa,ob);batch.Tri(ia,ob,ib);
                 }
                 if(pass==0)
@@ -1208,27 +1223,6 @@ namespace
     }
 
 
-    static int Subdivisions(int head, int dx, int dy)
-    {
-        if (head < 0)return 1;
-        const int d2 = dx * dx + dy * dy, detail = gabe_snow_detail.GetInt();
-        if (detail == 0)return 4;
-        if (detail == 1)return d2 <= 12 * 12 ? 8 : 4;
-        if (detail == 2)return d2 <= 10 * 10 ? 16 : (d2 <= 22 * 22 ? 8 : 4);
-        return d2 <= 18 * 18 ? 16 : 8;
-    }
-
-    static void DrawCell(CSnowBatch& batch, const SnowCell& cell, float depth, int n, int head)
-    {
-        // Reuse vertex samples across quads (at most 17 x 17).
-        SnowVertex grid[17][17];
-        for (int v = 0; v <= n; ++v)
-            for (int u = 0; u <= n; ++u)
-                grid[v][u] = TopAt(cell, GroundAt(cell, float(u) / n, float(v) / n), depth, head);
-        for (int v = 0; v < n; ++v)
-            for (int u = 0; u < n; ++u)
-                batch.Add(grid[v][u], grid[v][u + 1], grid[v + 1][u + 1], grid[v + 1][u]);
-    }
 
     static void ScanOne(int cx, int cy, int dx, int dy, int band, int range, int& budget)
     {
@@ -1263,6 +1257,12 @@ namespace
     }
 }
 
+int Gabe_WeatherWorldTriangles()
+{
+    return WeatherSurfaceTriangles()+
+        (s_snowBudgetFrame==gpGlobals->framecount?s_snowAccepted:0);
+}
+
 void Gabe_RainImpact(const Vector& pos)
 {
     if (!gabe_weather_puddles.GetBool() || gabe_weather_puddle_amount.GetFloat() < 0.02f)return;
@@ -1277,6 +1277,7 @@ void Gabe_RainImpact(const Vector& pos)
 
 void Gabe_ResetSnowAccumulation()
 {
+    ClearDrifts();
     ResetPropCover();
     s_hLightning = NULL;
     s_hSurface=NULL;ResetClouds();s_slushHashFrame=-1;
@@ -1305,6 +1306,7 @@ void Gabe_DrawSnowAccumulation()
         return;
 
     const float depth = clamp(gabe_snow_depth.GetFloat(), 0.0f, 48.0f);
+    if (depth <= 0.04f && s_driftHadSnow) ClearDrifts();
     const bool drawSnow = gabe_snow_cover.GetBool() && depth > 0.04f;
     const float water = clamp(gabe_weather_puddle_amount.GetFloat(), 0.0f, 1.0f);
     const bool drawWater = gabe_weather_puddles.GetBool() && water > 0.02f;
@@ -1338,6 +1340,7 @@ void Gabe_DrawSnowAccumulation()
         Scan(cx, cy, band, range);
         s_lastScanFrame = gpGlobals->framecount;
     }
+    UpdateSnowDrifts(cx, cy, band, range, depth);
 
     if (drawWater&&!gabe_weather_surface_physics.GetBool())DrawPuddles(eye, band, float(range * CELL_SIZE), water);
     if (!drawSnow)return;
@@ -1354,47 +1357,16 @@ void Gabe_DrawSnowAccumulation()
     context->LoadIdentity();
 
     CSnowBatch batch(context, mat);
-    const int edgeX[4] = { 0,1,0,-1 };
-    const int edgeY[4] = { -1,0,1,0 };
-
     for (int dy = -range; dy <= range; ++dy)
-    {
         for (int dx = -range; dx <= range; ++dx)
         {
-            if (dx * dx + dy * dy > range * range)
-                continue;
-            int x = cx + dx, y = cy + dy;
-            const SnowCell& cell = Cell(x, y);
-            if (!Known(cell, x, y, band) || !HasCover(cell, depth))
-                continue;
-
-            int head = StampHead(x, y);
-            int n = Subdivisions(head, dx, dy);
-            DrawCell(batch, cell, depth, n, head);
-
-            // Raised outskirts, including deformed edge profiles.
-            for (int i = 0; i < 4; ++i)
-            {
-                int nx = x + edgeX[i], ny = y + edgeY[i];
-                const SnowCell& neighbor = Cell(nx, ny);
-                if (Known(neighbor, nx, ny, band) && HasCover(neighbor, depth))
-                {
-                    int j = (i + 1) % 4, ni = (i + 3) % 4, nj = (i + 2) % 4;
-                    if (fabsf(cell.corner[i].z - neighbor.corner[ni].z) < 2.0f &&
-                        fabsf(cell.corner[j].z - neighbor.corner[nj].z) < 2.0f)continue;
-                }
-                int next = (i + 1) % 4;
-                Vector delta = cell.corner[next] - cell.corner[i];
-                for (int j = 0; j < n; ++j)
-                {
-                    Vector a = cell.corner[i] + delta * (float(j) / n);
-                    Vector b = cell.corner[i] + delta * (float(j + 1) / n);
-                    batch.Add(BottomAt(cell, a), BottomAt(cell, b),
-                        TopAt(cell, b, depth, head), TopAt(cell, a, depth, head));
-                }
-            }
+            if (dx*dx + dy*dy > range*range) continue;
+            const int x = cx+dx, y = cy+dy;
+            const SnowCell& cell = Cell(x,y);
+            if (!DriftCell(cell,x,y,band)) continue;
+            const int head = StampHead(x,y);
+            DrawCell(batch,cell,depth,Subdivisions(head,dx,dy),head,cx,cy,band,range);
         }
-    }
     batch.Flush();
     context->PopMatrix();
     context->MatrixMode(MATERIAL_VIEW);
@@ -1405,23 +1377,15 @@ void Gabe_DrawSnowAccumulation()
 // to the stock precipitation collision code.
 bool Gabe_SnowHitsCover(const Vector& oldPos, const Vector& newPos)
 {
-    const float depth = gabe_snow_depth.GetFloat();
-    if (!gabe_snow_cover.GetBool() || depth <= 0.04f || newPos.z > oldPos.z)
-        return false;
-
-    int x = (int)floorf(newPos.x / CELL_SIZE);
-    int y = (int)floorf(newPos.y / CELL_SIZE);
-    const SnowCell& cell = Cell(x, y);
-    if (!Known(cell, x, y, s_currentBand) || !HasCover(cell, depth))
-        return false;
-
-    float u = clamp(newPos.x / CELL_SIZE - x, 0.0f, 1.0f);
-    float v = clamp(newPos.y / CELL_SIZE - y, 0.0f, 1.0f);
-    float a = Lerp(u, cell.corner[0].z, cell.corner[1].z);
-    float b = Lerp(u, cell.corner[3].z, cell.corner[2].z);
-    Vector ground(newPos.x, newPos.y, Lerp(v, a, b));
-    float surface = TopAt(cell, ground, depth, StampHead(x, y)).p.z;
-    return oldPos.z >= surface && newPos.z <= surface;
+    const float depth = clamp(gabe_snow_depth.GetFloat(),0.0f,48.0f);
+    if (!gabe_snow_cover.GetBool() || depth <= 0.04f || newPos.z > oldPos.z) return false;
+    const int x = (int)floorf(newPos.x/CELL_SIZE), y = (int)floorf(newPos.y/CELL_SIZE);
+    const SnowCell& cell = Cell(x,y);
+    if (!DriftCell(cell,x,y,s_currentBand)) return false;
+    const Vector ground = GroundAt(cell,clamp(newPos.x/CELL_SIZE-x,0.0f,1.0f),
+                                   clamp(newPos.y/CELL_SIZE-y,0.0f,1.0f));
+    const SnowVertex top = TopAt(cell,ground,depth,StampHead(x,y));
+    return top.signedDepth > 0 && oldPos.z >= top.p.z && newPos.z <= top.p.z;
 }
 
 // Native Source VGUI settings panel. No dependency on a specific spawnmenu
@@ -1778,7 +1742,7 @@ private:
 
 CON_COMMAND(gabe_weather_cloud_debug,"Print cloud sky and material state.")
 {
-    IMaterial *mat=materials->FindMaterial("gabe/weather/cloud_layer",TEXTURE_GROUP_CLIENT_EFFECTS);
+    IMaterial *mat=materials->FindMaterial("gabe/weather/cloud_bottom",TEXTURE_GROUP_CLIENT_EFFECTS);
     Msg("Cloud render %d | coverage %.1f%% | sky Z %.1f | deck Z %.1f | last sky age %.1f sec | material %s | last draw frame %d\n",
         gabe_weather_cloud_render.GetInt(),gabe_weather_clouds.GetFloat(),s_cloudSky,s_cloudDeck,
         gpGlobals->curtime-s_cloudLastSky,(!mat||mat->IsErrorMaterial())?"MISSING":"OK",s_lastDrawFrame);

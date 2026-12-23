@@ -3,7 +3,7 @@
     "revision": 0,
     "rules": [
         {
-            "primary-output": ".\\Release_mod_hl2mp\\weapon_hl2mpbase.obj",
+            "primary-output": ".\\Release_mod_hl2mp\\weapon_hl2mpbase.h.obj.dt.obj",
             "outputs": [
                 ".\\Release_mod_hl2mp\\weapon_hl2mpbase.h.obj.dt.module.json",
                 ".\\Release_mod_hl2mp\\weapon_hl2mpbase.h.obj.dt.d.json",

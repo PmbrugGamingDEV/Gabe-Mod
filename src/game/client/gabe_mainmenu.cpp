@@ -53,15 +53,15 @@ ConVar gabe_menu_sounds(
 
 ConVar gabe_menu_sound_rollover(
     "gabe_menu_sound_rollover",
-    "ui/buttonrollover.wav", FCVAR_ARCHIVE);
+    "ui_hover.wav", FCVAR_ARCHIVE);
 
 ConVar gabe_menu_sound_click(
     "gabe_menu_sound_click",
-    "ui/buttonclick.wav", FCVAR_ARCHIVE);
+    "ui_click.wav", FCVAR_ARCHIVE);
 
 ConVar gabe_menu_sound_release(
     "gabe_menu_sound_release",
-    "ui/buttonclickrelease.wav", FCVAR_ARCHIVE);
+    "common/null.wav", FCVAR_ARCHIVE);
 
 //=========================================================
 // Accent color

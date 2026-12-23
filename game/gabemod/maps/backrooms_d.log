@@ -1,0 +1,210 @@
+
+
+
+materialPath: D:\Steam\steamapps\SourceMods\gabemodplus\materials
+Loading D:\Steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.vmf
+fixing up env_cubemap materials on brush sides...
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...
+Merged 10 detail faces...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.prt...Building visibility clusters...
+done (0)
+Creating default LDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_07*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Creating default HDR cubemaps for env_cubemap using skybox materials:
+   skybox/sky_day01_07*.vmt
+ ! Run buildcubemaps in the engine to get the correct cube maps.
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+done (0) (602367 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 1100 texinfos to 478
+Reduced 17 texdatas to 17 (368 bytes to 368)
+Writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.bsp
+0 seconds elapsed
+
+
+
+12 threads
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.bsp
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.prt
+ 940 portalclusters
+1691 numportals
+0...1...2...3...4...5...6...7...8...9...10Optimized: 471 visible clusters (0.00%)
+Total clusters visible: 257423
+Average clusters visible: 273
+Building PAS...
+Average clusters audible: 374
+visdatasize:170508  compressed from 225600
+writing d:\steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.bsp
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.bsp
+3909 faces
+865582 square feet [124643912.00 square inches]
+0 Displacements
+0 Square Feet [0.00 Square Inches]
+3909 patches before subdivision
+34083 patches after subdivision
+681 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 3781277, max 476
+transfer lists:  28.8 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(292610, 399232, 275545)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(111854, 148303, 87510)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(46390, 59165, 27014)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(18687, 23043, 8674)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(7755, 9186, 2754)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(3181, 3627, 885)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(1319, 1443, 283)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(544, 572, 91)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #9 added RGB(226, 228, 29)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #10 added RGB(93, 90, 9)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #11 added RGB(39, 36, 3)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #12 added RGB(16, 14, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #13 added RGB(7, 6, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #14 added RGB(3, 2, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #15 added RGB(1, 1, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #16 added RGB(0, 0, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0058 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 604 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                 391/1024        18768/49152    (38.2%) 
+brushes               1492/8192        17904/98304    (18.2%) 
+brushsides            8963/65536       71704/524288   (13.7%) 
+planes                 858/65536       17160/1310720  ( 1.3%) 
+vertexes              9796/65536      117552/786432   (14.9%) 
+nodes                 4855/65536      155360/2097152  ( 7.4%) 
+texinfos               478/12288       34416/884736   ( 3.9%) 
+texdata                 17/2048          544/65536    ( 0.8%) 
+dispinfos                0/0               0/0        ( 0.0%) 
+disp_verts               0/0               0/0        ( 0.0%) 
+disp_tris                0/0               0/0        ( 0.0%) 
+disp_lmsamples           0/0               0/0        ( 0.0%) 
+faces                 3909/65536      218904/3670016  ( 6.0%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces             2625/65536      147000/3670016  ( 4.0%) 
+leaves                5247/65536      167904/2097152  ( 8.0%) 
+leaffaces             4412/65536        8824/131072   ( 6.7%) 
+leafbrushes           3646/65536        7292/131072   ( 5.6%) 
+areas                   17/256           136/2048     ( 6.6%) 
+surfedges            28564/512000     114256/2048000  ( 5.6%) 
+edges                18161/256000      72644/1024000  ( 7.1%) 
+LDR worldlights        681/8192        59928/720896   ( 8.3%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            0/32768           0/393216   ( 0.0%) 
+waterstrips            320/32768        3200/327680   ( 1.0%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          6945/65536       13890/131072   (10.6%) 
+cubemapsamples          42/1024          672/16384    ( 4.1%) 
+overlays                16/512          5632/180224   ( 3.1%) 
+LDR lightdata         [variable]      746400/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]      170508/16777216 ( 1.0%) 
+entdata               [variable]      205849/393216   (52.4%) 
+LDR ambient table     5247/65536       20988/262144   ( 8.0%) 
+HDR ambient table     5247/65536       20988/262144   ( 8.0%) 
+LDR leaf ambient     16541/65536      463148/1835008  (25.2%) 
+HDR leaf ambient      5247/65536      146916/1835008  ( 8.0%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/12       ( 8.3%) 
+pakfile               [variable]     3727766/0        ( 0.0%) 
+physics               [variable]      602367/4194304  (14.4%) 
+physics terrain       [variable]           2/1048576  ( 0.0%) 
+
+Level flags = 0
+
+Total triangle count: 10248
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.bsp
+21 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\backrooms_d.bsp
+3909 faces
+865582 square feet [124643912.00 square inches]
+0 Displacements
+0 Square Feet [0.00 Square Inches]
+3909 patches before subdivision
+34083 patches after subdivision
+681 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 3781277, max 476
+transfer lists:  28.8 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(292610, 399232, 275545)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(111854, 148303, 87510)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(46390, 59165, 27014)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(18687, 23043, 8674)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(7755, 9186, 2754)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(3181, 3627, 885)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(1319, 1443, 283)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(544, 572, 91)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #9 added RGB(226, 228, 29)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #10 added RGB(93, 90, 9)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #11 added RGB(39, 36, 3)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #12 added RGB(16, 14, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #13 added RGB(7, 6, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #14 added RGB(3, 2, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #15 added RGB(1, 1, 0)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #16 added RGB(0, 0, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0056 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 604 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                 391/1024        18768/49152    (38.2%) 
+brushes               1492/8192        17904/98304    (18.2%) 
+brushsides            8963/65536       71704/524288   (13.7%) 
+planes                 858/65536       17160/1310720  ( 1.3%) 
+vertexes              9796/65536      117552/786432   (14.9%) 
+nodes                 4855/65536      155360/2097152  ( 7.4%) 
+texinfos               478/12288       34416/884736   ( 3.9%) 
+texdata                 17/2048          544/65536    ( 0.8%) 
+dispinfos                0/0               0/0        ( 0.0%) 
+disp_verts               0/0               0/0        ( 0.0%) 
+disp_tris                0/0               0/0        ( 0.0%) 
+disp_lmsamples           0/0               0/0        ( 0.0%) 
+faces                 3909/65536      218904/3670016  ( 6.0%) 
+hdr faces             3909/65536      218904/3670016  ( 6.0%) 
+origfaces             2625/65536      147000/3670016  ( 4.0%) 
+leaves                5247/65536      167904/2097152  ( 8.0%) 
+leaffaces             4412/65536        8824/131072   ( 6.7%) 
+leafbrushes           3646/65536        7292/131072   ( 5.6%) 
+areas                   17/256           136/2048     ( 6.6%) 
+surfedges            28564/512000     114256/2048000  ( 5.6%) 
+edges                18161/256000      72644/1024000  ( 7.1%) 
+LDR worldlights        681/8192        59928/720896   ( 8.3%) 
+HDR worldlights        681/8192        59928/720896   ( 8.3%) 
+leafwaterdata            0/32768           0/393216   ( 0.0%) 
+waterstrips            320/32768        3200/327680   ( 1.0%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          6945/65536       13890/131072   (10.6%) 
+cubemapsamples          42/1024          672/16384    ( 4.1%) 

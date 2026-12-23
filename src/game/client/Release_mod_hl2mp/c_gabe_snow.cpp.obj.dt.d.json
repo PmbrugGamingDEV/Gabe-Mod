@@ -372,6 +372,9 @@
             "c:\\gabemod\\src\\game\\client\\c_recipientfilter.h",
             "c:\\gabemod\\src\\public\\worldsize.h",
             "c:\\gabemod\\src\\game\\shared\\gabe_snow_shared.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_weather_seasons.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_weather_types.h",
             "c:\\gabemod\\src\\game\\shared\\gabe_snow_math.h",
             "c:\\gabemod\\src\\public\\dlight.h",
             "c:\\gabemod\\src\\public\\iefx.h",
@@ -426,7 +429,11 @@
             "c:\\gabemod\\src\\public\\vgui\\ilocalize.h",
             "c:\\gabemod\\src\\public\\tier1\\ilocalize.h",
             "c:\\gabemod\\src\\public\\vgui_controls\\image.h",
-            "c:\\gabemod\\src\\public\\tier0\\memdbgon.h"
+            "c:\\gabemod\\src\\game\\client\\gabe_snow_drift_math.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+            "c:\\gabemod\\src\\public\\tier0\\memdbgon.h",
+            "c:\\gabemod\\src\\game\\client\\gabe_snow_drift_client.inc",
+            "c:\\gabemod\\src\\game\\client\\gabe_snow_drift_geometry.inc"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

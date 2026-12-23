@@ -2,7 +2,7 @@
 <Project>
   <ProjectOutputs>
     <ProjectOutput>
-      <FullPath>C:\GabeMod\src\game\client\Release_mod_hl2mp\client.dll</FullPath>
+      <FullPath>C:\GabeMod\game\gabemod\bin\x64\client.dll</FullPath>
     </ProjectOutput>
   </ProjectOutputs>
   <ContentFiles />

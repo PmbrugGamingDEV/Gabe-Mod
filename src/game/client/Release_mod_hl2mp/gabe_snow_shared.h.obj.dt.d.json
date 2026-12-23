@@ -152,7 +152,10 @@
             "c:\\gabemod\\src\\public\\tier0\\memdbgon.h",
             "c:\\gabemod\\src\\public\\tier0\\memdbgoff.h",
             "c:\\gabemod\\src\\public\\icvar.h",
-            "c:\\gabemod\\src\\public\\appframework\\iappsystem.h"
+            "c:\\gabemod\\src\\public\\appframework\\iappsystem.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_weather_seasons.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+            "c:\\gabemod\\src\\game\\shared\\gabe_weather_types.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

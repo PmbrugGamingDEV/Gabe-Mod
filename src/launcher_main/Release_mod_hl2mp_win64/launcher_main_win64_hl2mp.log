@@ -1,2 +1,5 @@
-﻿  launcher_main_win64_hl2mp.vcxproj -> C:\GabeMod\src\launcher_main\Release_mod_hl2mp_win64\mod_hl2mp_win64.exe
-  Publishing to ..\..\game
+﻿C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(524,5): warning MSB8004: Output Directory does not end with a trailing slash.  This build instance will add the slash as it is required to allow proper evaluation of the Output Directory.
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1402,5): warning MSB8012: TargetPath(C:\game\gabemod\bin\x64\gabemod_win64.exe) does not match the Linker's OutputFile property value (C:\game\gabemod\bin\x64\mod_hl2mp_win64.exe). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile).
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1404,5): warning MSB8012: TargetName(gabemod_win64) does not match the Linker's OutputFile property value (mod_hl2mp_win64). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile).
+     Creating library ..\..\..\game\gabemod\bin\x64\gabemod_win64.lib and object ..\..\..\game\gabemod\bin\x64\gabemod_win64.exp
+  launcher_main_win64_hl2mp.vcxproj -> C:\game\gabemod\bin\x64\gabemod_win64.exe

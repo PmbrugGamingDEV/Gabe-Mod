@@ -1,7 +1,8 @@
-// Gabe-Mod dynamic weather v8 (seasons and cloud profiles). Compile this file in BOTH DLLs.
+// Gabe-Mod dynamic weather v9 (seasons, cloud profiles and variable wind). Compile this file in BOTH DLLs.
 #include "cbase.h"
 #include "gabe_snow_shared.h"
 #include "gabe_snow_math.h"
+#include "gabe_weather_wind.h"
 #include "igamesystem.h"
 #include "basehlcombatweapon_shared.h"
 #include "in_buttons.h"
@@ -28,7 +29,8 @@ ConVar gabe_snow_meltrate("gabe_snow_meltrate", "0.15", FCVAR_REPLICATED, "Melti
 ConVar gabe_snow_depth("gabe_snow_depth", "0", FCVAR_REPLICATED, "Current undisturbed snow depth.", true, 0, false, 0);
 ConVar gabe_snow_intensity("gabe_snow_intensity", "1.2", FCVAR_REPLICATED, "Snowfall particle multiplier.", true, 0, false, 0);
 ConVar gabe_snow_fallspeed("gabe_snow_fallspeed", "65", FCVAR_REPLICATED, "Snowfall speed.", true, 10, false, 0);
-ConVar gabe_snow_windspeed("gabe_snow_windspeed", "12", FCVAR_REPLICATED, "Snow wind speed.", true, 0, false, 0);
+ConVar gabe_snow_windspeed("gabe_snow_windspeed", "211.2", FCVAR_REPLICATED,
+    "Sustained wind in Source units/sec (17.6 = 1 mph; 2904 = 165 mph).", true, 0, true, GabeWind::MaxUnits);
 ConVar gabe_snow_winddir("gabe_snow_winddir", "0", FCVAR_REPLICATED, "Wind yaw.", true, 0, false, 0);
 ConVar gabe_snow_tracks("gabe_snow_tracks", "1", FCVAR_REPLICATED, "Player/NPC footprint deformation.", true, 0, false, 0);
 ConVar gabe_snow_physics("gabe_snow_physics", "1", FCVAR_REPLICATED, "Physics collision geometry deforms snow.", true, 0, false, 0);
@@ -41,8 +43,13 @@ ConVar gabe_weather_intensity("gabe_weather_intensity", "1", FCVAR_REPLICATED, "
 ConVar gabe_weather_rain_speed("gabe_weather_rain_speed", "600", FCVAR_REPLICATED, "Rain fall speed.", true, 100, false, 0);
 ConVar gabe_weather_hail_speed("gabe_weather_hail_speed", "850", FCVAR_REPLICATED, "Hail fall speed.", true, 200, false, 0);
 ConVar gabe_weather_hail_size("gabe_weather_hail_size", "2", FCVAR_REPLICATED, "Hail diameter in Source units.", true, 0.5, false, 0);
-ConVar gabe_weather_gust("gabe_weather_gust", "0", FCVAR_REPLICATED, "Additional peak wind speed.", true, 0, false, 0);
-ConVar gabe_weather_gust_period("gabe_weather_gust_period", "8", FCVAR_REPLICATED, "Gust cycle seconds.", true, 1, false, 0);
+ConVar gabe_weather_gust("gabe_weather_gust", "0", FCVAR_REPLICATED,
+    "Maximum extra random gust in Source units/sec (17.6 = 1 mph).", true, 0, true, GabeWind::MaxUnits);
+ConVar gabe_weather_gust_period("gabe_weather_gust_period", "8", FCVAR_REPLICATED,
+    "Nominal spacing between randomly timed gusts in seconds.", true, 1, true, 120);
+// Replicate once per map; clients sample the same time-dependent wind field.
+static ConVar gabe_weather_wind_seed("gabe_weather_wind_seed", "1", FCVAR_REPLICATED,
+    "Shared wind pattern seed.", true, 1, true, 1000000);
 ConVar gabe_weather_wind_physics("gabe_weather_wind_physics", "0", FCVAR_REPLICATED, "Apply wind to exposed physics bodies.", true, 0, false, 0);
 ConVar gabe_weather_hail_physics("gabe_weather_hail_physics", "1", FCVAR_REPLICATED, "Server-simulated hail with hull collisions and prop impulses.", true, 0, false, 0);
 ConVar gabe_weather_hail_rate("gabe_weather_hail_rate", "60", FCVAR_REPLICATED, "Physical hail spawn attempts per second at intensity 1.", true, 1, false, 0);
@@ -78,9 +85,41 @@ ConVar gabe_weather_season_current("gabe_weather_season_current", "3", FCVAR_REP
 ConVar gabe_weather_season_eta("gabe_weather_season_eta", "0", FCVAR_REPLICATED,
     "Real seconds until the next season (0 if paused or fixed).", true, 0, false, 0);
 
-// V6: clouds, solid ice and server-authoritative surface patches.
-ConVar gabe_weather_cloud_type("gabe_weather_cloud_type", "-1", FCVAR_REPLICATED,
-    "Cloud type: -1 automatic, 0 cirrus, 1 cumulus, 2 altocumulus, 3 stratocumulus, 4 stratus, 5 nimbostratus, 6 cumulonimbus.", true, -1, true, GABE_CLOUD_COUNT-1);
+ConVar gabe_weather_cloud_type(
+    "gabe_weather_cloud_type", "-1", FCVAR_REPLICATED,
+    "Cloud type:\n"
+    "-1 = Automatic\n"
+    "0 = Cirrus\n"
+    "1 = Cumulus\n"
+    "2 = Altocumulus\n"
+    "3 = Stratocumulus\n"
+    "4 = Stratus\n"
+    "5 = Nimbostratus\n"
+    "6 = Cumulonimbus\n"
+    "7 = Cirrus fibratus\n"
+    "8 = Cirrus uncinus\n"
+    "9 = Cirrus spissatus\n"
+    "10 = Cirrus castellanus\n"
+    "11 = Cirrus floccus\n"
+    "12 = Cirrostratus fibratus\n"
+    "13 = Cirrostratus nebulosus\n"
+    "14 = Cirrocumulus stratiformis\n"
+    "15 = Cirrocumulus lenticularis\n"
+    "16 = Cirrocumulus castellanus\n"
+    "17 = Cirrocumulus floccus\n"
+    "18 = Altocumulus stratiformis\n"
+    "19 = Altocumulus lenticularis\n"
+    "20 = Altocumulus castellanus\n"
+    "21 = Altocumulus floccus\n"
+    "22 = Altocumulus volutus\n"
+    "23 = Altocumulus undulatus\n"
+    "24 = Altocumulus lacunosus\n"
+    "25 = Altostratus translucidus\n"
+    "26 = Altostratus opacus\n"
+    "27 = Altostratus undulatus\n",
+    true, -1, true, GABE_CLOUD_COUNT - 1
+);
+
 ConVar gabe_weather_forecast_kind("gabe_weather_forecast_kind", "0", FCVAR_REPLICATED, "Next detailed weather type.", true, 0, true, GABE_KIND_COUNT-1);
 ConVar gabe_weather_forecast_cloud("gabe_weather_forecast_cloud", "0", FCVAR_REPLICATED, "Next automatic cloud type.", true, 0, true, GABE_CLOUD_COUNT-1);
 ConVar gabe_weather_cloud_render("gabe_weather_cloud_render", "1", FCVAR_REPLICATED, "Draw drifting cloud geometry beneath exposed sky surfaces.", true, 0, false, 0);
@@ -97,14 +136,34 @@ ConVar gabe_weather_puddle_drag("gabe_weather_puddle_drag", "0.18", FCVAR_REPLIC
 ConVar gabe_weather_ice_collision("gabe_weather_ice_collision", "1", FCVAR_REPLICATED, "Create solid frozen water tiles on outdoor BSP water.", true, 0, false, 0);
 ConVar gabe_weather_surface_radius("gabe_weather_surface_radius", "512", FCVAR_REPLICATED, "Radius of surface simulation near active players.", true, 192, false, 0);
 
+ConVar gabe_weather_enabled(
+    "gabe_weather_enabled", "1",
+    FCVAR_REPLICATED | FCVAR_ARCHIVE | FCVAR_NOTIFY,
+    "Master switch for dynamic weather",
+    true, 0, true, 1
+);
 
-int Gabe_WeatherMode() { return gabe_weather_mode.GetInt(); }
-bool Gabe_IsSnowing() { return Gabe_WeatherMode() == GABE_WEATHER_SNOW || (Gabe_WeatherMode() == GABE_WEATHER_LEGACY && gabe_snow.GetBool()); }
+
+int Gabe_WeatherMode() { 
+    if (!Gabe_WeatherEnabled())
+        return GABE_WEATHER_CLEAR; 
+    return gabe_weather_mode.GetInt(); }
+bool Gabe_IsSnowing() {
+    if (!Gabe_WeatherEnabled())
+        return false;
+    return Gabe_WeatherMode() == GABE_WEATHER_SNOW || (Gabe_WeatherMode() == GABE_WEATHER_LEGACY && gabe_snow.GetBool()); }
 Vector Gabe_WeatherWind(float time)
 {
-    Vector wind; AngleVectors(QAngle(0, gabe_snow_winddir.GetFloat(), 0), &wind);
-    float gust = 0.5f + 0.5f * sinf(time * 2.0f * M_PI / gabe_weather_gust_period.GetFloat());
-    return wind * (gabe_snow_windspeed.GetFloat() + gust * gabe_weather_gust.GetFloat());
+    if (!Gabe_WeatherEnabled())
+        return Vector(0, 0, 0);
+
+    const GabeWind::Sample sample = GabeWind::Evaluate(time,
+        gabe_snow_windspeed.GetFloat(), gabe_weather_gust.GetFloat(),
+        gabe_snow_winddir.GetFloat(), gabe_weather_gust_period.GetFloat(),
+        (unsigned int)gabe_weather_wind_seed.GetInt());
+    Vector wind;
+    AngleVectors(QAngle(0, sample.yaw, 0), &wind);
+    return wind * sample.speed;
 }
 
 #ifndef CLIENT_DLL
@@ -763,7 +822,7 @@ public:
                 Publish(t);
                 gabe_weather_forecast.SetValue(m_to.mode);
                 gabe_weather_forecast_storm.SetValue(m_to.storm ? 1 : 0);
-                const int kind = Gabe_WeatherKind(m_to.mode, m_to.storm, m_to.intensity, m_to.clouds, m_to.wind);
+                const int kind = Gabe_WeatherKind(m_to.mode, m_to.storm, m_to.intensity, m_to.clouds, m_to.wind / GabeWind::UnitsPerMph);
                 const int cloud = Gabe_ChooseCloud(m_to.mode, m_to.storm, m_to.clouds, m_to.intensity, m_to.humidity);
                 if (gabe_weather_forecast_kind.GetInt() != kind) gabe_weather_forecast_kind.SetValue(kind);
                 if (gabe_weather_forecast_cloud.GetInt() != cloud) gabe_weather_forecast_cloud.SetValue(cloud);
@@ -854,8 +913,23 @@ private:
         s.humidity = wet ? random->RandomFloat(78, 100) : random->RandomFloat(33, 72);
         s.pressure = wet ? random->RandomFloat(981, 1010) : random->RandomFloat(1012, 1035);
         s.clouds = wet ? random->RandomFloat(78, 100) : random->RandomFloat(5, 55);
-        s.wind = random->RandomFloat(wet ? 9 : 2, s.storm ? 90 : (wet ? 45 : 22)) * profile.windMultiplier;
-        s.gust = (s.storm ? random->RandomFloat(25, 75) : random->RandomFloat(0, wet ? 25 : 6)) * profile.windMultiplier;
+        // Choose sustained wind and gust ranges in mph. Extreme winds are rare.
+        s.wind = random->RandomFloat(wet ? 5 : 1, s.storm ? 55 : (wet ? 28 : 15));
+        s.gust = random->RandomFloat(0, s.storm ? 35 : (wet ? 15 : 6));
+        if (s.storm)
+        {
+            const float severe = random->RandomFloat(0, 1);
+            if (severe < 0.025f)
+            {
+                s.wind = random->RandomFloat(110, 145);
+                s.gust = random->RandomFloat(25, 55);
+            }
+            else if (severe < 0.15f)
+            {
+                s.wind = random->RandomFloat(65, 105);
+                s.gust = random->RandomFloat(15, 45);
+            }
+        }
         // Add distinct forecast regimes without changing precipitation mode IDs.
         // The original particle, surface and achievement logic remains authoritative.
         const float variety = random->RandomFloat(0, 1);
@@ -864,7 +938,7 @@ private:
             if (variety < 0.15f) { s.clouds = random->RandomFloat(2, 16); }
             else if (variety < 0.40f) { s.clouds = random->RandomFloat(20, 56); }
             else if (variety < 0.68f) { s.clouds = random->RandomFloat(76, 100); s.humidity = random->RandomFloat(65, 90); }
-            else if (variety < 0.76f) { s.wind = random->RandomFloat(65, 110); s.gust = random->RandomFloat(35, 75); s.pressure = random->RandomFloat(985, 1005); }
+            else if (variety < 0.72f) { s.wind = random->RandomFloat(45, 80); s.gust = random->RandomFloat(15, 40); s.pressure = random->RandomFloat(985, 1005); }
         }
         else if (!s.storm && s.mode != GABE_WEATHER_HAIL)
         {
@@ -884,12 +958,18 @@ private:
                 s.clouds = random->RandomFloat(88, 100);
                 if (s.mode == GABE_WEATHER_SNOW && variety < 0.52f)
                 {
-                    s.wind = random->RandomFloat(65, 105);
-                    s.gust = random->RandomFloat(35, 65);
+                    s.wind = random->RandomFloat(45, 75);
+                    s.gust = random->RandomFloat(15, 35);
                 }
             }
         }
-        s.dir = AngleNormalizePositive(previous.dir + random->RandomFloat(-65, 65));
+        // State/ConVars remain in engine units. Apply seasonal multipliers
+        // before the hard global limit; the combined sample is also capped.
+        s.wind = clamp(s.wind * profile.windMultiplier * GabeWind::UnitsPerMph,
+                       0.0f, GabeWind::MaxUnits);
+        s.gust = clamp(s.gust * profile.windMultiplier * GabeWind::UnitsPerMph,
+                       0.0f, GabeWind::MaxUnits);
+        s.dir = AngleNormalizePositive(previous.dir + random->RandomFloat(-45, 45));
         return s;
     }
     static float Mix(float a, float b, float t) { return a + (b - a) * t; }
@@ -1290,6 +1370,7 @@ public:
         m_bActive(false), m_lastDepth(0), m_lastTrack(0), m_bodyOffset(0), m_hCursor(NULL) {}
     virtual void LevelInitPostEntity()
     {
+        gabe_weather_wind_seed.SetValue(random->RandomInt(1, 1000000));
         g_WeatherDirector.Init();
         gabe_weather_slush_amount.SetValue(0.0f); gabe_weather_ice_amount.SetValue(0.0f); gabe_weather_puddle_ice.SetValue(0.0f);
         g_hSurface = NULL;
@@ -1334,8 +1415,17 @@ public:
     }
     virtual void FrameUpdatePostEntityThink()
     {
-        if (!m_bActive) return;
+        if (!m_bActive)
+            return;
+
         float now = gpGlobals->curtime;
+
+        if (!Gabe_WeatherEnabled())
+        {
+            m_lastDepth = m_lastTrack = now;
+            return;
+        }
+
         g_WeatherDirector.Tick(now);
         if (g_hHail.Get())g_hHail->UpdateHail(now);
         if (g_hSurface.Get())g_hSurface->Tick(now);
@@ -1419,8 +1509,37 @@ public:
                         {
                             Vector wind = Gabe_WeatherWind(now), vel, angular;
                             obj->GetVelocity(&vel, &angular); vel.z = 0;
-                            Vector force = (wind - vel) * MIN(obj->GetMass(), 100.0f) * 0.15f;
-                            if (wind.LengthSqr() > 1.0f) obj->ApplyForceCenter(force);
+                            const Vector relative = wind - vel;
+                            const float speed = relative.Length();
+                            if (wind.LengthSqr() > 1.0f && speed > 1.0f)
+                            {
+                                // Projected collision area and quadratic relative-air drag.
+                                const Vector dir = relative / speed;
+                                Vector mins, maxs;
+                                const CPhysCollide* collide = obj->GetCollide();
+                                if (collide && physcollision)
+                                    physcollision->CollideGetAABB(&mins, &maxs, collide, pos, ang);
+                                else
+                                {
+                                    const float r = MAX(1.0f, obj->GetSphereRadius());
+                                    mins = pos - Vector(r, r, r);
+                                    maxs = pos + Vector(r, r, r);
+                                }
+                                const Vector extent = maxs - mins;
+                                const float area = clamp(extent.z *
+                                    (fabsf(dir.x) * extent.y + fabsf(dir.y) * extent.x) *
+                                    0.00064516f, 0.001f, 30.0f); // square meters
+                                const float metersPerSec = speed * 0.0254f;
+                                const float forceUnits = 0.5f * 1.225f * area *
+                                    metersPerSec * metersPerSec / 0.0254f;
+                                // Bound acceleration for VPhysics stability.
+                                const float safeForce = MIN(forceUnits, obj->GetMass() * 2500.0f);
+                                if (safeForce > obj->GetMass() * 3.0f)
+                                {
+                                    obj->Wake();
+                                    obj->ApplyForceCenter(dir * safeForce);
+                                }
+                            }
                         }
                     }
                     ++body; --bodyBudget;
@@ -1522,7 +1641,10 @@ CON_COMMAND_F(gabe_snow_set, "Set a server snow parameter (admin only).", FCVAR_
             const bool wasSnowing = Gabe_IsSnowing();
 
             if (vars[i] == &gabe_weather_mode ||
-                vars[i] == &gabe_weather_thunderstorm)
+                vars[i] == &gabe_weather_thunderstorm ||
+                vars[i] == &gabe_snow_windspeed ||
+                vars[i] == &gabe_snow_winddir ||
+                vars[i] == &gabe_weather_gust)
             {
                 gabe_weather_auto.SetValue(0);
             }
@@ -1591,9 +1713,9 @@ static const GabeWeatherWeaponPreset g_WeatherWeaponPresets[] =
     { "Snow",         GABE_WEATHER_SNOW,   -5.0f, 1.2f,  85.0f, 90.0f, 1005.0f,  12.0f,   6.0f, false },
     { "Hail",         GABE_WEATHER_HAIL,    4.0f, 1.5f,  90.0f, 92.0f,  995.0f,  30.0f,  12.0f, false },
     { "Thunderstorm", GABE_WEATHER_RAIN,   16.0f, 2.5f, 100.0f, 98.0f,  985.0f,  60.0f,  45.0f, true },
-    { "Blizzard",     GABE_WEATHER_SNOW,  -18.0f, 3.0f, 100.0f, 95.0f,  985.0f,  90.0f,  55.0f, false },
+    { "Blizzard",     GABE_WEATHER_SNOW,  -18.0f, 3.0f, 100.0f, 95.0f,  985.0f,  65.0f,  35.0f, false },
     { "Hailstorm",    GABE_WEATHER_HAIL,    3.0f, 3.0f, 100.0f, 98.0f,  980.0f,  75.0f,  60.0f, true },
-    { "Windstorm",    GABE_WEATHER_CLEAR,  10.0f, 0.0f,  65.0f, 60.0f,  990.0f, 110.0f,  90.0f, false },
+    { "Windstorm",    GABE_WEATHER_CLEAR,  10.0f, 0.0f,  65.0f, 60.0f,  990.0f,  85.0f,  45.0f, false },
     { "Partly cloudy",GABE_WEATHER_CLEAR,  19.0f, 0.0f,  40.0f, 50.0f, 1020.0f,  10.0f,   5.0f, false },
     { "Overcast",     GABE_WEATHER_CLEAR,  12.0f, 0.0f,  94.0f, 80.0f, 1008.0f,  12.0f,   5.0f, false },
     { "Drizzle",      GABE_WEATHER_RAIN,   10.0f, 0.3f,  75.0f, 90.0f, 1006.0f,   8.0f,   4.0f, false },
@@ -1626,8 +1748,8 @@ static void GabeWeatherWeaponApply(const GabeWeatherWeaponPreset& p)
     gabe_weather_clouds.SetValue(p.clouds);
     gabe_weather_humidity.SetValue(p.humidity);
     gabe_weather_pressure.SetValue(p.pressure);
-    gabe_snow_windspeed.SetValue(p.wind);
-    gabe_weather_gust.SetValue(p.gust);
+    gabe_snow_windspeed.SetValue(p.wind * GabeWind::UnitsPerMph);
+    gabe_weather_gust.SetValue(p.gust * GabeWind::UnitsPerMph);
     gabe_weather_thunderstorm.SetValue(p.storm ? 1 : 0);
     if (p.storm) gabe_weather_lightning.SetValue(1);
 

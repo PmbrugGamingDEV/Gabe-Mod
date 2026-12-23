@@ -3,7 +3,7 @@
     "revision": 0,
     "rules": [
         {
-            "primary-output": ".\\Release_mod_hl2mp\\baseentity.obj",
+            "primary-output": ".\\Release_mod_hl2mp\\baseentity.h.obj.dt.obj",
             "outputs": [
                 ".\\Release_mod_hl2mp\\baseentity.h.obj.dt.module.json",
                 ".\\Release_mod_hl2mp\\baseentity.h.obj.dt.d.json",

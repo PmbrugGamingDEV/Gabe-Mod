@@ -1,0 +1,924 @@
+
+
+
+materialPath: D:\Steam\steamapps\SourceMods\gabemodplus\materials
+Loading D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.vmf
+material "jbtex/bblocksblend" not found.
+Material not found!: JBTEX/BBLOCKSBLEND
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+Patching WVT material: maps/jb_buildingblocks_d/nature/blendcliffgrass001a_wvt_patch
+fixing up env_cubemap materials on brush sides...
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...
+Merged 90 detail faces...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt...Building visibility clusters...
+done (0)
+material "skybox/militia_hdrrt" not found.
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+done (0) (175600 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 1673 texinfos to 787
+Reduced 75 texdatas to 65 (3869 bytes to 3516)
+Writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+12 threads
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt
+ 467 portalclusters
+1292 numportals
+0...1...2...3...4...5...6...7...8...9...10Optimized: 2537 visible clusters (0.00%)
+Total clusters visible: 200464
+Average clusters visible: 429
+Building PAS...
+Average clusters audible: 467
+visdatasize:58989  compressed from 59776
+writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3315 faces
+1 degenerate faces
+4904449 square feet [706240704.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3314 patches before subdivision
+32356 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7289881, max 1197
+transfer lists:  55.6 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(95012, 102849, 68986)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(9639, 11380, 7081)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1340, 1532, 887)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(283, 308, 161)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(54, 56, 27)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(12, 12, 5)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 2, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0058 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                388/8192         4656/98304    ( 4.7%) 
+brushsides            2888/65536       23104/524288   ( 4.4%) 
+planes                4264/65536       85280/1310720  ( 6.5%) 
+vertexes              5015/65536       60180/786432   ( 7.7%) 
+nodes                 2123/65536       67936/2097152  ( 3.2%) 
+texinfos               787/12288       56664/884736   ( 6.4%) 
+texdata                 65/2048         2080/65536    ( 3.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3315/65536      185640/3670016  ( 5.1%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces             1608/65536       90048/3670016  ( 2.5%) 
+leaves                2200/65536       70400/2097152  ( 3.4%) 
+leaffaces             3632/65536        7264/131072   ( 5.5%) 
+leafbrushes           1333/65536        2666/131072   ( 2.0%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            21747/512000      86988/2048000  ( 4.2%) 
+edges                11514/256000      46056/1024000  ( 4.5%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            213/32768        2130/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3252/65536        6504/131072   ( 5.0%) 
+cubemapsamples          56/1024          896/16384    ( 5.5%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2599476/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]       58989/16777216 ( 0.4%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2200/65536        8800/262144   ( 3.4%) 
+HDR ambient table     2200/65536        8800/262144   ( 3.4%) 
+LDR leaf ambient      5332/65536      149296/1835008  ( 8.1%) 
+HDR leaf ambient      2200/65536       61600/1835008  ( 3.4%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]       19186/0        ( 0.0%) 
+physics               [variable]      175600/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 8684
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+5 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3315 faces
+1 degenerate faces
+4904449 square feet [706240704.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3314 patches before subdivision
+32356 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7289881, max 1197
+transfer lists:  55.6 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(95012, 102849, 68986)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(9639, 11380, 7081)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1340, 1532, 887)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(283, 308, 161)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(54, 56, 27)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(12, 12, 5)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 2, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0072 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                388/8192         4656/98304    ( 4.7%) 
+brushsides            2888/65536       23104/524288   ( 4.4%) 
+planes                4264/65536       85280/1310720  ( 6.5%) 
+vertexes              5015/65536       60180/786432   ( 7.7%) 
+nodes                 2123/65536       67936/2097152  ( 3.2%) 
+texinfos               787/12288       56664/884736   ( 6.4%) 
+texdata                 65/2048         2080/65536    ( 3.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3315/65536      185640/3670016  ( 5.1%) 
+hdr faces             3315/65536      185640/3670016  ( 5.1%) 
+origfaces             1608/65536       90048/3670016  ( 2.5%) 
+leaves                2200/65536       70400/2097152  ( 3.4%) 
+leaffaces             3632/65536        7264/131072   ( 5.5%) 
+leafbrushes           1333/65536        2666/131072   ( 2.0%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            21747/512000      86988/2048000  ( 4.2%) 
+edges                11514/256000      46056/1024000  ( 4.5%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          4/8192          352/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            213/32768        2130/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3252/65536        6504/131072   ( 5.0%) 
+cubemapsamples          56/1024          896/16384    ( 5.5%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2599476/0        ( 0.0%) 
+HDR lightdata         [variable]     2599476/0        ( 0.0%) 
+visdata               [variable]       58989/16777216 ( 0.4%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2200/65536        8800/262144   ( 3.4%) 
+HDR ambient table     2200/65536        8800/262144   ( 3.4%) 
+LDR leaf ambient      5332/65536      149296/1835008  ( 8.1%) 
+HDR leaf ambient      5332/65536      149296/1835008  ( 8.1%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]       19186/0        ( 0.0%) 
+physics               [variable]      175600/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 8684
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+5 seconds elapsed
+
+
+
+materialPath: D:\Steam\steamapps\SourceMods\gabemodplus\materials
+Loading D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.vmf
+material "jbtex/bblocksblend" not found.
+Material not found!: JBTEX/BBLOCKSBLEND
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+Patching WVT material: maps/jb_buildingblocks_d/nature/blendcliffgrass001a_wvt_patch
+fixing up env_cubemap materials on brush sides...
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...
+Merged 90 detail faces...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt...Building visibility clusters...
+done (0)
+material "skybox/militia_hdrrt" not found.
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+done (0) (175896 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 1673 texinfos to 788
+Reduced 75 texdatas to 65 (3869 bytes to 3516)
+Writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+12 threads
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt
+ 623 portalclusters
+1718 numportals
+0...1...2...3...4...5...6...7...8...9...10Optimized: 21155 visible clusters (0.00%)
+Total clusters visible: 300890
+Average clusters visible: 482
+Building PAS...
+Average clusters audible: 623
+visdatasize:102922  compressed from 99680
+writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3503 faces
+1 degenerate faces
+5260115 square feet [757456576.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3502 patches before subdivision
+32990 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7307260, max 1201
+transfer lists:  55.7 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(95087, 102928, 69061)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(9643, 11386, 7087)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1340, 1532, 888)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(283, 307, 161)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(54, 56, 27)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(12, 12, 5)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 2, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0061 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                389/8192         4668/98304    ( 4.7%) 
+brushsides            2894/65536       23152/524288   ( 4.4%) 
+planes                4272/65536       85440/1310720  ( 6.5%) 
+vertexes              5247/65536       62964/786432   ( 8.0%) 
+nodes                 2332/65536       74624/2097152  ( 3.6%) 
+texinfos               788/12288       56736/884736   ( 6.4%) 
+texdata                 65/2048         2080/65536    ( 3.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3503/65536      196168/3670016  ( 5.3%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces             1622/65536       90832/3670016  ( 2.5%) 
+leaves                2409/65536       77088/2097152  ( 3.7%) 
+leaffaces             3956/65536        7912/131072   ( 6.0%) 
+leafbrushes           1363/65536        2726/131072   ( 2.1%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            22541/512000      90164/2048000  ( 4.4%) 
+edges                11963/256000      47852/1024000  ( 4.7%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            226/32768        2260/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3471/65536        6942/131072   ( 5.3%) 
+cubemapsamples          56/1024          896/16384    ( 5.5%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2616448/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]      102922/16777216 ( 0.6%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+HDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+LDR leaf ambient      5805/65536      162540/1835008  ( 8.9%) 
+HDR leaf ambient      2409/65536       67452/1835008  ( 3.7%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]       19186/0        ( 0.0%) 
+physics               [variable]      175896/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 9043
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+6 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3503 faces
+1 degenerate faces
+5260115 square feet [757456576.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3502 patches before subdivision
+32990 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7307260, max 1201
+transfer lists:  55.7 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(95087, 102928, 69061)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(9643, 11386, 7087)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1340, 1532, 888)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(283, 307, 161)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(54, 56, 27)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(12, 12, 5)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 2, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0090 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                389/8192         4668/98304    ( 4.7%) 
+brushsides            2894/65536       23152/524288   ( 4.4%) 
+planes                4272/65536       85440/1310720  ( 6.5%) 
+vertexes              5247/65536       62964/786432   ( 8.0%) 
+nodes                 2332/65536       74624/2097152  ( 3.6%) 
+texinfos               788/12288       56736/884736   ( 6.4%) 
+texdata                 65/2048         2080/65536    ( 3.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3503/65536      196168/3670016  ( 5.3%) 
+hdr faces             3503/65536      196168/3670016  ( 5.3%) 
+origfaces             1622/65536       90832/3670016  ( 2.5%) 
+leaves                2409/65536       77088/2097152  ( 3.7%) 
+leaffaces             3956/65536        7912/131072   ( 6.0%) 
+leafbrushes           1363/65536        2726/131072   ( 2.1%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            22541/512000      90164/2048000  ( 4.4%) 
+edges                11963/256000      47852/1024000  ( 4.7%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          4/8192          352/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            226/32768        2260/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3471/65536        6942/131072   ( 5.3%) 
+cubemapsamples          56/1024          896/16384    ( 5.5%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2616448/0        ( 0.0%) 
+HDR lightdata         [variable]     2616448/0        ( 0.0%) 
+visdata               [variable]      102922/16777216 ( 0.6%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+HDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+LDR leaf ambient      5805/65536      162540/1835008  ( 8.9%) 
+HDR leaf ambient      5805/65536      162540/1835008  ( 8.9%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]       19186/0        ( 0.0%) 
+physics               [variable]      175896/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 9043
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+6 seconds elapsed
+
+
+
+materialPath: D:\Steam\steamapps\SourceMods\gabemodplus\materials
+Loading D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.vmf
+material "jbtex/bblocksblend" not found.
+Material not found!: JBTEX/BBLOCKSBLEND
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+Patching WVT material: maps/jb_buildingblocks_d/nature/blendcliffgrass001a_wvt_patch
+fixing up env_cubemap materials on brush sides...
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...
+Merged 96 detail faces...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt...Building visibility clusters...
+done (0)
+material "skybox/militia_hdrrt" not found.
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+done (0) (175896 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 1392 texinfos to 658
+Reduced 28 texdatas to 24 (783 bytes to 583)
+Writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+12 threads
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt
+ 623 portalclusters
+1718 numportals
+0...1...2...3...4...5...6...7...8...9...10Optimized: 21155 visible clusters (0.00%)
+Total clusters visible: 300890
+Average clusters visible: 482
+Building PAS...
+Average clusters audible: 623
+visdatasize:102922  compressed from 99680
+writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3499 faces
+1 degenerate faces
+5260115 square feet [757456576.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3498 patches before subdivision
+32978 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7297813, max 1201
+transfer lists:  55.7 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(95005, 102832, 68979)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(9634, 11373, 7079)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1339, 1531, 887)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(283, 307, 161)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(54, 56, 27)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(12, 12, 5)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 2, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0060 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                389/8192         4668/98304    ( 4.7%) 
+brushsides            2894/65536       23152/524288   ( 4.4%) 
+planes                4272/65536       85440/1310720  ( 6.5%) 
+vertexes              5247/65536       62964/786432   ( 8.0%) 
+nodes                 2332/65536       74624/2097152  ( 3.6%) 
+texinfos               658/12288       47376/884736   ( 5.4%) 
+texdata                 24/2048          768/65536    ( 1.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3499/65536      195944/3670016  ( 5.3%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces             1619/65536       90664/3670016  ( 2.5%) 
+leaves                2409/65536       77088/2097152  ( 3.7%) 
+leaffaces             3952/65536        7904/131072   ( 6.0%) 
+leafbrushes           1363/65536        2726/131072   ( 2.1%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            22518/512000      90072/2048000  ( 4.4%) 
+edges                11952/256000      47808/1024000  ( 4.7%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            229/32768        2290/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3507/65536        7014/131072   ( 5.4%) 
+cubemapsamples           0/1024            0/16384    ( 0.0%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2616224/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]      102922/16777216 ( 0.6%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+HDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+LDR leaf ambient      5804/65536      162512/1835008  ( 8.9%) 
+HDR leaf ambient      2409/65536       67452/1835008  ( 3.7%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]        1281/0        ( 0.0%) 
+physics               [variable]      175896/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 9040
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+6 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3499 faces
+1 degenerate faces
+5260115 square feet [757456576.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3498 patches before subdivision
+32978 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7297813, max 1201
+transfer lists:  55.7 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(95005, 102832, 68979)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(9634, 11373, 7079)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1339, 1531, 887)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(283, 307, 161)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(54, 56, 27)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(12, 12, 5)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 2, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(1, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0078 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                389/8192         4668/98304    ( 4.7%) 
+brushsides            2894/65536       23152/524288   ( 4.4%) 
+planes                4272/65536       85440/1310720  ( 6.5%) 
+vertexes              5247/65536       62964/786432   ( 8.0%) 
+nodes                 2332/65536       74624/2097152  ( 3.6%) 
+texinfos               658/12288       47376/884736   ( 5.4%) 
+texdata                 24/2048          768/65536    ( 1.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3499/65536      195944/3670016  ( 5.3%) 
+hdr faces             3499/65536      195944/3670016  ( 5.3%) 
+origfaces             1619/65536       90664/3670016  ( 2.5%) 
+leaves                2409/65536       77088/2097152  ( 3.7%) 
+leaffaces             3952/65536        7904/131072   ( 6.0%) 
+leafbrushes           1363/65536        2726/131072   ( 2.1%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            22518/512000      90072/2048000  ( 4.4%) 
+edges                11952/256000      47808/1024000  ( 4.7%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          4/8192          352/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            229/32768        2290/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3507/65536        7014/131072   ( 5.4%) 
+cubemapsamples           0/1024            0/16384    ( 0.0%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2616224/0        ( 0.0%) 
+HDR lightdata         [variable]     2616224/0        ( 0.0%) 
+visdata               [variable]      102922/16777216 ( 0.6%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+HDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+LDR leaf ambient      5804/65536      162512/1835008  ( 8.9%) 
+HDR leaf ambient      5804/65536      162512/1835008  ( 8.9%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]        1281/0        ( 0.0%) 
+physics               [variable]      175896/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 9040
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+6 seconds elapsed
+
+
+
+materialPath: D:\Steam\steamapps\SourceMods\gabemodplus\materials
+Loading D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.vmf
+material "jbtex/bblocksblend" not found.
+Material not found!: JBTEX/BBLOCKSBLEND
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/dev/dev_tvmonitor1a.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+Patching WVT material: maps/jb_buildingblocks_d/nature/blendcliffgrass001a_wvt_patch
+fixing up env_cubemap materials on brush sides...
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+KeyValues Error: LoadFromBuffer: missing { in file materials/DEV/DEV_TVMONITOR1A.vmt
+(*UnlitTwoTexture*), (*Proxies*), (*TextureTransform*), 
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...
+Merged 96 detail faces...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt...Building visibility clusters...
+done (0)
+material "skybox/militia_hdrrt" not found.
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Can't load skybox file skybox/militia_hdr to build the default cubemap!
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Displacement Alpha : 0...1...2...3...4...5...6...7...8...9...10
+Building Physics collision data...
+done (0) (175896 bytes)
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 1395 texinfos to 661
+Reduced 29 texdatas to 25 (809 bytes to 609)
+Writing D:\Steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+12 threads
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+reading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.prt
+ 623 portalclusters
+1718 numportals
+0...1...2...3...4...5...6...7...8...9...10Optimized: 21155 visible clusters (0.00%)
+Total clusters visible: 300890
+Average clusters visible: 482
+Building PAS...
+Average clusters audible: 623
+visdatasize:102922  compressed from 99680
+writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+0 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3499 faces
+1 degenerate faces
+5260115 square feet [757456576.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3498 patches before subdivision
+32978 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7688721, max 1201
+transfer lists:  58.7 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(59073, 65401, 41777)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(10839, 13481, 8153)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1550, 2045, 1203)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(296, 400, 226)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(52, 72, 40)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(11, 15, 8)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 3, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(0, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0064 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                389/8192         4668/98304    ( 4.7%) 
+brushsides            2894/65536       23152/524288   ( 4.4%) 
+planes                4272/65536       85440/1310720  ( 6.5%) 
+vertexes              5247/65536       62964/786432   ( 8.0%) 
+nodes                 2332/65536       74624/2097152  ( 3.6%) 
+texinfos               661/12288       47592/884736   ( 5.4%) 
+texdata                 25/2048          800/65536    ( 1.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3499/65536      195944/3670016  ( 5.3%) 
+hdr faces                0/65536           0/3670016  ( 0.0%) 
+origfaces             1619/65536       90664/3670016  ( 2.5%) 
+leaves                2409/65536       77088/2097152  ( 3.7%) 
+leaffaces             3952/65536        7904/131072   ( 6.0%) 
+leafbrushes           1363/65536        2726/131072   ( 2.1%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            22518/512000      90072/2048000  ( 4.4%) 
+edges                11952/256000      47808/1024000  ( 4.7%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          0/8192            0/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            229/32768        2290/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3507/65536        7014/131072   ( 5.4%) 
+cubemapsamples           0/1024            0/16384    ( 0.0%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2616224/0        ( 0.0%) 
+HDR lightdata         [variable]           0/0        ( 0.0%) 
+visdata               [variable]      102922/16777216 ( 0.6%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+HDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+LDR leaf ambient      7305/65536      204540/1835008  (11.1%) 
+HDR leaf ambient      2409/65536       67452/1835008  ( 3.7%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]        1281/0        ( 0.0%) 
+physics               [variable]      175896/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 9040
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+4 seconds elapsed
+
+
+
+[Reading texlights from 'lights.rad']
+[45 texlights parsed from 'lights.rad']
+
+Loading d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+3499 faces
+1 degenerate faces
+5260115 square feet [757456576.00 square inches]
+29 Displacements
+395880 Square Feet [57006744.00 Square Inches]
+3498 patches before subdivision
+32978 patches after subdivision
+4 direct lights
+0...1...2...3...4...5...6...7...8...9...100...1...2...3...4...5...6...7...8...9...10transfers 7688721, max 1201
+transfer lists:  58.7 megs
+0...1...2...3...4...5...6...7...8...9...10	Bounce #1 added RGB(59073, 65401, 41777)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #2 added RGB(10839, 13481, 8153)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #3 added RGB(1550, 2045, 1203)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #4 added RGB(296, 400, 226)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #5 added RGB(52, 72, 40)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #6 added RGB(11, 15, 8)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #7 added RGB(2, 3, 1)
+0...1...2...3...4...5...6...7...8...9...10	Bounce #8 added RGB(0, 1, 0)
+Build Patch/Sample Hash Table(s).....Done<0.0077 sec>
+0...1...2...3...4...5...6...7...8...9...10FinalLightFace Done
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+0...1...2...3...4...5...6...7...8...9...10Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Memory / Maxmem  Fullness 
+------------       ---------------  ---------------  -------- 
+models                  76/1024         3648/49152    ( 7.4%) 
+brushes                389/8192         4668/98304    ( 4.7%) 
+brushsides            2894/65536       23152/524288   ( 4.4%) 
+planes                4272/65536       85440/1310720  ( 6.5%) 
+vertexes              5247/65536       62964/786432   ( 8.0%) 
+nodes                 2332/65536       74624/2097152  ( 3.6%) 
+texinfos               661/12288       47592/884736   ( 5.4%) 
+texdata                 25/2048          800/65536    ( 1.2%) 
+dispinfos               29/0            5104/0        ( 0.0%) 
+disp_verts            2341/0           46820/0        ( 0.0%) 
+disp_tris             3808/0            7616/0        ( 0.0%) 
+disp_lmsamples      173956/0          173956/0        ( 0.0%) 
+faces                 3499/65536      195944/3670016  ( 5.3%) 
+hdr faces             3499/65536      195944/3670016  ( 5.3%) 
+origfaces             1619/65536       90664/3670016  ( 2.5%) 
+leaves                2409/65536       77088/2097152  ( 3.7%) 
+leaffaces             3952/65536        7904/131072   ( 6.0%) 
+leafbrushes           1363/65536        2726/131072   ( 2.1%) 
+areas                    2/256            16/2048     ( 0.8%) 
+surfedges            22518/512000      90072/2048000  ( 4.4%) 
+edges                11952/256000      47808/1024000  ( 4.7%) 
+LDR worldlights          4/8192          352/720896   ( 0.0%) 
+HDR worldlights          4/8192          352/720896   ( 0.0%) 
+leafwaterdata            1/32768          12/393216   ( 0.0%) 
+waterstrips            229/32768        2290/327680   ( 0.7%) 
+waterverts               0/65536           0/786432   ( 0.0%) 
+waterindices          3507/65536        7014/131072   ( 5.4%) 
+cubemapsamples           0/1024            0/16384    ( 0.0%) 
+overlays                 0/512             0/180224   ( 0.0%) 
+LDR lightdata         [variable]     2616224/0        ( 0.0%) 
+HDR lightdata         [variable]     2616224/0        ( 0.0%) 
+visdata               [variable]      102922/16777216 ( 0.6%) 
+entdata               [variable]      120692/393216   (30.7%) 
+LDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+HDR ambient table     2409/65536        9636/262144   ( 3.7%) 
+LDR leaf ambient      7305/65536      204540/1835008  (11.1%) 
+HDR leaf ambient      7305/65536      204540/1835008  (11.1%) 
+occluders                0/0               0/0        ( 0.0%) 
+occluder polygons        0/0               0/0        ( 0.0%) 
+occluder vert ind        0/0               0/0        ( 0.0%) 
+detail props          [variable]           1/12       ( 8.3%) 
+static props          [variable]           1/7366     ( 0.0%) 
+pakfile               [variable]        1281/0        ( 0.0%) 
+physics               [variable]      175896/4194304  ( 4.2%) 
+physics terrain       [variable]        9945/1048576  ( 0.9%) 
+
+Level flags = 0
+
+Total triangle count: 9040
+Writing d:\steam\steamapps\sourcemods\gabemodplus\maps\jb_buildingblocks_d.bsp
+4 seconds elapsed

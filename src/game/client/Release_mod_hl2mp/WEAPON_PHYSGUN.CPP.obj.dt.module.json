@@ -3,7 +3,7 @@
     "revision": 0,
     "rules": [
         {
-            "primary-output": ".\\Release_mod_hl2mp\\WEAPON_PHYSGUN.obj",
+            "primary-output": ".\\Release_mod_hl2mp\\WEAPON_PHYSGUN.CPP.obj.dt.obj",
             "outputs": [
                 ".\\Release_mod_hl2mp\\WEAPON_PHYSGUN.CPP.obj.dt.module.json",
                 ".\\Release_mod_hl2mp\\WEAPON_PHYSGUN.CPP.obj.dt.d.json",

@@ -2090,6 +2090,9 @@
     <ClInclude Include="..\shared\gabe_addons.h">
       <Filter>Source Files\Gabe Mod Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\shared\gabe_weather_wind.h">
+      <Filter>Source Files\Gabe Mod Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="mp3player.cpp">

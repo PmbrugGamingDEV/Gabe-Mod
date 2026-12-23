@@ -3,7 +3,7 @@
     "revision": 0,
     "rules": [
         {
-            "primary-output": ".\\Release_mod_hl2mp\\c_effects.obj",
+            "primary-output": ".\\Release_mod_hl2mp\\c_effects.cpp.obj.dt.obj",
             "outputs": [
                 ".\\Release_mod_hl2mp\\c_effects.cpp.obj.dt.module.json",
                 ".\\Release_mod_hl2mp\\c_effects.cpp.obj.dt.d.json",

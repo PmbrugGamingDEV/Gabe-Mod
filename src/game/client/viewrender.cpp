@@ -81,6 +81,7 @@
 #include "C_Env_Projected_Texture.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+#include "gabe_weather_atmosphere.h"
 #include "tier0/memdbgon.h"
 
 
@@ -949,6 +950,7 @@ CViewRender::CViewRender()
 //-----------------------------------------------------------------------------
 void CViewRender::LevelShutdown( void )
 {
+	GabeResetAtmosphere();
 	g_pScreenSpaceEffects->ShutdownScreenSpaceEffects();
 	g_CurrentViewID = VIEW_NONE;
 
@@ -1385,6 +1387,13 @@ bool CViewRender::UpdateShadowDepthTexture( ITexture *pRenderTarget, ITexture *p
 //-----------------------------------------------------------------------------
 // Purpose: Renders world and all entities, etc.
 //-----------------------------------------------------------------------------
+// Evaluated map fog is also needed for the later custom weather pass.
+static void GetFogColor(fogparams_t *pFogParams,float *pColor);
+static float GetFogStart(fogparams_t *pFogParams);
+static float GetFogEnd(fogparams_t *pFogParams);
+static bool GetFogEnable(fogparams_t *pFogParams);
+static float GetFogMaxDensity(fogparams_t *pFogParams);
+
 void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxVisible, const CViewSetup &viewRender, 
 								int nClearFlags, view_id_t viewID, bool bDrawViewModel, int baseDrawFlags, ViewCustomVisibility_t *pCustomVisibility )
 {
@@ -1449,8 +1458,24 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 		PixelVisibility_EndCurrentView();
 	}
 
-	// Draw rain..
-	DrawPrecipitation();
+    // The custom weather meshes are submitted after DisableFog().
+    // Restore precipitation haze for that pass, then disable it again.
+    bool weatherFog=false;
+    if(viewID==VIEW_MAIN && !fog_override.GetBool() && !building_cubemaps.GetBool() &&
+        cl_leveloverview.GetFloat()<=0 && g_pClientMode->ShouldDrawFog() &&
+        !(enginetrace->GetPointContents(viewRender.origin)&(CONTENTS_WATER|CONTENTS_SLIME)))
+    {
+        CMatRenderContextPtr weatherContext(materials);
+        C_BasePlayer* local=C_BasePlayer::GetLocalPlayer();
+        fogparams_t* nativeFog=local?local->GetFogParams():NULL;
+        const bool native=GetFogEnable(nativeFog);
+        float color[3]={0,0,0};
+        if(native)GetFogColor(nativeFog,color);
+        weatherFog=GabeAtmosphereApplyFog(weatherContext,native,color,GetFogStart(nativeFog),
+            GetFogEnd(nativeFog),GetFogMaxDensity(nativeFog),1.0f);
+    }
+    DrawPrecipitation();
+    if(weatherFog)DisableFog();
 
 	// Make sure sound doesn't stutter
 	engine->Sound_ExtraUpdate();
@@ -2092,6 +2117,8 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 		// clear happens here probably
 		SetupMain3DView( viewRender, nClearFlags );
+		if ( !building_cubemaps.GetBool() )
+			GabeUpdateAtmosphere( viewRender.origin );
 			 	  
 		bool bDrew3dSkybox = false;
 		SkyboxVisibility_t nSkyboxVisible = SKYBOX_NOT_VISIBLE;
@@ -2207,6 +2234,19 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 		}
 
 		PerformScreenSpaceEffects( 0, 0, viewRender.width, viewRender.height );
+        // Weather exposure is applied after scene effects, before the HUD.
+        // Works in LDR/HDR without overwriting map lightstyles.
+        if (!building_cubemaps.GetBool() && gabe_weather_darkness.GetFloat()>0 &&
+            !(enginetrace->GetPointContents(viewRender.origin)&(CONTENTS_WATER|CONTENTS_SLIME)))
+        {
+            const int alpha=(int)(GabeAtmosphere::Clamp(s_gabeAtmosphere.darkness,0,0.65f)*255);
+            if(alpha>0)
+            {
+                byte shade[4]={0,0,0,(byte)alpha};
+                render->ViewDrawFade(shade,m_TranslucentSingleColor);
+            }
+        }
+
 
 		if ( g_pMaterialSystemHardwareConfig->GetHDRType() == HDR_TYPE_INTEGER )
 		{
@@ -4717,6 +4757,20 @@ void CRendering3dView::EnableWorldFog( void )
 		pFogParams = pbp->GetFogParams();
 	}
 
+    // Blend precipitation haze with the evaluated map fog instead of
+    // overriding fog controller entities or changing far-Z clipping.
+    if (!fog_override.GetBool() && !building_cubemaps.GetBool() &&
+        cl_leveloverview.GetFloat()<=0 && g_pClientMode->ShouldDrawFog() &&
+        CurrentViewID()!=VIEW_MONITOR &&
+        !(enginetrace->GetPointContents(origin)&(CONTENTS_WATER|CONTENTS_SLIME)))
+    {
+        const bool native=GetFogEnable(pFogParams);
+        float color[3]={0,0,0};
+        if(native)GetFogColor(pFogParams,color);
+        if(GabeAtmosphereApplyFog(pRenderContext,native,color,GetFogStart(pFogParams),
+            GetFogEnd(pFogParams),GetFogMaxDensity(pFogParams),1.0f))return;
+    }
+
 	if( GetFogEnable( pFogParams ) )
 	{
 		float fogColor[3];
@@ -4813,6 +4867,18 @@ void CSkyboxView::Enable3dSkyboxFog( void )
 	CPlayerLocalData	*local		= &pbp->m_Local;
 
 	CMatRenderContextPtr pRenderContext( materials );
+
+    if (!fog_override.GetBool() && !building_cubemaps.GetBool() &&
+        cl_leveloverview.GetFloat()<=0 && g_pClientMode->ShouldDrawFog() &&
+        CurrentViewID()!=VIEW_MONITOR)
+    {
+        const bool native=GetSkyboxFogEnable();
+        float color[3]={0,0,0};
+        if(native)GetSkyboxFogColor(color);
+        const float scale=local->m_skybox3d.scale>0?1.0f/local->m_skybox3d.scale:1.0f;
+        if(GabeAtmosphereApplyFog(pRenderContext,native,color,GetSkyboxFogStart(),
+            GetSkyboxFogEnd(),GetSkyboxFogMaxDensity(),scale))return;
+    }
 
 	if( GetSkyboxFogEnable() )
 	{

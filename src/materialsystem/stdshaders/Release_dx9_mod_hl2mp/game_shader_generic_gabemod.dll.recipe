@@ -2,7 +2,7 @@
 <Project>
   <ProjectOutputs>
     <ProjectOutput>
-      <FullPath>C:\GabeMod\src\materialsystem\stdshaders\Release_dx9_mod_hl2mp\game_shader_generic_gabemod.dll</FullPath>
+      <FullPath>C:\GabeMod\game\gabemod\bin\x64\game_shader_generic_gabemod.dll</FullPath>
     </ProjectOutput>
   </ProjectOutputs>
   <ContentFiles />

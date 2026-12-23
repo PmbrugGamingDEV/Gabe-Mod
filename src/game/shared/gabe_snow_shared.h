@@ -17,6 +17,13 @@ extern ConVar gabe_snow_fallspeed, gabe_snow_windspeed, gabe_snow_winddir;
 extern ConVar gabe_snow_tracks, gabe_snow_physics, gabe_snow_footsteps, gabe_snow_refill;
 extern ConVar gabe_snow_melt_when_off;
 
+extern ConVar gabe_weather_enabled;
+
+inline bool Gabe_WeatherEnabled()
+{
+    return gabe_weather_enabled.GetBool();
+}
+
 extern ConVar gabe_weather_mode, gabe_weather_intensity, gabe_weather_rain_speed;
 extern ConVar gabe_weather_season, gabe_weather_season_length, gabe_weather_season_shoulder_length;
 extern ConVar gabe_weather_season_current, gabe_weather_season_eta;

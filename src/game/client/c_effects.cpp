@@ -75,6 +75,7 @@ ConVar r_RainProfile("r_RainProfile", "0", FCVAR_CHEAT, "Enable/disable rain pro
 CLIENTEFFECT_REGISTER_BEGIN(PrecachePrecipitation)
 CLIENTEFFECT_MATERIAL("particle/rain")
 CLIENTEFFECT_MATERIAL("particle/snow")
+CLIENTEFFECT_MATERIAL("gabe/weather/precip_geometry")
 CLIENTEFFECT_REGISTER_END()
 
 //-----------------------------------------------------------------------------
@@ -258,8 +259,12 @@ static ConVar r_SnowRayEnable("r_SnowRayEnable", "1", FCVAR_CHEAT, "Snow.");
 
 void DrawPrecipitation()
 {
+	if (!Gabe_WeatherEnabled())
+		return;
+
 	s_gabeDrawFrame = gpGlobals->framecount;
 	Gabe_DrawSnowAccumulation();
+
 	for (int i = 0; i < g_Precipitations.Count(); i++)
 	{
 		g_Precipitations[i]->Render();
@@ -372,6 +377,12 @@ inline bool CClient_Precipitation::SimulateRain(CPrecipitationParticle* pParticl
 			return false;
 		}
 	}
+    if(m_bGlobalWeather)
+    {
+        const float response=MIN(dt*2.4f/MAX(0.5f,pParticle->m_Mass),1.0f);
+        for(int i=0;i<2;++i)pParticle->m_Velocity[i]+=(s_WindVector[i]-pParticle->m_Velocity[i])*response;
+    }
+    else
 	// wind blows rain around
 	for (int i = 0; i < 2; i++)
 	{
@@ -434,8 +445,20 @@ inline bool CClient_Precipitation::SimulateSnow(CPrecipitationParticle* pParticl
 			if (Gabe_SnowHitsCover(oldPos, pParticle->m_Pos) ||
 				!IsInAir(pParticle->m_Pos))
 				return false;
+            trace_t solid;
+            UTIL_TraceLine(oldPos,pParticle->m_Pos,MASK_SOLID_BRUSHONLY,NULL,COLLISION_GROUP_NONE,&solid);
+            if(solid.startsolid||solid.fraction<1.0f)return false;
 		}
 
+        if(m_bGlobalWeather)
+        {
+            const float phase=pParticle->m_Mass*17.2f+pParticle->m_SpawnTime*7.3f+gpGlobals->curtime*2.1f;
+            const float response=MIN(dt*3.2f/MAX(0.5f,pParticle->m_Mass),1.0f);
+            const float gust=12.0f+10.0f*pParticle->m_Mass;
+            const Vector target=s_WindVector+Vector(cosf(phase)*gust,sinf(phase*1.31f)*gust,0);
+            for(int i=0;i<2;++i)pParticle->m_Velocity[i]+=(target[i]-pParticle->m_Velocity[i])*response;
+            return true;
+        }
 		// wind blows rain around
 		for (int i = 0; i < 2; i++)
 		{
@@ -668,64 +691,173 @@ void CClient_Precipitation::CreateWaterSplashes()
 }
 
 
-// Draw global weather as actual textured world-space quads. The map's
-// native precipitation still uses Valve's original tracer rendering path.
+// Global weather now uses bounded, world-space solid particles, not
+// camera-facing sprites. Stock map precipitation remains unchanged.
+extern int Gabe_WeatherWorldTriangles();
+static int s_precipBudgetFrame=-1,s_precipTriangles=0;
+static ConVar gabe_weather_particle_triangles("gabe_weather_particle_triangles","24000",FCVAR_ARCHIVE,
+    "Hard triangle budget for visible global precipitation.",true,0,true,36000);
+static ConVar gabe_weather_rain_width("gabe_weather_rain_width","0.24",FCVAR_ARCHIVE,
+    "Radius of a 3D rain streak in Source units.",true,0.04f,true,1.0f);
+static ConVar gabe_weather_crystal_distance("gabe_weather_crystal_distance","320",FCVAR_ARCHIVE,
+    "Distance for detailed tumbling 3D snow crystals.",true,0,true,1000);
+
+struct GabePrecipVertex
+{
+    Vector p;
+    unsigned char r,g,b,a;
+    GabePrecipVertex(){}
+    GabePrecipVertex(const Vector& pos,int red,int green,int blue,int alpha)
+        :p(pos),r((unsigned char)red),g((unsigned char)green),b((unsigned char)blue),a((unsigned char)alpha){}
+};
+
+class CGabePrecipBatch
+{
+    IMatRenderContext* m_context;
+    IMaterial* m_mat;
+    int m_count,m_total,m_limit;
+    GabePrecipVertex m_verts[256*3];
+public:
+    CGabePrecipBatch(IMatRenderContext* context,IMaterial* mat,int limit)
+        :m_context(context),m_mat(mat),m_count(0),m_total(0),m_limit(limit){}
+    int Remaining()const{return m_limit-m_total;}
+    void Tri(const GabePrecipVertex& a,const GabePrecipVertex& b,const GabePrecipVertex& c)
+    {
+        if(Remaining()<=0)return;
+        m_verts[m_count*3]=a;m_verts[m_count*3+1]=b;m_verts[m_count*3+2]=c;
+        ++m_count;++m_total;++s_precipTriangles;if(m_count==256)Flush();
+    }
+    void Flush()
+    {
+        if(!m_count)return;
+        m_context->Bind(m_mat);
+        IMesh* mesh=m_context->GetDynamicMesh(false,NULL,NULL,m_mat);
+        if(mesh)
+        {
+            CMeshBuilder mb;mb.Begin(mesh,MATERIAL_TRIANGLES,m_count);
+            for(int i=0;i<m_count*3;++i)
+            {
+                const GabePrecipVertex& v=m_verts[i];
+                mb.Position3fv(v.p.Base());mb.Color4ub(v.r,v.g,v.b,v.a);
+                mb.TexCoord2f(0,0.5f,0.5f);mb.AdvanceVertex();
+            }
+            mb.End(false,true);
+        }
+        m_count=0;
+    }
+};
+
+static void GabePrecipBasis(const Vector& direction,Vector& u,Vector& v)
+{
+    const Vector reference=fabsf(direction.z)>0.90f?Vector(1,0,0):Vector(0,0,1);
+    CrossProduct(reference,direction,u);VectorNormalize(u);
+    CrossProduct(direction,u,v);VectorNormalize(v);
+}
+
+static void GabeDrawRainDrop(CGabePrecipBatch& batch,const CPrecipitationParticle& p,float opacity)
+{
+    Vector axis=p.m_Velocity;
+    const float speed=VectorNormalize(axis);
+    if(speed<1.0f)return;
+    const float width=gabe_weather_rain_width.GetFloat()*(0.65f+0.35f*p.m_Mass);
+    const float length=clamp(speed*0.018f,4.0f,36.0f);
+    Vector u,v;GabePrecipBasis(axis,u,v);
+    const Vector head=p.m_Pos+axis*(width*2),tail=p.m_Pos-axis*length;
+    const int a=(int)(190*opacity);
+    // A tapered triangular solid streak, brightest at the leading drop,
+    // transparent at the trailing tip. Orientation follows actual wind.
+    GabePrecipVertex top(head,225,239,255,a),end(tail,156,193,226,0);
+    GabePrecipVertex ring[3];
+    for(int i=0;i<3;++i)
+    {
+        const float angle=i*2.0f*M_PI/3.0f;
+        ring[i]=GabePrecipVertex(p.m_Pos+(u*cosf(angle)+v*sinf(angle))*width,
+            176+i*18,209+i*10,247,a);
+    }
+    for(int i=0;i<3;++i)
+    {
+        const int j=(i+1)%3;
+        batch.Tri(top,ring[i],ring[j]);batch.Tri(end,ring[j],ring[i]);
+    }
+}
+
+static void GabeDrawIceCrystal(CGabePrecipBatch& batch,const CPrecipitationParticle& p,
+    float radius,float opacity,bool detailed,bool hail)
+{
+    const float phase=p.m_SpawnTime*13.713f+p.m_Mass*23.13f;
+    const float t=gpGlobals->curtime;
+    Vector normal(cosf(phase+t*1.27f)*0.8f,sinf(phase+t*0.91f)*0.8f,
+        sinf(phase*0.71f+t*1.53f));
+    if(VectorNormalize(normal)<0.01f)normal.Init(0,0,1);
+    Vector u,v;GabePrecipBasis(normal,u,v);
+    const float thickness=radius*(hail?0.86f:(detailed?0.20f:0.48f));
+    const int n=detailed?12:4;
+    const int alpha=(int)(235*opacity);
+    GabePrecipVertex upper(p.m_Pos+normal*thickness,255,255,255,alpha),
+        lower(p.m_Pos-normal*thickness,180,205,229,alpha);
+    GabePrecipVertex rim[12];
+    for(int i=0;i<n;++i)
+    {
+        const float ang=phase+t*0.9f+i*2.0f*M_PI/n;
+        // Alternating long and short radii form a six-point crystal,
+        // with real thickness and independently shaded facets.
+        const float r=radius*(detailed&&i%2?0.36f:1.0f);
+        const int shade=(int)(221+25*cosf(ang));
+        rim[i]=GabePrecipVertex(p.m_Pos+(u*cosf(ang)+v*sinf(ang))*r,
+            shade,MIN(255,shade+8),MIN(255,shade+18),alpha);
+    }
+    for(int i=0;i<n;++i)
+    {
+        const int j=(i+1)%n;
+        batch.Tri(upper,rim[i],rim[j]);batch.Tri(lower,rim[j],rim[i]);
+    }
+}
+
 void CClient_Precipitation::RenderGlobalWeather()
 {
-	if (!m_Particles.Count() || !r_DrawRain.GetBool())return;
-	if (CurrentViewID() == VIEW_MONITOR ||
-		(view->GetDrawFlags() & (DF_RENDER_REFLECTION | DF_RENDER_REFRACTION)))return;
-	if (m_nPrecipType == PRECIPITATION_TYPE_RAIN)CreateWaterSplashes();
-	IMaterial* mat = materials->FindMaterial("gabe/weather/precip_sprite", TEXTURE_GROUP_CLIENT_EFFECTS);
-	if (!mat || mat->IsErrorMaterial())return;
-	const bool snow = m_nPrecipType == PRECIPITATION_TYPE_SNOW && !m_bHail;
-	const Vector right = CurrentViewRight(), up = CurrentViewUp(), forward = CurrentViewForward();
-	const Vector eye = CurrentViewOrigin();
-	CMatRenderContextPtr ctx(materials);
-	ctx->Bind(mat); ctx->MatrixMode(MATERIAL_MODEL); ctx->PushMatrix(); ctx->LoadIdentity();
-	IMesh* mesh = ctx->GetDynamicMesh(true, NULL, NULL, mat);
-	if (mesh)
-	{
-		CMeshBuilder mb;
-		mb.Begin(mesh, MATERIAL_QUADS, m_Particles.Count());
-		for (int i = m_Particles.Head(); i != m_Particles.InvalidIndex(); i = m_Particles.Next(i))
-		{
-			const CPrecipitationParticle& p = m_Particles[i];
-			if (DotProduct(p.m_Pos - eye, forward) < 2.0f)continue;
-			Vector center = p.m_Pos;
-			if (snow)
-			{
-				const float phase = gpGlobals->curtime * 1.7f + p.m_Mass * 11.0f;
-				center.x += sinf(phase) * 2.0f;
-				center.y += cosf(phase) * 2.0f;
-			}
-			float w = snow ? gabe_weather_snowflake_size.GetFloat() * (0.65f + p.m_Mass * 0.35f) : m_bHail ? gabe_weather_hail_size.GetFloat() : 0.9f;
-			// Snow remains readable at a distance without becoming a long tracer.
-			float h = snow ? w : (m_bHail ? w : clamp(GetSpeed() * 0.024f, 7.0f, 30.0f));
-			Vector across = right * w, along = up * h;
-			if (!snow && !m_bHail)
-			{
-				Vector axis = p.m_Velocity; axis -= forward * DotProduct(axis, forward);
-				if (VectorNormalize(axis) > 0.01f)
-				{
-					along = axis * h;
-					Vector side; CrossProduct(forward, axis, side);
-					VectorNormalize(side); across = side * w;
-				}
-			}
-			const Vector v[] = { center - across - along,center + across - along,center + across + along,center - across + along };
-			const float u[] = { 0,1,1,0 }, t[] = { 1,1,0,0 };
-			int alpha = snow ? 235 : (m_bHail ? 245 : 155);
-			for (int j = 0; j < 4; ++j)
-			{
-				mb.Position3fv(v[j].Base());
-				mb.Color4ub(snow || m_bHail ? 255 : 190, snow || m_bHail ? 255 : 220, 255, alpha);
-				mb.TexCoord2f(0, u[j], t[j]); mb.AdvanceVertex();
-			}
-		}
-		mb.End(false, true);
-	}
-	ctx->PopMatrix(); ctx->MatrixMode(MATERIAL_VIEW);
+    if(!m_Particles.Count()||!r_DrawRain.GetBool())return;
+    if(CurrentViewID()==VIEW_MONITOR ||
+        (view->GetDrawFlags()&(DF_RENDER_REFLECTION|DF_RENDER_REFRACTION)))return;
+    if(m_nPrecipType==PRECIPITATION_TYPE_RAIN)CreateWaterSplashes();
+    IMaterial* mat=materials->FindMaterial("gabe/weather/precip_geometry",TEXTURE_GROUP_CLIENT_EFFECTS);
+    if(!mat||mat->IsErrorMaterial())return;
+    const bool snow=m_nPrecipType==PRECIPITATION_TYPE_SNOW&&!m_bHail;
+    const Vector eye=CurrentViewOrigin(),forward=CurrentViewForward();
+    const float detail=gabe_weather_crystal_distance.GetFloat();
+    if(s_precipBudgetFrame!=gpGlobals->framecount)
+    {s_precipBudgetFrame=gpGlobals->framecount;s_precipTriangles=0;}
+    const int cap=MAX(0,MIN(clamp(gabe_weather_particle_triangles.GetInt(),0,36000)-s_precipTriangles,
+        60000-Gabe_WeatherWorldTriangles()-s_precipTriangles));
+    CMatRenderContextPtr ctx(materials);
+    ctx->Bind(mat);ctx->MatrixMode(MATERIAL_MODEL);ctx->PushMatrix();ctx->LoadIdentity();
+    CGabePrecipBatch batch(ctx,mat,cap);
+    // Draw close particles first. A second pass covers distant particles
+    // using lower-cost solid facets, never giant index-buffer locks.
+    for(int pass=0;pass<2&&batch.Remaining()>=6;++pass)
+        for(int i=m_Particles.Head();i!=m_Particles.InvalidIndex();i=m_Particles.Next(i))
+        {
+            const CPrecipitationParticle& p=m_Particles[i];
+            const Vector delta=p.m_Pos-eye;
+            const float distance=delta.Length();
+            if((pass==0)!=(distance<480.0f))continue;
+            if(DotProduct(delta,forward)<3.0f||distance>2200.0f)continue;
+            const float opacity=clamp((2200.0f-distance)/400.0f,0.0f,1.0f)*
+                clamp((distance-3.0f)/14.0f,0.0f,1.0f);
+            if(opacity<=0.01f)continue;
+            if(snow||m_bHail)
+            {
+                const bool detailed=snow&&distance<detail;
+                const int triangles=detailed?24:8;
+                if(batch.Remaining()<triangles)continue;
+                float radius=(snow?gabe_weather_snowflake_size.GetFloat():gabe_weather_hail_size.GetFloat())*
+                    0.5f*(0.65f+0.40f*p.m_Mass);
+                // Mild distant visibility compensation, not a screen billboard.
+                radius*=1.0f+0.45f*clamp(distance/1600.0f,0.0f,1.0f);
+                GabeDrawIceCrystal(batch,p,radius,opacity,detailed,m_bHail);
+            }
+            else if(batch.Remaining()>=6)GabeDrawRainDrop(batch,p,opacity);
+        }
+    batch.Flush();ctx->PopMatrix();ctx->MatrixMode(MATERIAL_VIEW);
 }
 void CClient_Precipitation::Render()
 {
@@ -1481,6 +1613,13 @@ public:
 	{
 		if (!m_bLevelInitted)
 			return;
+
+		if (!Gabe_WeatherEnabled())
+		{
+			s_weatherAudio.Stop();
+			RemoveWeather();
+			return;
+		}
 
 		// Server-controlled snow takes priority over the local rain/snow preview.
 		int mode = Gabe_WeatherMode();

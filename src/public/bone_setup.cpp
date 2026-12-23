@@ -5921,12 +5921,14 @@ int Studio_BoneIndexByName( const CStudioHdr *pStudioHdr, const char *pName )
 
 const char *Studio_GetDefaultSurfaceProps( CStudioHdr *pstudiohdr )
 {
+	if (pstudiohdr)
 	return pstudiohdr->pszSurfaceProp();
 }
 
 float Studio_GetMass( CStudioHdr *pstudiohdr )
 {
-	return pstudiohdr->mass();
+	if (pstudiohdr)
+		return pstudiohdr->mass();
 }
 
 //-----------------------------------------------------------------------------
