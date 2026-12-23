@@ -505,6 +505,7 @@ public:
     CGabeHailController();
     virtual void Spawn() { SetSolid(SOLID_NONE); SetMoveType(MOVETYPE_NONE); }
     virtual int UpdateTransmitState() { return SetTransmitState(FL_EDICT_ALWAYS); }
+    void ClearWeather(float now);
     void UpdateHail(float now);
     virtual void UpdateOnRemove();
 private:
@@ -697,6 +698,14 @@ void CGabeHailController::Publish()
     }
 }
 
+void CGabeHailController::ClearWeather(float now)
+{
+    for (int i = 0; i < GABE_HAIL_MAX; ++i)Retire(m_stones[i]);
+    m_carry = 0;
+    m_last = m_nextNet = now;
+    Publish();
+}
+
 void CGabeHailController::UpdateHail(float now)
 {
     if (now < m_last)
@@ -843,7 +852,7 @@ public:
     }
     bool TryStrike(float now)
     {
-        if (!m_hStrike.Get())return false;
+        if (!Gabe_WeatherEnabled() || !m_hStrike.Get())return false;
         int alive[128], count = 0;
         for (int i = 1; i <= gpGlobals->maxClients && count < ARRAYSIZE(alive); ++i)
         {
@@ -1067,6 +1076,19 @@ public:
     {
         for (int i = 0; i < GABE_SURFACE_MAX; ++i)Remove(i);
         BaseClass::UpdateOnRemove();
+    }
+    void ClearWeather(float now)
+    {
+        for (int i = 0; i < GABE_SURFACE_MAX; ++i)
+        {
+            Remove(i);
+            m_State.Set(i, vec3_origin);
+            m_Pos.Set(i, vec3_origin);
+            m_Shape.Set(i, vec3_origin);
+            m_Impact.Set(i, vec3_origin);
+        }
+        m_last = m_nextScan = m_nextPublish = now;
+        m_propCursor = NULL;
     }
     void Tick(float now)
     {
@@ -1367,7 +1389,7 @@ class CGabeSnowSystem : public CAutoGameSystemPerFrame
 {
 public:
     CGabeSnowSystem() :CAutoGameSystemPerFrame("GabeSnowSystem"),
-        m_bActive(false), m_lastDepth(0), m_lastTrack(0), m_bodyOffset(0), m_hCursor(NULL) {}
+        m_bActive(false), m_bWeatherSuspended(false), m_lastDepth(0), m_lastTrack(0), m_bodyOffset(0), m_hCursor(NULL) {}
     virtual void LevelInitPostEntity()
     {
         gabe_weather_wind_seed.SetValue(random->RandomInt(1, 1000000));
@@ -1400,6 +1422,7 @@ public:
             if (DispatchSpawn(page) < 0)continue;
             g_hSnowPages[i] = page;
         }
+        m_bWeatherSuspended = false;
         m_bActive = true;
     }
     virtual void LevelShutdownPreEntity()
@@ -1422,9 +1445,17 @@ public:
 
         if (!Gabe_WeatherEnabled())
         {
+            // One-shot cleanup on disable; preserve saved weather settings.
+            if (!m_bWeatherSuspended)
+            {
+                if (g_hHail.Get())g_hHail->ClearWeather(now);
+                if (g_hSurface.Get())g_hSurface->ClearWeather(now);
+                m_bWeatherSuspended = true;
+            }
             m_lastDepth = m_lastTrack = now;
             return;
         }
+        m_bWeatherSuspended = false;
 
         g_WeatherDirector.Tick(now);
         if (g_hHail.Get())g_hHail->UpdateHail(now);
@@ -1562,6 +1593,7 @@ private:
     };
     StepState m_step[MAX_EDICTS];
     bool m_bActive;
+    bool m_bWeatherSuspended;
     float m_lastDepth, m_lastTrack;
     int m_bodyOffset;
     EHANDLE m_hCursor;
@@ -1619,7 +1651,7 @@ CON_COMMAND_F(gabe_snow_set, "Set a server snow parameter (admin only).", FCVAR_
         Warning("Snow settings require the server host or RCON.\n"); return;
     }
     if (args.ArgC() != 3) return;
-    ConVar* vars[] = { &gabe_snow,&gabe_snow_rate,&gabe_snow_maxdepth,&gabe_snow_temperature,
+    ConVar* vars[] = { &gabe_weather_enabled, &gabe_snow,&gabe_snow_rate,&gabe_snow_maxdepth,&gabe_snow_temperature,
       &gabe_snow_meltrate,&gabe_snow_depth,&gabe_snow_intensity,&gabe_snow_fallspeed,
       &gabe_snow_windspeed,&gabe_snow_winddir,&gabe_snow_tracks,&gabe_snow_physics,
       &gabe_snow_footsteps,&gabe_snow_refill,&gabe_snow_melt_when_off,

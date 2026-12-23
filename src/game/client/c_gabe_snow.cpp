@@ -174,7 +174,7 @@ public:
             m_seen = m_iSerial;
             C_BasePlayer* p = C_BasePlayer::GetLocalPlayer();
             float age = gpGlobals->curtime - m_flTime;
-            if (p && age >= -0.1f && age < 0.75f)
+            if (Gabe_WeatherEnabled() && p && age >= -0.1f && age < 0.75f)
             {
                 float dist = (p->EyePosition() - m_vecEnd).Length();
                 // 1 Source unit is about an inch; delay at sound speed.
@@ -196,6 +196,11 @@ public:
     }
     virtual void ClientThink()
     {
+        if (!Gabe_WeatherEnabled())
+        {
+            m_nextThunder = -1;
+            return;
+        }
         if (m_nextThunder >= 0 && gpGlobals->curtime >= m_nextThunder)
         {
             float volume = m_volume * gabe_weather_thunder_volume.GetFloat();
@@ -1265,6 +1270,7 @@ int Gabe_WeatherWorldTriangles()
 
 void Gabe_RainImpact(const Vector& pos)
 {
+    if (!Gabe_WeatherEnabled())return;
     if (!gabe_weather_puddles.GetBool() || gabe_weather_puddle_amount.GetFloat() < 0.02f)return;
     C_BasePlayer* player = C_BasePlayer::GetLocalPlayer();
     if (!player || (pos - player->EyePosition()).LengthSqr() > 640.0f * 640.0f)return;
@@ -1300,6 +1306,7 @@ void Gabe_ResetSnowAccumulation()
 
 void Gabe_DrawSnowAccumulation()
 {
+    if (!Gabe_WeatherEnabled())return;
     if (!C_BasePlayer::GetLocalPlayer() ||
         CurrentViewID() != VIEW_MAIN ||
         (view->GetDrawFlags() & (DF_RENDER_REFLECTION | DF_RENDER_REFRACTION)))
@@ -1377,6 +1384,7 @@ void Gabe_DrawSnowAccumulation()
 // to the stock precipitation collision code.
 bool Gabe_SnowHitsCover(const Vector& oldPos, const Vector& newPos)
 {
+    if (!Gabe_WeatherEnabled())return false;
     const float depth = clamp(gabe_snow_depth.GetFloat(),0.0f,48.0f);
     if (!gabe_snow_cover.GetBool() || depth <= 0.04f || newPos.z > oldPos.z) return false;
     const int x = (int)floorf(newPos.x/CELL_SIZE), y = (int)floorf(newPos.y/CELL_SIZE);

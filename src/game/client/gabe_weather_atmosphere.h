@@ -34,7 +34,12 @@ static void GabeResetAtmosphere()
 
 static void GabeUpdateAtmosphere(const Vector& eye)
 {
-    if(!C_BasePlayer::GetLocalPlayer()){GabeResetAtmosphere();return;}
+    if(!C_BasePlayer::GetLocalPlayer() || !Gabe_WeatherEnabled())
+    {
+        GabeResetAtmosphere();
+        s_gabeAtmosphereFrame=gpGlobals->framecount;
+        return;
+    }
     const float now=gpGlobals->curtime;
     if(now<s_gabeAtmosphereTime)GabeResetAtmosphere();
     if(s_gabeAtmosphereFrame==gpGlobals->framecount)return;
@@ -79,7 +84,7 @@ static void GabeUpdateAtmosphere(const Vector& eye)
 static bool GabeAtmosphereApplyFog(IMatRenderContext* context,bool nativeEnabled,
     const float* nativeColor,float start,float end,float density,float scale)
 {
-    if(!context||!gabe_weather_fog.GetBool()||gabe_weather_fog_strength.GetFloat()<=0||
+    if(!context||!Gabe_WeatherEnabled()||!gabe_weather_fog.GetBool()||gabe_weather_fog_strength.GetFloat()<=0||
        s_gabeAtmosphere.fog.density<0.003f)return false;
     GabeAtmosphere::Fog nativeFog;
     if(nativeEnabled&&nativeColor)
