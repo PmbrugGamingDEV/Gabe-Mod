@@ -1,1 +1,391 @@
-﻿
+﻿  stdafx.cpp
+  hl1_gamerules.cpp
+  HL1_WEAPON_357.CPP
+  hl1_weapon_crossbow.cpp
+  HL1_WEAPON_GAUSS.CPP
+  hl1_weapon_handgrenade.cpp
+  HL1_WEAPON_HORNETGUN.CPP
+  HL1_WEAPON_MP5.CPP
+  HL1_WEAPON_RPG.CPP
+  HL1_WEAPON_SATCHEL.CPP
+  HL1_WEAPON_SHOTGUN.CPP
+  gabe_permissions.cpp
+  gabe_sents.cpp
+  gabe_shared.cpp
+  gabe_sweps.cpp
+  hl1_baseweapon_shared.cpp
+  WEAPON_PHYSGUN.CPP
+  achievements_hl2.cpp
+  survival_gamerules.cpp
+  weapon_sdkbase.cpp
+  weapon_sdk_shotgun.cpp
+  tf_weapon_fists.cpp
+  vscript_in_buttons.cpp
+  vscript_think.cpp
+  cl_camerablur.cpp
+  cl_melonracer.cpp
+  contextmenu.cpp
+  c_bemod_physgun.cpp
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(96,19): warning C4189: 'pPhysicsObject': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(994,8): warning C4189: 'distance': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(1312,15): warning C4189: 'pObject': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\processenv.h(96,9): warning C4005: 'GetCommandLine': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(172,10):
+      see previous definition of 'GetCommandLine'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\handleapi.h(27,9): warning C4005: 'INVALID_HANDLE_VALUE': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\common\xbox\xboxstubs.h(98,9):
+      see previous definition of 'INVALID_HANDLE_VALUE'
+  
+  c_envnightfog.cpp
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\consoleapi.h(176,9): warning C4005: 'ReadConsoleInput': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(238,10):
+      see previous definition of 'ReadConsoleInput'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(371,9): warning C4005: 'RegCreateKey': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(220,10):
+      see previous definition of 'RegCreateKey'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(407,9): warning C4005: 'RegCreateKeyEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(214,10):
+      see previous definition of 'RegCreateKeyEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(771,9): warning C4005: 'RegOpenKey': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(184,10):
+      see previous definition of 'RegOpenKey'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(799,9): warning C4005: 'RegOpenKeyEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(178,10):
+      see previous definition of 'RegOpenKeyEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(913,9): warning C4005: 'RegQueryValue': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(208,10):
+      see previous definition of 'RegQueryValue'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(981,9): warning C4005: 'RegQueryValueEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(202,10):
+      see previous definition of 'RegQueryValueEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(1117,9): warning C4005: 'RegSetValue': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(196,10):
+      see previous definition of 'RegSetValue'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(1153,9): warning C4005: 'RegSetValueEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(190,10):
+      see previous definition of 'RegSetValueEx'
+  
+  c_env_godrays.cpp
+  c_gabe_vscript.cpp
+  c_vehicle_apc.cpp
+  c_weapon_jb_physgun.cpp
+  c_weapon__stubs_gabemod.cpp
+  c_npc_advisor.cpp
+  c_npc_puppet.cpp
+  c_vehicle_jeep_episodic.cpp
+  c_weapon_hopwire.cpp
+  episodic_screenspaceeffects.cpp
+  gabe_city17browser.cpp
+  gabe_console.cpp
+  gabe_events.cpp
+  gabe_friends.cpp
+  gabe_mainmenu.cpp
+  gabe_newgame.cpp
+  gabe_spawnmenu.cpp
+C:\GabeMod\src\game\shared\gabe_vscript_shared.h(427,2): warning C4002: too many arguments for function-like macro invocation 'AssertMsgOnce'
+  (compiling source file '/c_gabe_vscript.cpp')
+  
+  gabe_thanks.cpp
+  gabe_tutorials.cpp
+  gamemount.cpp
+  c_hl1_legacytempents.cpp
+  hl1_fx_gauss.cpp
+  hl1_fx_gibs.cpp
+  hl1_menu_hls.cpp
+  hl1_menu_rm.cpp
+  hl1_usermessages.cpp
+  hud_numbers.cpp
+  hud_radar.cpp
+  hud_gabewm.cpp
+  hud_killfeed.cpp
+  hud_mtool.cpp
+  hud_rpgmode.cpp
+  mapload_background.cpp
+  mp3player.cpp
+  notifications.cpp
+  cdll_replay.cpp
+  replaycamera.cpp
+  achievement_notification_panel.cpp
+  achievement_saverestore.cpp
+  achievementmgr.cpp
+  achievements_hlx.cpp
+  activitylist.cpp
+  alphamaterialproxy.cpp
+  ammodef.cpp
+  animatedentitytextureproxy.cpp
+  animatedoffsettextureproxy.cpp
+  animatedtextureproxy.cpp
+  AnimateSpecificTextureProxy.cpp
+  animation.cpp
+  base_playeranimstate.cpp
+  baseachievement.cpp
+  baseanimatedtextureproxy.cpp
+  baseclientrendertargets.cpp
+  basecombatcharacter_shared.cpp
+  basecombatweapon_shared.cpp
+  baseentity_shared.cpp
+  basegrenade_shared.cpp
+  baseparticleentity.cpp
+  baseplayer_shared.cpp
+  basepresence.cpp
+  baseprojectile.cpp
+  baseviewmodel_shared.cpp
+  beam_shared.cpp
+  beamdraw.cpp
+  bone_accessor.cpp
+  bone_merge_cache.cpp
+  c_ai_basehumanoid.cpp
+  c_ai_basenpc.cpp
+  c_baseanimating.cpp
+  c_baseanimatingoverlay.cpp
+  c_basecombatcharacter.cpp
+  c_basecombatweapon.cpp
+  c_basedoor.cpp
+  c_baseentity.cpp
+  c_baseflex.cpp
+  c_baseplayer.cpp
+  c_baseviewmodel.cpp
+  c_breakableprop.cpp
+  c_colorcorrection.cpp
+  c_colorcorrectionvolume.cpp
+  c_dynamiclight.cpp
+  c_entitydissolve.cpp
+  c_entityparticletrail.cpp
+  c_env_fog_controller.cpp
+  c_env_particlescript.cpp
+  c_env_projectedtexture.cpp
+  c_env_screenoverlay.cpp
+  c_env_tonemap_controller.cpp
+  c_fire_smoke.cpp
+  c_fish.cpp
+  c_func_areaportalwindow.cpp
+  c_func_breakablesurf.cpp
+  c_func_conveyor.cpp
+  c_func_dust.cpp
+  c_func_lod.cpp
+  C_Func_Monitor.cpp
+  c_func_occluder.cpp
+  c_func_reflective_glass.cpp
+  c_func_rotating.cpp
+  c_func_smokevolume.cpp
+  c_func_tracktrain.cpp
+  c_gib.cpp
+  c_hairball.cpp
+  c_info_overlay_accessor.cpp
+  c_lightglow.cpp
+  C_MaterialModifyControl.cpp
+  c_particle_system.cpp
+  c_physbox.cpp
+  c_physicsprop.cpp
+  c_physmagnet.cpp
+  c_pixel_visibility.cpp
+  c_plasma.cpp
+  c_playerresource.cpp
+  c_point_camera.cpp
+  c_point_commentary_node.cpp
+  c_point_worldtext.cpp
+  c_props.cpp
+  c_ragdoll_manager.cpp
+  c_rope.cpp
+  c_rumble.cpp
+  c_sceneentity.cpp
+  c_shadowcontrol.cpp
+  c_slideshow_display.cpp
+  c_soundscape.cpp
+  c_spotlight_end.cpp
+  c_sprite.cpp
+  c_sprite_perfmonitor.cpp
+  c_sun.cpp
+  c_team.cpp
+  c_team_objectiveresource.cpp
+  c_team_train_watcher.cpp
+C:\GabeMod\src\game\client\c_team_train_watcher.cpp(89,1): warning C4700: uninitialized local variable 'r' used
+C:\GabeMod\src\game\client\c_team_train_watcher.cpp(89,1): warning C4700: uninitialized local variable 'g' used
+C:\GabeMod\src\game\client\c_team_train_watcher.cpp(89,1): warning C4700: uninitialized local variable 'b' used
+  c_tesla.cpp
+  c_test_proxytoggle.cpp
+  c_user_message_register.cpp
+  c_vehicle_choreo_generic.cpp
+  c_vehicle_jeep.cpp
+  c_vguiscreen.cpp
+  c_vote_controller.cpp
+  c_waterbullet.cpp
+  C_WaterLODControl.cpp
+  c_world.cpp
+  cam_thirdperson.cpp
+  camomaterialproxy.cpp
+  cdll_bounded_cvars.cpp
+  cdll_client_int.cpp
+  cdll_util.cpp
+  cl_mat_stub.cpp
+  classmap.cpp
+  client_factorylist.cpp
+  client_thinklist.cpp
+  client_virtualreality.cpp
+  clienteffectprecachesystem.cpp
+  cliententitylist.cpp
+  clientleafsystem.cpp
+  clientmode_shared.cpp
+  clientshadowmgr.cpp
+  clientsideeffects.cpp
+  clientsideeffects_test.cpp
+  clientsteamcontext.cpp
+  collisionproperty.cpp
+  colorcorrectionmgr.cpp
+  commentary_modelviewer.cpp
+  death_pose.cpp
+  debugoverlay_shared.cpp
+  decals.cpp
+  detailobjectsystem.cpp
+  dummyproxy.cpp
+  effect_dispatch_data.cpp
+  EffectsClient.cpp
+  ehandle.cpp
+  entitylist_base.cpp
+  entityoriginmaterialproxy.cpp
+  EntityParticleTrail_Shared.cpp
+  env_detail_controller.cpp
+  env_wind_shared.cpp
+  eventlist.cpp
+  flashlighteffect.cpp
+  func_ladder.cpp
+  functionproxy.cpp
+  fx_blood.cpp
+  fx_cube.cpp
+  fx_explosion.cpp
+  fx_fleck.cpp
+  fx_impact.cpp
+C:\GabeMod\src\game\client\clientmode_shared.cpp(80,1): warning C4003: not enough arguments for function-like macro invocation 'CLIENTEFFECT_REGISTER_BEGIN'
+  (compiling source file '/clientmode_shared.cpp')
+  
+  fx_interpvalue.cpp
+  fx_quad.cpp
+  fx_shelleject.cpp
+  fx_staticline.cpp
+  fx_tracer.cpp
+  fx_trail.cpp
+  fx_water.cpp
+  gamemovement.cpp
+  gamerules.cpp
+  gamerules_register.cpp
+  GameStats.cpp
+  gamestringpool.cpp
+  gametrace_client.cpp
+  gamevars_shared.cpp
+  geiger.cpp
+  glow_outline_effect.cpp
+  glow_overlay.cpp
+  haptic_msgs.cpp
+  haptic_utils.cpp
+  hintmessage.cpp
+  hintsystem.cpp
+  history_resource.cpp
+  hltvcamera.cpp
+  hud.cpp
+  hud_animationinfo.cpp
+  hud_autoaim.cpp
+  hud_basechat.cpp
+  hud_basetimer.cpp
+  hud_bitmapnumericdisplay.cpp
+  hud_closecaption.cpp
+  hud_crosshair.cpp
+  hud_element_helper.cpp
+  hud_filmdemo.cpp
+  hud_hdrdemo.cpp
+  hud_hintdisplay.cpp
+  hud_msg.cpp
+  hud_numericdisplay.cpp
+  hud_pdump.cpp
+  hud_redraw.cpp
+  hud_voicestatus.cpp
+  hud_vehicle.cpp
+  hud_weapon.cpp
+  igamesystem.cpp
+  in_camera.cpp
+  in_joystick.cpp
+  in_main.cpp
+  in_steamcontroller.cpp
+  initializer.cpp
+  interpolatedvar.cpp
+  IsNPCProxy.cpp
+  lampbeamproxy.cpp
+  lamphaloproxy.cpp
+  mapentities_shared.cpp
+  mathproxy.cpp
+  matrixproxy.cpp
+  menu.cpp
+  message.cpp
+  movehelper_client.cpp
+  movevars_shared.cpp
+  mp_shareddefs.cpp
+  multiplay_gamerules.cpp
+  obstacle_pushaway.cpp
+  panelmetaclassmgr.cpp
+  particle_collision.cpp
+  particle_litsmokeemitter.cpp
+  particle_parse.cpp
+  particle_property.cpp
+  particle_proxies.cpp
+  particle_simple3d.cpp
+  particlemgr.cpp
+  particles_attractor.cpp
+  particles_ez.cpp
+  particles_localspace.cpp
+  particles_new.cpp
+  particles_simple.cpp
+  particlesystemquery.cpp
+  perfvisualbenchmark.cpp
+  physics.cpp
+  physics_main_client.cpp
+  physics_main_shared.cpp
+  physics_saverestore.cpp
+  physics_shared.cpp
+  physpropclientside.cpp
+  playerandobjectenumerator.cpp
+  playerspawncache.cpp
+  point_bonusmaps_accessor.cpp
+  point_posecontroller.cpp
+  precache_register.cpp
+  predictableid.cpp
+  predicted_viewmodel.cpp
+  prediction.cpp
+  predictioncopy.cpp
+  props_shared.cpp
+  proxyentity.cpp
+  ProxyHealth.cpp
+  proxyplayer.cpp
+  proxypupil.cpp
+  ragdoll.cpp
+  ragdoll_shared.cpp
+  recvproxy.cpp
+  rope_helpers.cpp
+  saverestore.cpp
+  INTERNAL COMPILER ERROR in 'C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64\CL.exe'
+      Please choose the Technical Support command on the Visual C++
+      Help menu, or open the Technical Support help file for more information

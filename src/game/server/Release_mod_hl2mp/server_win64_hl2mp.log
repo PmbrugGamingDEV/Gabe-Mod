@@ -1,1 +1,383 @@
-﻿
+﻿  spawn_helper.nut produces spawn_helper_nut.h
+  vscript_server.nut produces vscript_server_nut.h
+  stdafx.cpp
+  gabe_permissions.cpp
+  gabe_sents.cpp
+  gabe_shared.cpp
+  gabe_sweps.cpp
+  gabe_tree.cpp
+  hl1_baseweapon_shared.cpp
+  WEAPON_PHYSGUN.CPP
+  achievements_hl2.cpp
+  weapon_sdkbase.cpp
+  tf_weapon_fists.cpp
+  vscript_in_buttons.cpp
+  vscript_think.cpp
+  weapon_bmcamera.cpp
+  weapon_duplicator.cpp
+  weld_commands.cpp
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(96,19): warning C4189: 'pPhysicsObject': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+  bemod_physgun.cpp
+  npc_combine_armored.cpp
+  npc_wpnscanner.cpp
+  weapon_proto1.cpp
+  grenade_hopwire.cpp
+  npc_advisor.cpp
+  npc_combine_cannon.cpp
+  npc_hunter.cpp
+  npc_magnusson.cpp
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\processenv.h(96,9): warning C4005: 'GetCommandLine': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(172,10):
+      see previous definition of 'GetCommandLine'
+  
+  npc_puppet.cpp
+  vehicle_jeep_episodic.cpp
+  weapon_hopwire.cpp
+  weapon_striderbuster.cpp
+  fartcmd.cpp
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\consoleapi.h(176,9): warning C4005: 'ReadConsoleInput': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(238,10):
+      see previous definition of 'ReadConsoleInput'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(371,9): warning C4005: 'RegCreateKey': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(220,10):
+      see previous definition of 'RegCreateKey'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(407,9): warning C4005: 'RegCreateKeyEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(214,10):
+      see previous definition of 'RegCreateKeyEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(771,9): warning C4005: 'RegOpenKey': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(184,10):
+      see previous definition of 'RegOpenKey'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(799,9): warning C4005: 'RegOpenKeyEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(178,10):
+      see previous definition of 'RegOpenKeyEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(913,9): warning C4005: 'RegQueryValue': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(208,10):
+      see previous definition of 'RegQueryValue'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(981,9): warning C4005: 'RegQueryValueEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(202,10):
+      see previous definition of 'RegQueryValueEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(1117,9): warning C4005: 'RegSetValue': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(196,10):
+      see previous definition of 'RegSetValue'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(1153,9): warning C4005: 'RegSetValueEx': macro redefinition
+  (compiling source file '/shared/gabe_shared.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(190,10):
+      see previous definition of 'RegSetValueEx'
+  
+  func_sphere.cpp
+  gabemod_client.cpp
+  gabe_cmds.cpp
+  gabe_limits.cpp
+  gabe_objects.cpp
+  gabe_spmenuspawn.cpp
+  gabe_undo.cpp
+  gamedll_replay.cpp
+  achievement_saverestore.cpp
+  achievementmgr.cpp
+  achievements_hlx.cpp
+  activitylist.cpp
+  ai_activity.cpp
+  ai_baseactor.cpp
+  ai_basehumanoid.cpp
+  ai_basenpc.cpp
+C:\GabeMod\src\game\server\gabe_objects.cpp(744,22): warning C4189: 'pEnt': local variable is initialized but not referenced
+  (compiling source file '/gabe_objects.cpp')
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\processenv.h(96,9): warning C4005: 'GetCommandLine': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(172,10):
+      see previous definition of 'GetCommandLine'
+  
+  ai_basenpc_flyer.cpp
+  ai_basenpc_flyer_new.cpp
+  ai_basenpc_movement.cpp
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\consoleapi.h(176,9): warning C4005: 'ReadConsoleInput': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(238,10):
+      see previous definition of 'ReadConsoleInput'
+  
+  ai_basenpc_physicsflyer.cpp
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(371,9): warning C4005: 'RegCreateKey': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(220,10):
+      see previous definition of 'RegCreateKey'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(407,9): warning C4005: 'RegCreateKeyEx': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(214,10):
+      see previous definition of 'RegCreateKeyEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(771,9): warning C4005: 'RegOpenKey': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(184,10):
+      see previous definition of 'RegOpenKey'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(799,9): warning C4005: 'RegOpenKeyEx': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(178,10):
+      see previous definition of 'RegOpenKeyEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(913,9): warning C4005: 'RegQueryValue': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(208,10):
+      see previous definition of 'RegQueryValue'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(981,9): warning C4005: 'RegQueryValueEx': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(202,10):
+      see previous definition of 'RegQueryValueEx'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(1117,9): warning C4005: 'RegSetValue': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(196,10):
+      see previous definition of 'RegSetValue'
+  
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winreg.h(1153,9): warning C4005: 'RegSetValueEx': macro redefinition
+  (compiling source file '/gabe_objects.cpp')
+      C:\GabeMod\src\public\tier0\protected_things.h(190,10):
+      see previous definition of 'RegSetValueEx'
+  
+  ai_basenpc_schedule.cpp
+  ai_basenpc_squad.cpp
+  ai_behavior.cpp
+  ai_behavior_assault.cpp
+  ai_behavior_fear.cpp
+  ai_behavior_follow.cpp
+  ai_behavior_lead.cpp
+  ai_behavior_rappel.cpp
+  ai_behavior_standoff.cpp
+  ai_blended_movement.cpp
+  ai_concommands.cpp
+  ai_condition.cpp
+  AI_Criteria.cpp
+  ai_default.cpp
+  ai_dynamiclink.cpp
+  ai_event.cpp
+  ai_goalentity.cpp
+  ai_hint.cpp
+  ai_hull.cpp
+  ai_initutils.cpp
+  AI_Interest_Target.cpp
+  ai_link.cpp
+  ai_localnavigator.cpp
+  ai_looktarget.cpp
+  ai_memory.cpp
+  ai_motor.cpp
+  ai_moveprobe.cpp
+  ai_moveshoot.cpp
+  ai_movesolver.cpp
+  ai_namespaces.cpp
+  ai_navigator.cpp
+  ai_network.cpp
+  ai_networkmanager.cpp
+  ai_node.cpp
+  ai_pathfinder.cpp
+  ai_planesolver.cpp
+  ai_playerally.cpp
+  ai_relationship.cpp
+  AI_ResponseSystem.cpp
+  ai_route.cpp
+  ai_saverestore.cpp
+  ai_schedule.cpp
+  ai_scriptconditions.cpp
+  ai_senses.cpp
+  ai_sentence.cpp
+  ai_speech.cpp
+  ai_speechfilter.cpp
+  ai_squad.cpp
+  ai_squadslot.cpp
+  ai_tacticalservices.cpp
+  ai_task.cpp
+  ai_trackpather.cpp
+  ai_utils.cpp
+  ai_waypoint.cpp
+  ammodef.cpp
+  animation.cpp
+  base_playeranimstate.cpp
+  base_transmit_proxy.cpp
+  baseachievement.cpp
+  baseanimating.cpp
+  BaseAnimatingOverlay.cpp
+  basecombatcharacter.cpp
+  basecombatcharacter_shared.cpp
+  basecombatweapon.cpp
+  basecombatweapon_shared.cpp
+  baseentity.cpp
+  baseentity_shared.cpp
+  baseflex.cpp
+  basegrenade_concussion.cpp
+  basegrenade_contact.cpp
+  basegrenade_shared.cpp
+  basegrenade_timed.cpp
+  basemultiplayerplayer.cpp
+  baseparticleentity.cpp
+  baseplayer_shared.cpp
+  baseprojectile.cpp
+  baseviewmodel.cpp
+  baseviewmodel_shared.cpp
+  beam_shared.cpp
+  bitstring.cpp
+  bmodels.cpp
+  buttons.cpp
+  cbase.cpp
+  client.cpp
+  collisionproperty.cpp
+  colorcorrection.cpp
+  colorcorrectionvolume.cpp
+  CommentarySystem.cpp
+  controlentities.cpp
+  cplane.cpp
+  CRagdollMagnet.cpp
+  damagemodifier.cpp
+  death_pose.cpp
+  debugoverlay_shared.cpp
+  decals.cpp
+  doors.cpp
+  dynamiclight.cpp
+  effect_dispatch_data.cpp
+  effects.cpp
+  EffectsServer.cpp
+  ehandle.cpp
+  entityblocker.cpp
+  EntityDissolve.cpp
+  EntityFlame.cpp
+  entitylist.cpp
+  entitylist_base.cpp
+  EntityParticleTrail.cpp
+  EntityParticleTrail_Shared.cpp
+  env_debughistory.cpp
+  env_detail_controller.cpp
+  env_effectsscript.cpp
+  env_entity_maker.cpp
+  env_particlescript.cpp
+  env_player_surface_trigger.cpp
+  env_projectedtexture.cpp
+  env_screenoverlay.cpp
+  env_texturetoggle.cpp
+  env_tonemap_controller.cpp
+  env_wind_shared.cpp
+  env_zoom.cpp
+  EnvBeam.cpp
+  EnvFade.cpp
+  EnvHudHint.cpp
+  EnvLaser.cpp
+  EnvMessage.cpp
+  envmicrophone.cpp
+  EnvShake.cpp
+  EnvSpark.cpp
+  eventlist.cpp
+  EventLog.cpp
+  explode.cpp
+  filters.cpp
+  fire.cpp
+  fire_smoke.cpp
+  fish.cpp
+  fogcontroller.cpp
+  fourwheelvehiclephysics.cpp
+  func_areaportal.cpp
+  func_areaportalbase.cpp
+  func_areaportalwindow.cpp
+  func_break.cpp
+  func_breakablesurf.cpp
+  func_dust.cpp
+  func_ladder.cpp
+  func_ladder_endpoint.cpp
+  func_lod.cpp
+  godrays.cpp
+  grenade_spit.cpp
+  hl1_basegrenade.cpp
+  hl1_baseweapon.cpp
+  hl1_env.cpp
+  hl1_eventlog.cpp
+  hl1_funcs.cpp
+  hl1_gamerules.cpp
+  hl1_grenade_mp5.cpp
+  hl1_items.cpp
+  hl1_item_ammo.cpp
+  hl1_monster.cpp
+  hl1_monstermaker.cpp
+  hl1_monster_alien_grunt.cpp
+  hl1_monster_alien_slave.cpp
+  hl1_monster_assassin.cpp
+  hl1_monster_barnacle.cpp
+  hl1_monster_barney.cpp
+  hl1_monster_bigmomma.cpp
+  hl1_monster_controller.cpp
+  hl1_monster_flyer_flock.cpp
+  hl1_monster_gargantua.cpp
+  hl1_monster_gman.cpp
+  hl1_monster_headcrab.cpp
+  hl1_monster_hgrunt.cpp
+  hl1_monster_hornet.cpp
+  hl1_monster_houndeye.cpp
+  hl1_monster_ichthyosaur.cpp
+  hl1_monster_leech.cpp
+  hl1_monster_nihilanth.cpp
+  hl1_monster_roach.cpp
+  hl1_monster_scientist.cpp
+  hl1_monster_snark.cpp
+  hl1_monster_squad.cpp
+  hl1_monster_talker.cpp
+  hl1_monster_tentacle.cpp
+  hl1_monster_tripmine.cpp
+  hl1_monster_turrets.cpp
+  hl1_monster_zombie.cpp
+  hl1_prop_ragdoll.cpp
+  hl1_speaker.cpp
+  hl1_triggers.cpp
+  hl1_usermessages.cpp
+  HL1_WEAPON_357.CPP
+  hl1_weapon_crossbow.cpp
+  hl1_weapon_crowbar.cpp
+  hl1_weapon_egon.cpp
+  HL1_WEAPON_GAUSS.CPP
+  hl1_weapon_glock.cpp
+  hl1_weapon_handgrenade.cpp
+  HL1_WEAPON_HORNETGUN.CPP
+  HL1_WEAPON_MP5.CPP
+  HL1_WEAPON_RPG.CPP
+  HL1_WEAPON_SATCHEL.CPP
+  HL1_WEAPON_SHOTGUN.CPP
+  hl1_weapon_snark.cpp
+  hl1_weapon_tripmine.cpp
+  Func_Monitor.cpp
+  func_movelinear.cpp
+  func_occluder.cpp
+  func_reflective_glass.cpp
+  func_smokevolume.cpp
+  game.cpp
+  game_ui.cpp
+  gameinterface.cpp
+  gamemovement.cpp
+  gamerules.cpp
+  gamerules_register.cpp
+  GameStats.cpp
+  gamestringpool.cpp
+  gametrace_dll.cpp
+  gamevars_shared.cpp
+  gameweaponmanager.cpp
+  genericactor.cpp
+  genericmonster.cpp
+  gib.cpp
+  globals.cpp
+  globalstate.cpp
+  grenadethrown.cpp
