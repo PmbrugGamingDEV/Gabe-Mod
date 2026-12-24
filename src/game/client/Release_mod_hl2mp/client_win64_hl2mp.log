@@ -1,10 +1,114 @@
 ﻿C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(524,5): warning MSB8004: Output Directory does not end with a trailing slash.  This build instance will add the slash as it is required to allow proper evaluation of the Output Directory.
-  gabe_snow_shared.cpp
+  HL1_WEAPON_RPG.CPP
+  SpriteTrail.cpp
+  baseplayer_shared.cpp
+  beam_shared.cpp
+  WEAPON_PHYSGUN.CPP
+  weapon_rpg.cpp
+  ragdoll_shared.cpp
+  vehicle_viewblend_shared.cpp
+  voice_status.cpp
+  beamdraw.cpp
+  c_baseanimating.cpp
+  c_baseentity.cpp
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(99,19): warning C4189: 'pPhysicsObject': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+C:\GabeMod\src\game\shared\hl2mp\weapon_rpg.cpp(1561,23): warning C4189: 'item': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/weapon_rpg.cpp')
+  
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(997,8): warning C4189: 'distance': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+C:\GabeMod\src\game\shared\hl2mp\WEAPON_PHYSGUN.CPP(1315,15): warning C4189: 'pObject': local variable is initialized but not referenced
+  (compiling source file '/shared/hl2mp/WEAPON_PHYSGUN.CPP')
+  
+  c_baseplayer.cpp
+  c_baseviewmodel.cpp
+  c_breakableprop.cpp
   c_effects.cpp
+  c_entitydissolve.cpp
+  c_env_projectedtexture.cpp
+  c_env_screenoverlay.cpp
+  c_fire_smoke.cpp
+  c_func_areaportalwindow.cpp
+  c_func_lod.cpp
   c_gabe_snow.cpp
+  c_lightglow.cpp
+  c_particle_smokegrenade.cpp
+  c_physicsprop.cpp
+  c_pixel_visibility.cpp
+  c_plasma.cpp
+  c_point_worldtext.cpp
+  c_prop_vehicle.cpp
+  c_rope.cpp
+  c_smoke_trail.cpp
+  c_soundscape.cpp
+  c_sprite.cpp
+  c_te_legacytempents.cpp
+  c_vehicle_apc.cpp
+  c_vehicle_jeep.cpp
+  c_vguiscreen.cpp
+  camomaterialproxy.cpp
+  cdll_client_int.cpp
+  cdll_util.cpp
+  clientleafsystem.cpp
+C:\GabeMod\src\game\client\c_gabe_snow.cpp(401,1): warning C4701: potentially uninitialized local variable 'normal' used
+C:\GabeMod\src\game\client\c_gabe_snow.cpp(401,1): warning C4701: potentially uninitialized local variable 'center' used
+  clientmode_shared.cpp
+  clientsideeffects_test.cpp
+  contextmenu.cpp
+  detailobjectsystem.cpp
+  c_vehicle_jeep_episodic.cpp
+  c_weapon_hopwire.cpp
+  flashlighteffect.cpp
+  fx.cpp
+  fx_discreetline.cpp
+  fx_envelope.cpp
+  fx_impact.cpp
+  fx_line.cpp
+C:\GabeMod\src\game\client\clientmode_shared.cpp(82,1): warning C4003: not enough arguments for function-like macro invocation 'CLIENTEFFECT_REGISTER_BEGIN'
+  (compiling source file '/clientmode_shared.cpp')
+  
+  fx_quad.cpp
+  fx_sparks.cpp
+  fx_staticline.cpp
+  MapOverview.cpp
+  basemodelpanel.cpp
+  glow_overlay.cpp
+  c_env_starfield.cpp
+  c_npc_combinegunship.cpp
+  c_plasma_beam_node.cpp
+  c_prop_combine_ball.cpp
+  c_script_intro.cpp
+  c_strider.cpp
+  c_te_flare.cpp
+  c_thumper_dust.cpp
+  c_vehicle_airboat.cpp
+  c_vehicle_cannon.cpp
+  c_vehicle_crane.cpp
+  fx_hl2_tracers.cpp
+  hud_damageindicator.cpp
+  hud_health.cpp
+  hud_poisondamageindicator.cpp
+  c_hl2mp_player.cpp
+  hud_crosshair.cpp
+  hud_vehicle.cpp
+  lampbeamproxy.cpp
+  lamphaloproxy.cpp
+  particle_simple3d.cpp
+  particlemgr.cpp
+  physpropclientside.cpp
+  ragdoll.cpp
+  smoke_fog_overlay.cpp
+  steamshare.cpp
+  studio_stats.cpp
+  vgui_fpspanel.cpp
+  view.cpp
+  view_beams.cpp
   viewrender.cpp
-C:\GabeMod\src\game\client\c_gabe_snow.cpp(396,1): warning C4701: potentially uninitialized local variable 'normal' used
-C:\GabeMod\src\game\client\c_gabe_snow.cpp(396,1): warning C4701: potentially uninitialized local variable 'center' used
+  warp_overlay.cpp
+  mumble.cpp
   NMath.lib(NMath.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance
      Creating library ..\..\..\game\gabemod\bin\x64\\client.lib and object ..\..\..\game\gabemod\bin\x64\\client.exp
   Generating code

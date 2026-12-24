@@ -13,6 +13,8 @@
 #include "iinput.h"
 #include "cl_camerablur.h"
 #include "view_shared.h"
+#include "view.h"
+#include <vgui/ISurface.h>
 #include "iviewrender.h"
 #include "hud_basechat.h"
 #include "weapon_selection.h"
@@ -808,6 +810,15 @@ int	ClientModeShared::KeyInput( int down, ButtonCode_t keynum, const char *pszCu
 	if( pPlayer &&
 		( pPlayer->GetObserverMode() > OBS_MODE_DEATHCAM ) &&
 		!HandleSpectatorKeyInput( down, keynum, pszCurrentBinding ) )
+	{
+		return 0;
+	}
+
+	// Do not steal wheel events from the spawnmenu, chat, or other cursor UI.
+	// While driving, intercept before the HUD weapon selection or engine binding.
+	if ( ( keynum == MOUSE_WHEEL_UP || keynum == MOUSE_WHEEL_DOWN ) &&
+		!vgui::surface()->IsCursorVisible() && !enginevgui->IsGameUIVisible() &&
+		GabeVehicleCameraScroll( keynum == MOUSE_WHEEL_UP, down != 0 ) )
 	{
 		return 0;
 	}

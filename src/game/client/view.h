@@ -15,6 +15,11 @@
 
 extern bool g_bRenderingCameraView;
 
+// True only while the local main view is using the vehicle chase camera.
+bool GabeVehicleThirdPersonActive();
+// Returns true if wheel input belongs to the vehicle camera.
+bool GabeVehicleCameraScroll( bool bZoomIn, bool bPressed );
+
 class VMatrix;
 class Vector;
 class QAngle;

@@ -260,17 +260,6 @@ static CBaseEntity* SpawnEntity(
         return NULL;
     }
 
-    // Find an unobstructed position.
-    if (!FixSpawnPosition(p, tr))
-    {
-        Warning(
-            "[SpawnMenu] No room to spawn %s\n",
-            classname);
-
-        UTIL_Remove(p);
-        return NULL;
-    }
-
     p->Activate();
 
     if (p->IsMarkedForDeletion())

@@ -822,24 +822,25 @@ bool CHL2MP_Player::Weapon_Switch(CBaseCombatWeapon* pWeapon, int viewmodelindex
 
 void CHL2MP_Player::PreThink(void)
 {
+	const bool bWasInVehicle = IsInAVehicle();
 	QAngle vOldAngles = GetLocalAngles();
-	QAngle vTempAngles = GetLocalAngles();
-
-	vTempAngles = EyeAngles();
-
-	if (vTempAngles[PITCH] > 180.0f)
+	if ( !bWasInVehicle )
 	{
-		vTempAngles[PITCH] -= 360.0f;
+		QAngle vTempAngles = EyeAngles();
+		if (vTempAngles[PITCH] > 180.0f)
+			vTempAngles[PITCH] -= 360.0f;
+		SetLocalAngles(vTempAngles);
 	}
-
-	SetLocalAngles(vTempAngles);
 
 	BaseClass::PreThink();
 	State_PreThink();
 
 	//Reset bullet force accumulator, only lasts one frame
 	m_vecTotalBulletForce = vec3_origin;
-	SetLocalAngles(vOldAngles);
+
+	// Do not overwrite the seat orientation or the vehicle exit angles.
+	if ( !bWasInVehicle && !IsInAVehicle() )
+		SetLocalAngles(vOldAngles);
 }
 
 void CHL2MP_Player::PostThink(void)
@@ -856,9 +857,12 @@ void CHL2MP_Player::PostThink(void)
 	// Store the eye angles pitch so the client can compute its animation state correctly.
 	m_angEyeAngles = EyeAngles();
 
-	QAngle angles = GetLocalAngles();
-	angles[PITCH] = 0;
-	SetLocalAngles(angles);
+	if ( !IsInAVehicle() )
+	{
+		QAngle angles = GetLocalAngles();
+		angles[PITCH] = 0;
+		SetLocalAngles(angles);
+	}
 
 	Vector headPos = EyePosition();
 	headPos.z += 10.0f;
@@ -980,6 +984,37 @@ extern ConVar hl2_normspeed;
 // Set the activity based on an event or current state
 void CHL2MP_Player::SetAnimation(PLAYER_ANIM playerAnim)
 {
+	if ( playerAnim == PLAYER_IN_VEHICLE && IsAlive() )
+	{
+		// Seat animation is networked normally, so other players see it too.
+		// Prefer authored vehicle/sitting sequences; not every custom model has one.
+		if ( GetActivity() == ACT_BUSY_SIT_CHAIR && GetSequence() >= 0 )
+			return;
+
+		const char *const seatSequences[] = {
+			"drive_jeep", "drive_airboat", "drive", "sit_idle", "idle_sit", "sit_chair", "sit", "sit_rollercoaster"
+		};
+		int seq = -1;
+		for ( int i = 0; i < ARRAYSIZE( seatSequences ) && seq < 0; ++i )
+			seq = LookupSequence( seatSequences[i] );
+		if ( seq < 0 )
+			seq = SelectWeightedSequence( ACT_BUSY_SIT_CHAIR );
+		if ( seq < 0 )
+			seq = SelectWeightedSequence( Weapon_TranslateActivity( ACT_HL2MP_IDLE_CROUCH ) );
+		if ( seq < 0 )
+			seq = SelectWeightedSequence( ACT_HL2MP_IDLE_CROUCH );
+		if ( seq < 0 )
+			seq = SelectWeightedSequence( ACT_CROUCHIDLE );
+		if ( seq < 0 )
+			seq = 0;
+
+		SetActivity( ACT_BUSY_SIT_CHAIR );
+		ResetSequence( seq );
+		SetCycle( 0 );
+		SetPlaybackRate( 1.0f );
+		return;
+	}
+
 	int animDesired;
 
 	float speed;

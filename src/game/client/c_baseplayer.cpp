@@ -1956,7 +1956,7 @@ void C_BasePlayer::ThirdPersonSwitch( bool bThirdperson )
 		return false;
 	}
 
-	if ( pLocalPlayer->m_Local.m_bForceLocalPlayerDraw )
+	if ( GabeVehicleThirdPersonActive() || pLocalPlayer->m_Local.m_bForceLocalPlayerDraw )
 	{
 		return false;
 	}

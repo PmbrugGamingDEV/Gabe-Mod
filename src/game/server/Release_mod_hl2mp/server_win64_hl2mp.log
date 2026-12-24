@@ -1,5 +1,5 @@
 ﻿C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(524,5): warning MSB8004: Output Directory does not end with a trailing slash.  This build instance will add the slash as it is required to allow proper evaluation of the Output Directory.
-  gabe_snow_shared.cpp
+  weapon_multitool.cpp
   NMath.lib(NMath.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance
      Creating library ..\..\..\game\gabemod\bin\x64\server.lib and object ..\..\..\game\gabemod\bin\x64\server.exp
   Generating code

@@ -218,6 +218,23 @@ CPlayerAnimState::CPlayerAnimState( CHL2MP_Player *outer )
 //-----------------------------------------------------------------------------
 void CPlayerAnimState::Update()
 {
+	if ( GetOuter()->IsInAVehicle() )
+	{
+		// A parented driver must follow the seat, not turn its feet towards
+		// the mouse or play movement animations at vehicle speed.
+		m_angRender = GetOuter()->GetAbsAngles();
+		const char *const poses[] = { "move_yaw", "aim_yaw", "aim_pitch" };
+		for ( int i = 0; i < ARRAYSIZE( poses ); ++i )
+		{
+			const int pose = GetOuter()->LookupPoseParameter( poses[i] );
+			if ( pose >= 0 )
+				GetOuter()->SetPoseParameter( pose, 0.0f );
+		}
+		GetOuter()->SetPlaybackRate( 1.0f );
+		m_flLastTurnTime = 0.0f;
+		return;
+	}
+
 	m_angRender = GetOuter()->GetLocalAngles();
 	m_angRender[ PITCH ] = m_angRender[ ROLL ] = 0.0f;
 

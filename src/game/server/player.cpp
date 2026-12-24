@@ -5649,7 +5649,15 @@ bool CBasePlayer::GetInVehicle( IServerVehicle *pVehicle, int nRole )
 		m_Local.m_iHideHUD |= HIDEHUD_INVEHICLE;
 	}
 
-	if ( !pVehicle->IsPassengerVisible( nRole ) )
+	// Open sandbox vehicles need a visible driver for multiplayer and chase cameras.
+	// Leave enclosed pods and scripted passenger visibility untouched.
+	const bool bGabeVisibleDriver = nRole == VEHICLE_ROLE_DRIVER &&
+		( FClassnameIs( pEnt, "prop_vehicle_jeep" ) ||
+		  FClassnameIs( pEnt, "prop_vehicle_airboat" ) ||
+		  FClassnameIs( pEnt, "prop_vehicle_driveable" ) ||
+		  FClassnameIs( pEnt, "prop_vehicle_jeep_episodic" ) );
+
+	if ( !pVehicle->IsPassengerVisible( nRole ) && !bGabeVisibleDriver )
 	{
 		AddEffects( EF_NODRAW );
 	}

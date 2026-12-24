@@ -40,6 +40,9 @@ public:
 	// Get the entity associated with the vehicle.
 	virtual C_BaseEntity *GetVehicleEnt() = 0;
 
+	// Opt-in for open, driveable vehicles; scripted pods keep their normal camera.
+	virtual bool GabeAllowsChaseCamera() { return false; }
+
 	// Allows the vehicle to change the near clip plane
 	virtual void GetVehicleClipPlanes( float &flZNear, float &flZFar ) const = 0;
 	

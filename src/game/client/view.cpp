@@ -116,6 +116,134 @@ ConVar mat_viewportscale( "mat_viewportscale", "1.0", FCVAR_ARCHIVE, "Scale down
 ConVar mat_viewportupscale( "mat_viewportupscale", "1", FCVAR_ARCHIVE, "Scale the viewport back up" );
 ConVar cl_leveloverview( "cl_leveloverview", "0", FCVAR_CHEAT );
 
+// Vehicle-only chase camera. Never changes CUserCmd or the normal thirdperson mode.
+static ConVar gabe_vehicle_thirdperson( "gabe_vehicle_thirdperson", "1", FCVAR_ARCHIVE, "Use a third-person driving camera.", true, 0, true, 1 );
+static ConVar gabe_vehicle_camera_distance( "gabe_vehicle_camera_distance", "220", FCVAR_ARCHIVE, "Chase camera distance in Source units.", true, 60, true, 600 );
+static ConVar gabe_vehicle_camera_height( "gabe_vehicle_camera_height", "68", FCVAR_ARCHIVE, "Height above the native driver eye position.", true, 0, true, 220 );
+static ConVar gabe_vehicle_camera_zoom( "gabe_vehicle_camera_zoom", "1", FCVAR_ARCHIVE, "Enable mouse wheel vehicle camera zoom.", true, 0, true, 1 );
+static ConVar gabe_vehicle_camera_zoom_step( "gabe_vehicle_camera_zoom_step", "30", FCVAR_ARCHIVE, "Distance change per wheel notch.", true, 1, true, 150 );
+static ConVar gabe_vehicle_camera_smooth( "gabe_vehicle_camera_smooth", "10", FCVAR_ARCHIVE, "Camera response per second (0 = instant).", true, 0, true, 40 );
+
+static bool s_bGabeVehicleCamera = false;
+static CHandle<C_BaseEntity> s_hGabeCameraVehicle;
+static float s_flGabeCameraYaw = 0.0f;
+static float s_flGabeCameraDistance = 220.0f;
+static float s_flGabeCameraFraction = 1.0f;
+
+bool GabeVehicleThirdPersonActive()
+{
+	return s_bGabeVehicleCamera;
+}
+
+CON_COMMAND( gabe_vehicle_camera_toggle, "Toggle the third-person vehicle camera." )
+{
+	gabe_vehicle_thirdperson.SetValue( !gabe_vehicle_thirdperson.GetBool() );
+}
+
+static void GabeSetVehicleCameraActive( C_BasePlayer *pPlayer, bool bActive )
+{
+	if ( s_bGabeVehicleCamera != bActive )
+	{
+		s_bGabeVehicleCamera = bActive;
+		if ( pPlayer )
+			pPlayer->ThirdPersonSwitch( bActive || input->CAM_IsThirdPerson() );
+	}
+	if ( !bActive )
+		s_hGabeCameraVehicle = NULL;
+}
+
+// Use the same eligibility for the view and wheel: a collision can temporarily
+// shorten the camera to first-person without disabling zoom-out.
+static C_BaseEntity *GabeGetChaseVehicle( C_BasePlayer *pPlayer )
+{
+	if ( !gabe_vehicle_thirdperson.GetBool() || !pPlayer || !pPlayer->IsAlive() ||
+		pPlayer->IsObserver() || UseVR() || g_nKillCamMode || engine->IsHLTV() ||
+		cl_leveloverview.GetFloat() > 0.0f || render->GetViewEntity() != pPlayer->entindex() )
+		return NULL;
+
+	IClientVehicle *pVehicle = pPlayer->GetVehicle();
+	if ( !pVehicle || !pVehicle->GabeAllowsChaseCamera() )
+		return NULL;
+
+	return pVehicle->GetVehicleEnt();
+}
+
+bool GabeVehicleCameraScroll( bool bZoomIn, bool bPressed )
+{
+	if ( !gabe_vehicle_camera_zoom.GetBool() ||
+		!GabeGetChaseVehicle( C_BasePlayer::GetLocalPlayer() ) )
+		return false;
+
+	// A Source wheel notch generates both a press and a release. Consume both
+	// but change the target distance once, on press.
+	if ( bPressed )
+	{
+		const float delta = gabe_vehicle_camera_zoom_step.GetFloat() * ( bZoomIn ? -1.0f : 1.0f );
+		gabe_vehicle_camera_distance.SetValue( clamp( gabe_vehicle_camera_distance.GetFloat() + delta, 60.0f, 600.0f ) );
+	}
+	return true;
+}
+
+static bool GabeApplyVehicleCamera( C_BasePlayer *pPlayer, CViewSetup &eye )
+{
+	C_BaseEntity *pVehicleEnt = GabeGetChaseVehicle( pPlayer );
+	if ( !pVehicleEnt )
+		return false;
+
+	// Retain the SDK's interpolated driver eye as the pivot. Mouse movement
+	// still controls the native vehicle view; only the rendered view is moved.
+	const Vector pivot = eye.origin;
+	const float dt = clamp( gpGlobals->frametime, 0.0f, 0.1f );
+	const float smooth = gabe_vehicle_camera_smooth.GetFloat();
+	const float alpha = smooth > 0.0f ? 1.0f - expf( -smooth * dt ) : 1.0f;
+	if ( s_hGabeCameraVehicle.Get() != pVehicleEnt )
+	{
+		s_hGabeCameraVehicle = pVehicleEnt;
+		s_flGabeCameraYaw = eye.angles[YAW];
+		s_flGabeCameraDistance = gabe_vehicle_camera_distance.GetFloat();
+		s_flGabeCameraFraction = 1.0f;
+	}
+	else
+	{
+		s_flGabeCameraYaw = AngleNormalize( s_flGabeCameraYaw +
+			AngleDiff( eye.angles[YAW], s_flGabeCameraYaw ) * alpha );
+		s_flGabeCameraDistance += ( gabe_vehicle_camera_distance.GetFloat() - s_flGabeCameraDistance ) * alpha;
+		if ( fabsf( gabe_vehicle_camera_distance.GetFloat() - s_flGabeCameraDistance ) < 0.05f )
+			s_flGabeCameraDistance = gabe_vehicle_camera_distance.GetFloat();
+	}
+
+	Vector forward;
+	AngleVectors( QAngle( 0, s_flGabeCameraYaw, 0 ), &forward );
+	Vector desired = pivot - forward * s_flGabeCameraDistance;
+	desired.z += gabe_vehicle_camera_height.GetFloat();
+
+	// Sweep a camera-sized hull, ignoring the driver and their own vehicle.
+	// Obstructions shorten the boom immediately; easing out prevents popping.
+	CTraceFilterSkipTwoEntities filter( pPlayer, pVehicleEnt, COLLISION_GROUP_NONE );
+	trace_t tr;
+	UTIL_TraceHull( pivot, desired, Vector( -8, -8, -8 ), Vector( 8, 8, 8 ),
+		MASK_SOLID, &filter, &tr );
+	if ( tr.startsolid || tr.allsolid )
+		return false;
+
+	const float fraction = tr.fraction;
+	if ( fraction < s_flGabeCameraFraction )
+		s_flGabeCameraFraction = fraction;
+	else
+		s_flGabeCameraFraction += ( fraction - s_flGabeCameraFraction ) * alpha;
+
+	// In a very tight space, fall back to the native view instead of drawing
+	// the character's head from inside its own model.
+	if ( ( desired - pivot ).Length() * s_flGabeCameraFraction < 36.0f )
+		return false;
+
+	eye.origin = pivot + ( desired - pivot ) * s_flGabeCameraFraction;
+	Vector look = pivot - eye.origin;
+	VectorAngles( look, eye.angles );
+	eye.angles[ROLL] = 0;
+	return true;
+}
+
 static ConVar r_mapextents( "r_mapextents", "16384", FCVAR_CHEAT, 
 						   "Set the max dimension for the map.  This determines the far clipping plane" );
 
@@ -652,6 +780,8 @@ void CViewRender::SetUpViews()
 
 	C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
 
+	bool bGabeVehicleCamera = false;
+
 	// You in-view weapon aim.
 	bool bCalcViewModelView = false;
 	Vector ViewModelOrigin;
@@ -688,8 +818,10 @@ void CViewRender::SetUpViews()
 				}
 			}
 
+			bGabeVehicleCamera = GabeApplyVehicleCamera( pPlayer, viewEye );
+
 			// There is a viewmodel.
-			bCalcViewModelView = true;
+			bCalcViewModelView = !bGabeVehicleCamera;
 			ViewModelOrigin = viewEye.origin;
 			ViewModelAngles = viewEye.angles;
 		}
@@ -699,10 +831,14 @@ void CViewRender::SetUpViews()
 			viewEye.angles.Init();
 		}
 
+		GabeSetVehicleCameraActive( pPlayer, bGabeVehicleCamera );
+
 		// Even if the engine is paused need to override the view
 		// for keeping the camera control during pause.
 		g_pClientMode->OverrideView( &viewEye );
 	}
+
+	GabeSetVehicleCameraActive( pPlayer, bGabeVehicleCamera );
 
 	// give the toolsystem a chance to override the view
 	ToolFramework_SetupEngineView( viewEye.origin, viewEye.angles, viewEye.fov );
@@ -1167,7 +1303,7 @@ void CViewRender::Render( vrect_t *rect )
 	    }
 
 	    // Determine if we should draw view model ( client mode override )
-	    bool drawViewModel = g_pClientMode->ShouldDrawViewModel();
+	    bool drawViewModel = g_pClientMode->ShouldDrawViewModel() && !GabeVehicleThirdPersonActive();
 
 	    if ( cl_leveloverview.GetFloat() > 0 )
 	    {

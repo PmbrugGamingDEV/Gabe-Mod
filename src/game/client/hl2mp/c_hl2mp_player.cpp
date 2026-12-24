@@ -568,15 +568,18 @@ void C_HL2MP_Player::AddEntity( void )
 {
 	BaseClass::AddEntity();
 
-	QAngle vTempAngles = GetLocalAngles();
-	vTempAngles[PITCH] = m_angEyeAngles[PITCH];
+	if ( !IsInAVehicle() )
+	{
+		QAngle vTempAngles = GetLocalAngles();
+		vTempAngles[PITCH] = m_angEyeAngles[PITCH];
+		SetLocalAngles( vTempAngles );
+	}
 
-	SetLocalAngles( vTempAngles );
-		
 	m_PlayerAnimState.Update();
 
-	// Zero out model pitch, blending takes care of all of it.
-	SetLocalAnglesDim( X_INDEX, 0 );
+	// The vehicle seat controls the driver's full orientation.
+	if ( !IsInAVehicle() )
+		SetLocalAnglesDim( X_INDEX, 0 );
 
 	if( this != C_BasePlayer::GetLocalPlayer() )
 	{

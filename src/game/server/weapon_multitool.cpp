@@ -3185,10 +3185,9 @@ void CWeaponMultitool::ToolMeasure(const MToolContext& ctx)
 void CWeaponMultitool::ToolDuplicateCopy(const MToolContext& ctx)
 {
 	CBaseEntity* ent = ctx.target;
-	if (!ent || ent->IsWorld() || ent->IsPlayer() || ent->IsNPC() ||
-		(!FClassnameIs(ent, "prop_physics") && !FClassnameIs(ent, "prop_physics_multiplayer") && !FClassnameIs(ent, "prop_ragdoll")))
+	if (!ent || ent->IsWorld())
 	{
-		CGabeServerFuncs::HudText(ctx.player, "Aim at a physics prop or ragdoll to copy.", 255, 180, 100); return;
+		CGabeServerFuncs::HudText(ctx.player, "Aim at something to copy.", 255, 180, 100); return;
 	}
 	CBaseAnimating* anim = ent->GetBaseAnimating();
 	if (!anim || !anim->GetModelPtr() || ent->GetModelName() == NULL_STRING) return;
